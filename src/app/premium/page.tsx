@@ -10,7 +10,7 @@
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Lang } from "@/lib/i18n/dict";
-import { PRO_PRICE_LABEL, PRO_PAGE_COUNT } from "@/lib/divination";
+import { PRO_PRICE_LABEL, PRO_PAGE_COUNT, NEXT_YEAR_PRICE_LABEL } from "@/lib/divination";
 
 interface Product {
   href: string;
@@ -59,15 +59,15 @@ const PRODUCTS: Product[] = [
   {
     href: "/next-year/pro",
     emoji: "📅",
-    badge: "PREMIUM 特典",
+    badge: "NEW",
     title: {
       ja: "来年の取扱説明書",
       ko: "내년의 사용설명서",
     },
-    price: { ja: "無料特典", ko: "무료 특전" },
+    price: NEXT_YEAR_PRICE_LABEL,
     unit: {
-      ja: "PREMIUM購入者は追加料金なし",
-      ko: "PREMIUM 구매자는 추가 요금 없음",
+      ja: "単品・買い切り（PREMIUM購入者は無料）",
+      ko: "단품·1회 결제 (PREMIUM 구매자는 무료)",
     },
     lead: {
       ja: "6占術を統合して、来年のあなたを一冊に。12ヶ月の過ごし方、テーマ別の深掘り、行動プランまで。「わたしの取扱説明書 PREMIUM」をご購入の方は、追加料金なしでお読みいただけます。",

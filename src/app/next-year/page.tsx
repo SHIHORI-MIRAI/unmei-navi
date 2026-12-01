@@ -276,7 +276,7 @@ export default function NextYearPage() {
           <span>📖</span> もっと詳しい「来年の取扱説明書」へ
         </p>
         <p className="text-xs text-muted mt-1 leading-relaxed">
-          12ヶ月それぞれの過ごし方、テーマ別（仕事・お金・人間関係・健康）の深掘り、具体的な行動プランまで——あなた専用の“来年の地図”。PREMIUM購入者は追加料金なしで読めます。
+          12ヶ月それぞれの過ごし方、テーマ別（仕事・お金・人間関係・健康）の深掘り、具体的な行動プランまで——あなた専用の“来年の地図”。単品¥980、PREMIUM購入者は無料で読めます。
         </p>
         <span className="inline-block mt-2 text-xs text-accent-gold font-medium">
           くわしく見る →

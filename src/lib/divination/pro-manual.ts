@@ -28,6 +28,13 @@ export const PRO_PRICE_LABEL: Record<Lang, string> = {
 };
 export const PRO_PAGE_COUNT = 20;
 
+/** 単品版「来年の取扱説明書」の価格。PREMIUM購入者は無料で読めるため、こちらは単品購入用。 */
+export const NEXT_YEAR_PRICE_JPY = 980;
+export const NEXT_YEAR_PRICE_LABEL: Record<Lang, string> = {
+  ja: "980円（税込）",
+  ko: "980엔 (세금 포함)",
+};
+
 // --- 章の定義 ---
 
 export interface ProChapterSpec {

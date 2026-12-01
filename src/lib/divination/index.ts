@@ -176,6 +176,8 @@ export {
   PRO_PAGE_COUNT,
   PRO_PRICE_JPY,
   PRO_PRICE_LABEL,
+  NEXT_YEAR_PRICE_JPY,
+  NEXT_YEAR_PRICE_LABEL,
   PART_TITLES,
   chaptersOfPart,
   buildProDossier,

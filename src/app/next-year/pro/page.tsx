@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { loadProfile, loadHouseSystem } from "@/lib/storage";
@@ -8,12 +8,21 @@ import {
   buildYearlyManual,
   type YearlyManualResult,
   PRO_PRICE_LABEL,
+  NEXT_YEAR_PRICE_LABEL,
 } from "@/lib/divination";
 
 interface UnlockStatus {
   unlocked: boolean;
+  bundled: boolean; // PREMIUM購入による解放か
   paypal: boolean;
   codeEnabled: boolean;
+}
+
+type PaypalButtons = (config: unknown) => { render: (sel: string) => void };
+declare global {
+  interface Window {
+    paypal?: { Buttons: PaypalButtons };
+  }
 }
 
 type Profile = {
@@ -65,18 +74,25 @@ export default function NextYearProPage() {
       });
       setHouseSystem(loadHouseSystem());
     }
-    fetch("/api/pro-unlock")
+    fetch("/api/next-year-unlock")
       .then((r) => r.json())
       .then((d) =>
-        setStatus({ unlocked: d.unlocked, paypal: d.paypal, codeEnabled: d.codeEnabled })
+        setStatus({
+          unlocked: d.unlocked,
+          bundled: d.bundled,
+          paypal: d.paypal,
+          codeEnabled: d.codeEnabled,
+        })
       )
-      .catch(() => setStatus({ unlocked: false, paypal: false, codeEnabled: false }));
+      .catch(() =>
+        setStatus({ unlocked: false, bundled: false, paypal: false, codeEnabled: false })
+      );
   }, []);
 
   const submitCode = useCallback(async () => {
     setCodeError("");
     try {
-      const res = await fetch("/api/pro-unlock", {
+      const res = await fetch("/api/next-year-unlock", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code }),
@@ -92,6 +108,24 @@ export default function NextYearProPage() {
       setCodeError("通信に失敗しました。もう一度お試しください。");
     }
   }, [code]);
+
+  const onPaypalApproved = useCallback(async (orderId: string) => {
+    try {
+      const res = await fetch("/api/next-year-unlock", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paypalOrderId: orderId }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setStatus((prev) => (prev ? { ...prev, unlocked: true } : prev));
+      } else {
+        setCodeError(data.message || "お支払いの確認ができませんでした");
+      }
+    } catch {
+      setCodeError("通信に失敗しました。もう一度お試しください。");
+    }
+  }, []);
 
   const manual: YearlyManualResult | null = useMemo(() => {
     if (!status?.unlocked || !profile?.birthDate) return null;
@@ -115,6 +149,7 @@ export default function NextYearProPage() {
         setCode={setCode}
         codeError={codeError}
         submitCode={submitCode}
+        onPaypalApproved={onPaypalApproved}
       />
     );
   }
@@ -383,12 +418,14 @@ function SalesView({
   setCode,
   codeError,
   submitCode,
+  onPaypalApproved,
 }: {
   status: UnlockStatus;
   code: string;
   setCode: (v: string) => void;
   codeError: string;
   submitCode: () => void;
+  onPaypalApproved: (orderId: string) => void;
 }) {
   const nextYear = new Date().getFullYear() + 1;
   return (
@@ -406,6 +443,8 @@ function SalesView({
           <strong className="text-accent-orange">仕事・お金・人間関係・健康のテーマ別深掘り</strong>、
           具体的な行動プランまでまとめます。印刷してお守り代わりに手元に置けます。
         </p>
+        <p className="text-3xl font-bold text-foreground pt-1">{NEXT_YEAR_PRICE_LABEL.ja}</p>
+        <p className="text-[11px] text-muted">単品・買い切り</p>
       </section>
 
       {/* 中身 */}
@@ -427,48 +466,69 @@ function SalesView({
         </ul>
       </section>
 
-      {/* バンドル案内 */}
-      <section className="bg-gradient-to-br from-accent-orange/10 via-card-bg to-accent-gold/5 border border-accent-orange/30 rounded-2xl p-4 shadow-sm space-y-3 text-center">
-        <p className="text-[13px] text-foreground/90 leading-relaxed">
-          この「来年の取扱説明書」は、
-          <strong className="text-accent-orange">「わたしの取扱説明書 PREMIUM」（{PRO_PRICE_LABEL.ja}・買い切り）</strong>
-          をご購入いただくと、<strong>追加料金なし</strong>でお読みいただけます。
+      {/* 申し込み（単品購入） */}
+      <section className="bg-gradient-to-br from-accent-orange/10 via-card-bg to-accent-gold/5 border border-accent-orange/30 rounded-2xl p-4 shadow-sm space-y-3">
+        <h3 className="text-sm font-bold text-foreground text-center">お申し込み</h3>
+        <p className="text-center text-2xl font-bold text-accent-orange">
+          {NEXT_YEAR_PRICE_LABEL.ja}
+        </p>
+
+        {status.paypal ? (
+          <div className="space-y-1.5">
+            <PaypalButton onApproved={onPaypalApproved} />
+            <p className="text-[11px] text-muted leading-relaxed">
+              PayPalアカウントをお持ちでない方も、そのままクレジットカード／デビットカードでお支払いいただけます。ご購入後、このページで読めるようになります。
+            </p>
+          </div>
+        ) : (
+          !status.codeEnabled && (
+            <p className="text-[12px] text-foreground/80 bg-white/70 rounded-xl px-3 py-2.5 leading-relaxed">
+              ただいまお申し込み方法を準備中です。LINEからお問い合わせください。
+            </p>
+          )
+        )}
+
+        {/* コード解除 */}
+        {status.codeEnabled && (
+          <div className="pt-2 border-t border-card-border space-y-1.5">
+            <p className="text-[12px] font-medium text-foreground">
+              アンロックコードをお持ちの方
+            </p>
+            <div className="flex gap-2">
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="コードを入力"
+                className="flex-1 min-w-0 bg-white border border-card-border rounded-lg px-3 py-2 text-sm"
+              />
+              <button
+                onClick={submitCode}
+                disabled={!code.trim()}
+                className="flex-shrink-0 bg-accent-orange text-white text-sm font-medium rounded-lg px-4 py-2 disabled:opacity-40"
+              >
+                解除する
+              </button>
+            </div>
+          </div>
+        )}
+
+        {codeError && <p className="text-[12px] text-danger">{codeError}</p>}
+      </section>
+
+      {/* バンドル案内（PREMIUM購入者は無料） */}
+      <section className="bg-card-bg border border-accent-gold/30 rounded-2xl p-4 shadow-sm space-y-2.5 text-center">
+        <p className="text-[12.5px] text-foreground/85 leading-relaxed">
+          ＜お得＞この「来年の取扱説明書」は、
+          <strong className="text-accent-orange">「わたしの取扱説明書 PREMIUM」（{PRO_PRICE_LABEL.ja}・全20ページ）</strong>
+          をご購入の方なら、<strong>追加料金なし</strong>で読めます。両方気になる方は PREMIUM がお得です。
         </p>
         <Link
           href="/manual/pro"
-          className="block bg-accent-orange text-white text-[14px] font-bold rounded-xl py-3 shadow-sm"
+          className="inline-block text-[12px] text-accent-gold underline"
         >
-          PREMIUMを見る・購入する →
+          PREMIUM（わたしの取扱説明書）を見る →
         </Link>
-        <p className="text-[11px] text-muted leading-relaxed">
-          購入は「わたしの取扱説明書」のページから。ご購入後、同じブラウザでこのページを開くと読めるようになります。
-        </p>
       </section>
-
-      {/* コード解除 */}
-      {status.codeEnabled && (
-        <section className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
-          <p className="text-[12px] font-medium text-foreground">
-            アンロックコードをお持ちの方
-          </p>
-          <div className="flex gap-2">
-            <input
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="コードを入力"
-              className="flex-1 min-w-0 bg-white border border-card-border rounded-lg px-3 py-2 text-sm"
-            />
-            <button
-              onClick={submitCode}
-              disabled={!code.trim()}
-              className="flex-shrink-0 bg-accent-orange text-white text-sm font-medium rounded-lg px-4 py-2 disabled:opacity-40"
-            >
-              解除する
-            </button>
-          </div>
-          {codeError && <p className="text-[12px] text-danger">{codeError}</p>}
-        </section>
-      )}
 
       <p className="text-center text-[11px]">
         <Link href="/next-year" className="underline text-accent-gold">
@@ -481,4 +541,59 @@ function SalesView({
       </p>
     </div>
   );
+}
+
+/** PayPalスマートボタン（単品 来年の取扱説明書）。SDKはこの画面を開いたときだけ読み込む */
+function PaypalButton({ onApproved }: { onApproved: (orderId: string) => void }) {
+  const containerId = "ny-paypal-button-container";
+  const rendered = useRef(false);
+  const approvedRef = useRef(onApproved);
+  useEffect(() => {
+    approvedRef.current = onApproved;
+  }, [onApproved]);
+
+  useEffect(() => {
+    const clientId = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
+    if (!clientId || rendered.current) return;
+
+    const render = () => {
+      if (rendered.current || !window.paypal) return;
+      rendered.current = true;
+      window.paypal
+        .Buttons({
+          style: { layout: "vertical", shape: "pill", label: "pay" },
+          createOrder: (
+            _data: unknown,
+            actions: { order: { create: (o: unknown) => Promise<string> } }
+          ) =>
+            actions.order.create({
+              // JPY は小数を持たないため整数の文字列で渡す（980円）
+              purchase_units: [{ amount: { value: "980", currency_code: "JPY" } }],
+            }),
+          onApprove: async (
+            data: { orderID: string },
+            actions: { order: { capture: () => Promise<unknown> } }
+          ) => {
+            await actions.order.capture();
+            approvedRef.current(data.orderID);
+          },
+        })
+        .render(`#${containerId}`);
+    };
+
+    if (window.paypal) {
+      render();
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(
+      clientId
+    )}&currency=JPY&intent=capture`;
+    script.async = true;
+    script.onload = render;
+    document.body.appendChild(script);
+  }, []);
+
+  return <div id={containerId} />;
 }
