@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { loadProfile } from "@/lib/storage";
+import { hasUnseenNews } from "@/lib/announcements";
 import { useI18n } from "@/lib/i18n/provider";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
@@ -11,24 +12,32 @@ export default function Header() {
   const pathname = usePathname();
   const { t } = useI18n();
   const [name, setName] = useState("");
+  const [hasNews, setHasNews] = useState(false);
 
   useEffect(() => {
     const profile = loadProfile();
     if (profile?.name) setName(profile.name);
+    setHasNews(hasUnseenNews());
 
     // プロフィール切替時にも更新
     function onStorage() {
       const p = loadProfile();
       setName(p?.name || "");
+      setHasNews(hasUnseenNews());
+    }
+    // お知らせを見たら赤ドットを消す
+    function onNewsSeen() {
+      setHasNews(hasUnseenNews());
     }
     window.addEventListener("storage", onStorage);
-    // カスタムイベントでも更新
     window.addEventListener("profile-changed", onStorage);
+    window.addEventListener("news-seen", onNewsSeen);
     return () => {
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("profile-changed", onStorage);
+      window.removeEventListener("news-seen", onNewsSeen);
     };
-  }, []);
+  }, [pathname]);
 
   if (pathname === "/unlock") return null;
 
@@ -51,6 +60,16 @@ export default function Header() {
         </Link>
         <div className="flex items-center gap-2.5">
           <LanguageSwitcher />
+          <Link
+            href="/news"
+            aria-label="お知らせ"
+            className="relative text-muted hover:text-accent-gold transition-colors text-base leading-none"
+          >
+            <span aria-hidden>🔔</span>
+            {hasNews && (
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-accent-orange ring-2 ring-white" />
+            )}
+          </Link>
           <Link
             href="/students"
             className="text-muted hover:text-accent-gold transition-colors text-xs"

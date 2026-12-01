@@ -3,6 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { loadProfile } from "@/lib/storage";
+import {
+  ANNOUNCEMENTS,
+  announcementText,
+  hasUnseenNews,
+} from "@/lib/announcements";
 import { useI18n } from "@/lib/i18n/provider";
 import type { DictKey } from "@/lib/i18n/dict";
 import {
@@ -82,8 +87,10 @@ export default function Home() {
   const [lucky, setLucky] = useState<LuckyInfo | null>(null);
   const [numerology, setNumerology] = useState<NumerologyResult | null>(null);
   const [showGuideBanner, setShowGuideBanner] = useState(false);
+  const [showNews, setShowNews] = useState(false);
 
   useEffect(() => {
+    setShowNews(hasUnseenNews());
     const profile = loadProfile();
     if (!profile) return;
     setHasProfile(true);
@@ -163,6 +170,34 @@ export default function Home() {
 
   return (
     <div className="space-y-5">
+      {/* お知らせバナー（未読の更新があるときだけ） */}
+      {showNews && ANNOUNCEMENTS.length > 0 && (
+        <Link
+          href="/news"
+          className="animate-fade-up block relative overflow-hidden bg-gradient-to-r from-accent-orange/10 via-card-bg to-accent-gold/10 border border-accent-orange/30 rounded-2xl p-3.5 shadow-sm hover:from-accent-orange/15 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex-shrink-0 w-10 h-10 rounded-xl bg-white/70 flex items-center justify-center text-xl shadow-inner">
+              🔔
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] bg-accent-orange text-white px-1.5 py-0.5 rounded-full font-bold">
+                  {lang === "ko" ? "NEW" : "NEW"}
+                </span>
+                <span className="text-[11px] text-muted">
+                  {lang === "ko" ? "새 소식" : "お知らせ"}
+                </span>
+              </div>
+              <p className="text-sm font-medium text-foreground truncate mt-0.5">
+                {announcementText(ANNOUNCEMENTS[0], lang).title}
+              </p>
+            </div>
+            <span className="text-accent-orange text-lg flex-shrink-0">→</span>
+          </div>
+        </Link>
+      )}
+
       {/* 使い方ガイドバナー（初回のみ） */}
       {showGuideBanner && (
         <section className="animate-fade-up relative overflow-hidden bg-gradient-to-br from-accent-gold/10 via-card-bg to-accent-orange/10 border border-accent-gold/30 rounded-3xl p-5 shadow-sm">
