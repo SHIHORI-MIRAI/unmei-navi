@@ -152,3 +152,9 @@ export function hasUnseenNews(): boolean {
   if (!latest) return false;
   return latest > getSeenAnnouncementId();
 }
+
+/** 未読のお知らせ件数（NEWバッジの数字・「○件の新着」表示用） */
+export function unseenNewsCount(): number {
+  const seen = getSeenAnnouncementId();
+  return ANNOUNCEMENTS.filter((a) => a.id > seen).length;
+}

@@ -6,7 +6,7 @@ import { loadProfile } from "@/lib/storage";
 import {
   ANNOUNCEMENTS,
   announcementText,
-  hasUnseenNews,
+  unseenNewsCount,
 } from "@/lib/announcements";
 import { useI18n } from "@/lib/i18n/provider";
 import type { DictKey } from "@/lib/i18n/dict";
@@ -87,10 +87,10 @@ export default function Home() {
   const [lucky, setLucky] = useState<LuckyInfo | null>(null);
   const [numerology, setNumerology] = useState<NumerologyResult | null>(null);
   const [showGuideBanner, setShowGuideBanner] = useState(false);
-  const [showNews, setShowNews] = useState(false);
+  const [newsCount, setNewsCount] = useState(0);
 
   useEffect(() => {
-    setShowNews(hasUnseenNews());
+    setNewsCount(unseenNewsCount());
     const profile = loadProfile();
     if (!profile) return;
     setHasProfile(true);
@@ -170,30 +170,40 @@ export default function Home() {
 
   return (
     <div className="space-y-5">
-      {/* お知らせバナー（未読の更新があるときだけ） */}
-      {showNews && ANNOUNCEMENTS.length > 0 && (
+      {/* お知らせバナー（未読の更新があるときだけ・目立つ演出） */}
+      {newsCount > 0 && ANNOUNCEMENTS.length > 0 && (
         <Link
           href="/news"
-          className="animate-fade-up block relative overflow-hidden bg-gradient-to-r from-accent-orange/10 via-card-bg to-accent-gold/10 border border-accent-orange/30 rounded-2xl p-3.5 shadow-sm hover:from-accent-orange/15 transition-colors"
+          className="animate-fade-up block relative overflow-hidden rounded-2xl p-4 shadow-md ring-2 ring-accent-orange/40 hover:ring-accent-orange/70 transition-all"
+          style={{
+            background:
+              "linear-gradient(120deg, rgba(249,115,22,0.18), rgba(234,179,8,0.14), rgba(255,255,255,0.65))",
+          }}
         >
           <div className="flex items-center gap-3">
-            <span className="flex-shrink-0 w-10 h-10 rounded-xl bg-white/70 flex items-center justify-center text-xl shadow-inner">
-              🔔
+            {/* 開いた直後だけ数回揺れて静止するベル */}
+            <span className="flex-shrink-0 w-11 h-11 rounded-xl bg-white/80 flex items-center justify-center text-2xl shadow-inner">
+              <span className="animate-bell origin-top">🔔</span>
             </span>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] bg-accent-orange text-white px-1.5 py-0.5 rounded-full font-bold">
-                  {lang === "ko" ? "NEW" : "NEW"}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="news-pop inline-flex items-center text-[11px] font-extrabold tracking-wide text-white bg-accent-orange px-2 py-0.5 rounded-full shadow-sm">
+                  NEW
                 </span>
-                <span className="text-[11px] text-muted">
-                  {lang === "ko" ? "새 소식" : "お知らせ"}
+                <span className="text-[11px] font-bold text-accent-orange">
+                  {lang === "ko"
+                    ? `새 소식 ${newsCount}건`
+                    : `新着 ${newsCount}件`}
                 </span>
               </div>
-              <p className="text-sm font-medium text-foreground truncate mt-0.5">
+              <p className="text-sm font-bold text-foreground truncate mt-1">
                 {announcementText(ANNOUNCEMENTS[0], lang).title}
               </p>
+              <p className="text-[11px] text-accent-orange/90 font-medium mt-0.5">
+                {lang === "ko" ? "탭해서 확인하기 →" : "タップして見る →"}
+              </p>
             </div>
-            <span className="text-accent-orange text-lg flex-shrink-0">→</span>
+            <span className="text-accent-orange text-xl flex-shrink-0">→</span>
           </div>
         </Link>
       )}
