@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n/provider";
+import type { Lang } from "@/lib/i18n/dict";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import {
   loadProfile,
@@ -20,8 +21,34 @@ import {
   loadHouseSystem,
   saveHouseSystem,
   type UserProfile,
+  type ProfileCategory,
   type HouseSystemPref,
 } from "@/lib/storage";
+import {
+  personCategoryLabel,
+  personCategoryClass,
+  PERSON_CATEGORY_ORDER,
+} from "@/lib/person-categories";
+
+/** この画面固有の文言（dict.ts は編集禁止のためローカルで保持） */
+const L: Record<Lang, Record<string, string>> = {
+  ja: {
+    memoLabel: "メモ・鑑定記録",
+    memoPlaceholder:
+      "この人の鑑定で気づいたこと、性格の印象、進捗や面談のメモなど。会うたびの記録は詳細ページにも残せます。",
+    memoNote:
+      "家族・知人・受講生・顧客など、どの人にも残せます（自分のメモにも使えます）。",
+    categoryNoteExtra: "「知人・友人」は、見てあげた人や友人の記録に便利です。",
+  },
+  ko: {
+    memoLabel: "메모·감정 기록",
+    memoPlaceholder:
+      "이 사람의 감정에서 느낀 점, 성격 인상, 진행·면담 메모 등. 만날 때마다의 기록은 상세 페이지에도 남길 수 있어요.",
+    memoNote:
+      "가족·지인·수강생·고객 등 누구에게나 남길 수 있습니다(본인 메모로도 사용 가능).",
+    categoryNoteExtra: "'지인·친구'는 봐준 사람이나 친구의 기록에 편리합니다.",
+  },
+};
 
 function generateId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -29,7 +56,8 @@ function generateId(): string {
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const tx = L[lang];
   const [profiles, setProfiles] = useState<UserProfile[]>([]);
   const [form, setForm] = useState<UserProfile>({
     id: "",
@@ -387,24 +415,13 @@ export default function ProfilePage() {
                       <p className="text-sm font-medium text-foreground truncate">
                         {p.name || t("profile.name.unset")}
                       </p>
-                      {(() => {
-                        const cat = p.category ?? "self";
-                        const badge =
-                          cat === "self"
-                            ? { label: t("profile.badge.self"), cls: "bg-accent-gold/15 text-accent-gold" }
-                            : cat === "family"
-                            ? { label: t("profile.badge.family"), cls: "bg-emerald-100 text-emerald-700" }
-                            : cat === "client"
-                            ? { label: t("profile.badge.client"), cls: "bg-rose-100 text-rose-700" }
-                            : { label: t("profile.badge.student"), cls: "bg-sky-100 text-sky-700" };
-                        return (
-                          <span
-                            className={`text-[10px] px-1.5 py-0.5 rounded-full flex-shrink-0 ${badge.cls}`}
-                          >
-                            {badge.label}
-                          </span>
-                        );
-                      })()}
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded-full flex-shrink-0 ${personCategoryClass(
+                          p.category
+                        )}`}
+                      >
+                        {personCategoryLabel(p.category, lang)}
+                      </span>
                       {isActive && (
                         <span className="text-[10px] bg-accent-orange/20 text-accent-orange px-1.5 py-0.5 rounded-full flex-shrink-0">
                           {t("profile.badge.showing")}
@@ -496,19 +513,12 @@ export default function ProfilePage() {
               <label className="block text-sm text-accent-gold">
                 {t("profile.form.categoryLabel")}
               </label>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {(
-                  [
-                    { value: "self", labelKey: "profile.badge.self" },
-                    { value: "family", labelKey: "profile.badge.family" },
-                    { value: "student", labelKey: "profile.badge.student" },
-                    { value: "client", labelKey: "profile.badge.client" },
-                  ] as const
-                ).map((opt) => {
-                  const active = (form.category ?? "self") === opt.value;
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                {PERSON_CATEGORY_ORDER.map((value) => {
+                  const active = (form.category ?? "self") === value;
                   return (
                     <label
-                      key={opt.value}
+                      key={value}
                       className={`text-center text-sm rounded-xl py-2.5 cursor-pointer border transition-colors ${
                         active
                           ? "bg-accent-orange text-white border-accent-orange"
@@ -518,18 +528,18 @@ export default function ProfilePage() {
                       <input
                         type="radio"
                         name="category"
-                        value={opt.value}
+                        value={value}
                         checked={active}
                         onChange={handleChange}
                         className="hidden"
                       />
-                      {t(opt.labelKey)}
+                      {personCategoryLabel(value as ProfileCategory, lang)}
                     </label>
                   );
                 })}
               </div>
               <p className="text-xs text-muted">
-                {t("profile.form.categoryNote")}
+                {t("profile.form.categoryNote")} {tx.categoryNoteExtra}
               </p>
             </div>
 
@@ -675,25 +685,21 @@ export default function ProfilePage() {
               </div>
             </details>
 
-            {/* メモ（受講生用） */}
-            {(form.category ?? "self") === "student" && (
-              <div className="space-y-2">
-                <label className="block text-sm text-accent-gold">
-                  {t("profile.form.studentMemoLabel")}
-                </label>
-                <textarea
-                  name="note"
-                  value={form.note ?? ""}
-                  onChange={handleChange}
-                  rows={4}
-                  placeholder={t("profile.form.studentMemoPlaceholder")}
-                  className="w-full bg-card-bg border border-card-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted/50 focus:outline-none focus:border-accent-orange transition-colors resize-y"
-                />
-                <p className="text-xs text-muted">
-                  {t("profile.form.studentMemoNote")}
-                </p>
-              </div>
-            )}
+            {/* メモ・鑑定記録（どの種別でも入力できる） */}
+            <div className="space-y-2">
+              <label className="block text-sm text-accent-gold">
+                {tx.memoLabel}
+              </label>
+              <textarea
+                name="note"
+                value={form.note ?? ""}
+                onChange={handleChange}
+                rows={4}
+                placeholder={tx.memoPlaceholder}
+                className="w-full bg-card-bg border border-card-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted/50 focus:outline-none focus:border-accent-orange transition-colors resize-y"
+              />
+              <p className="text-xs text-muted">{tx.memoNote}</p>
+            </div>
 
             {/* 保存ボタン */}
             <button

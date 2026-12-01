@@ -75,6 +75,13 @@ export type {
 export { calcCompatibility, MODE_LABELS } from "./compatibility";
 export type { CompatibilityResult, RelationMode, CompatibilityDimension } from "./compatibility";
 
+export {
+  calcCurrentFortune,
+  comparePairTiming,
+  buildPairReading,
+} from "./person-insight";
+export type { CurrentFortune, PairTiming } from "./person-insight";
+
 export { calcLuckyInfo } from "./lucky";
 export type { LuckyInfo } from "./lucky";
 
