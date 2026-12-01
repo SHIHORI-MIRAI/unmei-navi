@@ -16,6 +16,7 @@
 import {
   calcPersonalYear,
   getPersonalYearMeaning,
+  getPersonalMonthMeaning,
   getYearWave,
   calcPersonalMonth,
   getPersonalMonthWave,
@@ -402,5 +403,418 @@ export function buildYearlyReading(
     flow,
     closing,
     isTenchuYear: tenchu.isTenchusatsu,
+  };
+}
+
+// =====================================================================
+//  有料・詳細版「来年の取扱説明書」
+//  無料版 /next-year より踏み込み、12ヶ月の過ごし方・テーマ別深掘り
+//  （仕事／お金／人間関係／健康）・行動プラン・命式の根拠までまとめる。
+//  方式はルールベース（API不要・即生成・印刷可）。
+// =====================================================================
+
+export interface YearlyManualMonth {
+  month: number;
+  energy: number;
+  personalMonth: number;
+  theme: string;
+  spend: string; // 過ごし方
+  caution: string; // 注意点
+  tag: "勝負" | "整え" | "通常";
+}
+
+export interface YearlyManualTheme {
+  key: "work" | "money" | "relationship" | "health";
+  icon: string;
+  title: string;
+  paragraphs: string[];
+  evidence: string; // この読みの根拠（命式・配置）
+}
+
+export interface YearlyManualResult {
+  year: number;
+  name: string;
+  energy: number;
+  seasonName: string;
+  seasonIcon: string;
+  isTenchuYear: boolean;
+  peakMonth: number;
+  bottomMonth: number;
+  overview: string[]; // 全体像（占術をまたいだ読み解き）
+  evidence: { label: string; value: string }[]; // 来年のあなたの命式・配置
+  months: YearlyManualMonth[];
+  themes: YearlyManualTheme[];
+  actionPlan: { icon: string; title: string; body: string }[];
+  closing: string[];
+}
+
+interface TransitFacts {
+  jupiter?: { sign: string; house: number; houseLabel: string; retro: boolean };
+  saturn?: { sign: string; house: number; houseLabel: string; retro: boolean };
+  focusSummary: string;
+  topLabels: string[];
+  hasTime: boolean;
+}
+
+function getYearTransitFacts(
+  input: YearlyReadingInput,
+  year: number,
+  houseSystem: HouseSystem
+): TransitFacts {
+  try {
+    const tr = calcTransitReading(
+      input.birthDate,
+      input.birthTime || undefined,
+      input.birthPlace || undefined,
+      new Date(year, 6, 1),
+      { houseSystem, lat: input.birthLat, lng: input.birthLng }
+    );
+    const j = tr.transits.find((t) => t.key === "jupiter");
+    const s = tr.transits.find((t) => t.key === "saturn");
+    return {
+      jupiter: j
+        ? { sign: j.sign.name, house: j.house, houseLabel: j.houseLabel, retro: j.retrograde }
+        : undefined,
+      saturn: s
+        ? { sign: s.sign.name, house: s.house, houseLabel: s.houseLabel, retro: s.retrograde }
+        : undefined,
+      focusSummary: tr.houseFocus?.summary ?? "",
+      topLabels: (tr.houseFocus?.byHouse ?? [])
+        .filter((h) => tr.houseFocus.topHouses.includes(h.house))
+        .map((h) => h.label),
+      hasTime: Boolean(input.birthTime),
+    };
+  } catch {
+    return { focusSummary: "", topLabels: [], hasTime: false };
+  }
+}
+
+/** 月の運気タグ（勝負/整え/通常）とひとこと */
+function monthSpend(energy: number, advice: string): string {
+  if (energy >= 68) return `攻めどき。${endJa(advice)}まわりに追い風が吹くので、動いた分だけ返ってきます。`;
+  if (energy <= 48) return `整えどき。${endJa(advice)}無理に広げず、休息・見直し・仕込みに充てると来月以降が楽になります。`;
+  return `平常運転の月。${endJa(advice)}焦らず、やるべきことを淡々と。`;
+}
+
+/** テーマ別の深掘り（根拠つき） */
+function buildThemes(args: {
+  personalYear: number;
+  pyTheme: string;
+  energy: number;
+  fpWave: number;
+  fpRelation: string;
+  yearKanshi: string;
+  nsDir: string;
+  luckyDirs: string[];
+  mainStarName: string;
+  mainStarStrength: string;
+  toneName: string;
+  toneKw: string;
+  isTenchu: boolean;
+  tenchuGroup: string;
+  peakMonth: number;
+  bottomMonth: number;
+  transit: TransitFacts;
+}): YearlyManualTheme[] {
+  const a = args;
+  const jh = a.transit.jupiter;
+  const sh = a.transit.saturn;
+  const moneyYear =
+    a.personalYear === 8
+      ? "数秘の個人年8は“実り・収穫”の年。これまでの積み上げが金銭という形になりやすい追い風です"
+      : a.personalYear === 4
+      ? "数秘の個人年4は“土台づくり”の年。派手な大儲けより、堅実に基盤を固めるとお金が安定します"
+      : a.personalYear === 5
+      ? "数秘の個人年5は“変化”の年。収入源や使い方が動きやすいので、守りと攻めのメリハリを"
+      : "数秘の流れから見ると、来年は無理な勝負より、入りと出のバランスを整えると安定します";
+  const relYear =
+    a.personalYear === 6
+      ? "数秘の個人年6は“愛と調和”の年。家族・パートナー・身近な人との縁が深まりやすい一年です"
+      : a.personalYear === 2
+      ? "数秘の個人年2は“協力”の年。一人で抱えるより、人と組むことで道がひらきます"
+      : a.personalYear === 1
+      ? "数秘の個人年1は“始まり”の年。新しい出会い・新しい関係のスタートに向く一年です"
+      : "数秘の流れから見ると、来年は深く狭くより、心地よい距離感を大切にすると関係が整います";
+
+  return [
+    {
+      key: "work",
+      icon: "💼",
+      title: "仕事・キャリア",
+      paragraphs: [
+        `来年の仕事運は、四柱推命の年運（${a.yearKanshi}年・勢い${a.fpWave}/100）と九星の年盤「${a.nsDir}」から読みます。${endJa(a.fpRelation)}`,
+        a.energy >= 65
+          ? `全体のエネルギーも高め。昇進・転職・独立・新規事業など「動く」判断に向く年です。とくに${a.peakMonth}月前後は追い風。勝負手はここに寄せると通りやすくなります。`
+          : a.isTenchu
+          ? `ただし算命学では「整える年（${a.tenchuGroup}）」。大きな転職・独立の新規スタートより、今の場所でスキルを磨き、人脈と実績を整える方が、明けてから大きく花ひらきます。`
+          : `派手な拡大より、${a.mainStarStrength}を活かして足場を固める年。${a.peakMonth}月の高まりを一つの節目に、一歩ずつ実績を積むと確実です。`,
+        jh
+          ? `西洋占星術では、拡大の星・木星があなたの「${jh.houseLabel}」（第${jh.house}ハウス）を照らします。${
+              jh.house === 10 || jh.house === 6 || jh.house === 2
+                ? "仕事・社会的な立場に直接追い風が吹く配置。チャンスを遠慮なく受け取って。"
+                : "仕事そのものより、ここが充実すると巡り巡って働き方が好転していく配置です。"
+            }`
+          : "",
+      ].filter(Boolean),
+      evidence: `根拠：四柱 ${a.yearKanshi}年（${a.fpRelation.replace(/。.*$/, "")}）／九星 年盤${a.nsDir}／算命 主星${a.mainStarName}${a.isTenchu ? "・天中殺の年" : ""}${jh ? `／木星 第${jh.house}ハウス` : ""}`,
+    },
+    {
+      key: "money",
+      icon: "💰",
+      title: "お金",
+      paragraphs: [
+        `${endJa(moneyYear)}`,
+        `大きな契約・投資・買い物は、勢いの高まる${a.peakMonth}月前後に合わせると判断がぶれにくく、逆に${a.bottomMonth}月（充電月）は守りに徹すると安心です。${
+          a.isTenchu
+            ? "天中殺の年は、新規の大きな借り入れ・保証・連帯といった“広げる系”のお金ごとは慎重に。整えと貯えに向く年です。"
+            : "入ってくる流れを活かしつつ、使うより“貯める・整える”を少し意識すると、来年以降の土台になります。"
+        }`,
+        sh
+          ? `土星が「${sh.houseLabel}」（第${sh.house}ハウス）にあるので、${
+              sh.house === 2 || sh.house === 8
+                ? "お金そのものに“きちんと向き合う”年。家計・資産の見直し、固定費の整理が効きます。"
+                : "この領域を地道に整えることが、結果的にお金の安定につながります。"
+            }`
+          : "",
+      ].filter(Boolean),
+      evidence: `根拠：数秘 個人年${a.personalYear}／総合エネルギー${a.energy}／勝負月${a.peakMonth}・充電月${a.bottomMonth}${a.isTenchu ? "／天中殺の年" : ""}${sh ? `／土星 第${sh.house}ハウス` : ""}`,
+    },
+    {
+      key: "relationship",
+      icon: "🤝",
+      title: "人間関係・縁",
+      paragraphs: [
+        `${endJa(relYear)}マヤ暦の銀河の音「${a.toneName}－${a.toneKw}」のリズムも、人との関わり方の“らしさ”を後押しします。`,
+        a.luckyDirs.length > 0
+          ? `新しい縁・良い出会いは、九星の吉方位「${a.luckyDirs.join("・")}」の方角や場所から来やすい年。引っ越し・旅行・よく行く場所選びで意識すると、人の縁が動きます。`
+          : `来年は、自分から心地よい距離で手を伸ばすほど、縁がやわらかく広がります。`,
+        `${a.mainStarName}の持ち味（${a.mainStarStrength}）は、人間関係でもあなたの魅力。無理に合わせるより、それを自然に出すことが、合う人を引き寄せる一番の近道です。`,
+      ],
+      evidence: `根拠：数秘 個人年${a.personalYear}／マヤ 音「${a.toneName}」／九星 吉方位${a.luckyDirs.join("・") || "—"}／算命 主星${a.mainStarName}`,
+    },
+    {
+      key: "health",
+      icon: "🌿",
+      title: "健康・心身",
+      paragraphs: [
+        a.isTenchu
+          ? `算命学では来年は「整える年（${a.tenchuGroup}）」。心身にとっても“メンテナンスの一年”です。頑張りすぎを緩め、睡眠・食事・体のケアを整えると、明けてからの飛躍の土台になります。`
+          : `全体のエネルギーは${a.energy}/100。${
+              a.energy >= 65
+                ? "活動量が上がりやすいぶん、動きすぎによる疲れに注意。攻めと休みのメリハリが健康のカギです。"
+                : "内側を充実させる流れ。無理に飛ばさず、心と体を整えることが、来年いちばんの投資になります。"
+            }`,
+        `とくに${a.bottomMonth}月（充電月）は、意識して休む・立ち止まる時間を。ここで無理をしないことが、一年を通した体調の安定につながります。`,
+        sh && (sh.house === 6 || sh.house === 1 || sh.house === 12)
+          ? `西洋占星術でも、土星が「${sh.houseLabel}」（第${sh.house}ハウス）にあり、生活習慣・体のリズムを“地道に整える”ことを後押ししています。新しい習慣を一つ、無理なく続けてみて。`
+          : `生活のリズムを一つ整えるなら来年が好機。小さな習慣こそ、一年かけて確かな力になります。`,
+      ].filter(Boolean),
+      evidence: `根拠：算命 ${a.isTenchu ? `天中殺の年（${a.tenchuGroup}）` : "通常年"}／総合エネルギー${a.energy}／充電月${a.bottomMonth}${sh ? `／土星 第${sh.house}ハウス` : ""}`,
+    },
+  ];
+}
+
+export function buildYearlyManual(
+  input: YearlyReadingInput,
+  year: number,
+  houseSystem: HouseSystem = "placidus"
+): YearlyManualResult {
+  const birth = input.birthDate;
+  const name = input.name?.trim() || "あなた";
+
+  // 基本データ
+  const personalYear = calcPersonalYear(birth, year);
+  const pyMean = getPersonalYearMeaning(personalYear);
+  const numWave = getYearWave(personalYear);
+  const season = YEAR_SEASON[reduceToSingle(personalYear)];
+
+  const mayan = calcYearlyMayan(birth, year);
+  const sealName = mayanSealName(mayan.solarSeal.name, "ja");
+  const sealKw = mayanSealKeyword(mayan.solarSeal.keyword, "ja");
+  const toneName = mayanToneName(mayan.galacticTone.name, "ja");
+  const toneKw = mayanToneKeyword(mayan.galacticTone.keyword, "ja");
+  const mWave = getMayanYearWave(birth, year);
+
+  const nine = calcNineStar(birth, year, "ja");
+  const nsDir = directionName(nine.yearPosition.direction, "ja");
+  const luckyDirs = nine.luckyDirections.map((d) => directionName(d, "ja"));
+  const nsWave = getNineStarWave(birth, year);
+
+  const [by, bm, bd] = birth.split("-").map(Number);
+  const dayPillar = calcDayPillar(by, bm, bd);
+  const yearPillar = calcYearPillar(year, 6, 15);
+  const dayEl = dayPillar.stem.element as Element;
+  const yearEl = yearPillar.stem.element as Element;
+  const fpWave = getFourPillarsWave(birth, year);
+  const fpRelation = fourPillarsRelation(yearEl, dayEl);
+
+  const sanmei = calcSanmeigaku(birth, "ja");
+  const mainStar = sanmei.mainStar;
+  const tenchu = checkTenchusatsuYear(birth, year, "ja");
+
+  const transit = getYearTransitFacts(input, year, houseSystem);
+  let astroWave = 60;
+  try {
+    astroWave = getAstrologyYearWave(birth, year);
+  } catch {
+    astroWave = 60;
+  }
+
+  const energy = Math.round((numWave + mWave + nsWave + fpWave + astroWave) / 5);
+
+  // 12ヶ月
+  const monthlyWave: number[] = [];
+  for (let m = 1; m <= 12; m++) {
+    const pm = calcPersonalMonth(birth, year, m);
+    const w =
+      (getPersonalMonthWave(pm) +
+        getNineStarMonthlyWave(birth, year, m) +
+        getFourPillarsMonthWave(birth, year, m)) /
+      3;
+    monthlyWave.push(Math.round(w));
+  }
+  let peakMonth = 1;
+  let bottomMonth = 1;
+  monthlyWave.forEach((w, i) => {
+    if (w > monthlyWave[peakMonth - 1]) peakMonth = i + 1;
+    if (w < monthlyWave[bottomMonth - 1]) bottomMonth = i + 1;
+  });
+
+  const months: YearlyManualMonth[] = monthlyWave.map((w, i) => {
+    const m = i + 1;
+    const pm = calcPersonalMonth(birth, year, m);
+    const mean = getPersonalMonthMeaning(pm);
+    const tag: YearlyManualMonth["tag"] =
+      m === peakMonth ? "勝負" : m === bottomMonth ? "整え" : w >= 68 ? "勝負" : w <= 48 ? "整え" : "通常";
+    return {
+      month: m,
+      energy: w,
+      personalMonth: pm,
+      theme: mean.theme,
+      spend: monthSpend(w, mean.advice),
+      caution: endJa(mean.caution),
+      tag,
+    };
+  });
+
+  // 全体像（占術をまたいだ読み解き）
+  const overview: string[] = [];
+  overview.push(
+    `${year}年、${name}が迎えるのは${season.icon}「${season.name}」。数秘・マヤ暦・九星気学・四柱推命・算命学・西洋占星術の6つをすべて重ねると、来年の総合エネルギーは${energy}/100、${energyBand(energy)}と読めます。`
+  );
+  if (tenchu.isTenchusatsu && transit.saturn) {
+    overview.push(
+      `注目したいのは、算命学の「整える年（${tenchu.group}）」と、西洋占星術で土星が「${transit.saturn.houseLabel}」（第${transit.saturn.house}ハウス）に腰を据える配置が重なっていること。東西の占いがそろって「来年は“広げる”より“整える・固める”year」と告げています。ここで土台を整えた分だけ、その先が大きく伸びます。`
+    );
+  } else if (energy >= 65 && transit.jupiter) {
+    overview.push(
+      `数秘・九星・四柱の勢いが高めなところに、西洋占星術の木星が「${transit.jupiter.houseLabel}」（第${transit.jupiter.house}ハウス）を照らす配置が重なります。複数の占いがそろって「来年は動いていい年」と示しているので、やりたいことには遠慮なく手を伸ばして大丈夫です。`
+    );
+  } else {
+    overview.push(
+      `大きなテーマは数秘の「${pyMean.theme}」。そこへ九星の年盤「${nsDir}」、算命学の主星「${mainStar.name}」の持ち味が重なります。来年のあなたらしさは、この組み合わせの中にあります。`
+    );
+  }
+  overview.push(
+    `一年の山は${peakMonth}月（${monthlyWave[peakMonth - 1]}/100）、充電どきは${bottomMonth}月（${monthlyWave[bottomMonth - 1]}/100）。このリズムを頭の隅に置いておくと、頑張りどきと休みどきを間違えません。`
+  );
+
+  // 命式・配置の根拠一覧
+  const evidence: { label: string; value: string }[] = [
+    { label: "数秘（個人年）", value: `${personalYear}｜${pyMean.theme}` },
+    { label: "マヤ暦", value: `紋章 ${sealName}（${sealKw}）／音 ${toneName}（${toneKw}）` },
+    { label: "九星気学", value: `年盤 ${nsDir}／吉方位 ${luckyDirs.join("・") || "—"}` },
+    { label: "四柱推命", value: `${yearPillar.kanshi}年（${yearEl}）× 日主${dayPillar.stem.name}（${dayEl}）／勢い ${fpWave}` },
+    {
+      label: "算命学",
+      value: `主星 ${mainStar.name}（${mainStar.keyword}）${tenchu.isTenchusatsu ? `／天中殺の年（${tenchu.group}）` : "／天中殺ではない年"}`,
+    },
+    {
+      label: "西洋占星術",
+      value: [
+        transit.jupiter ? `木星 ${transit.jupiter.sign}・第${transit.jupiter.house}H` : "",
+        transit.saturn ? `土星 ${transit.saturn.sign}・第${transit.saturn.house}H` : "",
+        transit.hasTime ? "" : "（出生時刻の登録でハウス精度UP）",
+      ]
+        .filter(Boolean)
+        .join("／"),
+    },
+  ];
+
+  // テーマ別
+  const themes = buildThemes({
+    personalYear,
+    pyTheme: pyMean.theme,
+    energy,
+    fpWave,
+    fpRelation,
+    yearKanshi: yearPillar.kanshi,
+    nsDir,
+    luckyDirs,
+    mainStarName: mainStar.name,
+    mainStarStrength: mainStar.strength,
+    toneName,
+    toneKw,
+    isTenchu: tenchu.isTenchusatsu,
+    tenchuGroup: tenchu.group,
+    peakMonth,
+    bottomMonth,
+    transit,
+  });
+
+  // 行動プラン
+  const actionPlan: { icon: string; title: string; body: string }[] = [
+    {
+      icon: "🚀",
+      title: `勝負は ${peakMonth}月`,
+      body: `一年で最も勢いが高まる${peakMonth}月（${monthlyWave[peakMonth - 1]}/100）前後に、大事な決断・発表・スタートを寄せましょう。追い風に乗れます。`,
+    },
+    {
+      icon: "🌙",
+      title: `${bottomMonth}月は充電`,
+      body: `${bottomMonth}月（${monthlyWave[bottomMonth - 1]}/100）は無理に攻めず、休息・見直し・仕込みに。ここで整えると、次の波にきれいに乗れます。`,
+    },
+    {
+      icon: "🧭",
+      title: luckyDirs.length > 0 ? `吉方位：${luckyDirs.join("・")}` : "方位を味方に",
+      body:
+        luckyDirs.length > 0
+          ? `引っ越し・旅行・大事な場所選びは、九星の吉方位「${luckyDirs.join("・")}」を意識すると運が動きます。`
+          : `遠出や場所選びのときは、気持ちが晴れる方角を選ぶと◎。`,
+    },
+    {
+      icon: tenchu.isTenchusatsu ? "🛠" : "✨",
+      title: tenchu.isTenchusatsu ? "テーマは“整える”" : "テーマは“らしさを出す”",
+      body: tenchu.isTenchusatsu
+        ? `算命学の整える年。新規拡大より、学び直し・関係の手入れ・健康づくりに力を注ぐと、明けてから大きく花ひらきます。`
+        : `追い風の年。${mainStar.name}の持ち味（${mainStar.strength}）を遠慮なく前へ。らしさを出すことが、そのまま運を開きます。`,
+    },
+  ];
+
+  // 結び
+  const closing: string[] = [
+    `${year}年の${name}は「${season.name}」。${
+      tenchu.isTenchusatsu
+        ? "整えることが、そのまま次の飛躍の準備になる一年"
+        : `${pyMean.theme}を軸に、${mainStar.strength}を活かして進む一年`
+    }です。`,
+    `この取扱説明書は、迷ったときに開く“来年の地図”として使ってください。${peakMonth}月のピークを目印に、${name}のリズムで一歩ずつ。来年のあなたが、あなたらしく輝けますように。`,
+  ];
+
+  return {
+    year,
+    name,
+    energy,
+    seasonName: season.name,
+    seasonIcon: season.icon,
+    isTenchuYear: tenchu.isTenchusatsu,
+    peakMonth,
+    bottomMonth,
+    overview,
+    evidence,
+    months,
+    themes,
+    actionPlan,
+    closing,
   };
 }

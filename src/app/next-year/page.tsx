@@ -267,19 +267,19 @@ export default function NextYearPage() {
         ))}
       </section>
 
-      {/* 有料版への導線 */}
+      {/* 有料版（来年の取扱説明書）への導線 */}
       <Link
-        href="/premium"
+        href="/next-year/pro"
         className="block bg-gradient-to-br from-accent-gold/15 to-accent-orange/10 border border-accent-gold/40 rounded-2xl p-4 shadow-sm hover:border-accent-gold/70 transition-colors"
       >
         <p className="text-sm font-bold text-accent-orange flex items-center gap-1.5">
           <span>📖</span> もっと詳しい「来年の取扱説明書」へ
         </p>
         <p className="text-xs text-muted mt-1 leading-relaxed">
-          月ごとの過ごし方、テーマ別（仕事・お金・人間関係・健康）の深掘り、具体的な行動プランまで——あなた専用の“来年の設計図”を、有料版でじっくり読めます。
+          12ヶ月それぞれの過ごし方、テーマ別（仕事・お金・人間関係・健康）の深掘り、具体的な行動プランまで——あなた専用の“来年の地図”。PREMIUM購入者は追加料金なしで読めます。
         </p>
         <span className="inline-block mt-2 text-xs text-accent-gold font-medium">
-          有料版を見る →
+          くわしく見る →
         </span>
       </Link>
 
