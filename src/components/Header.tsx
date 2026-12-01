@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { loadProfile } from "@/lib/storage";
-import { hasUnseenNews } from "@/lib/announcements";
+import { unseenNewsCount } from "@/lib/announcements";
 import { useI18n } from "@/lib/i18n/provider";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 
@@ -12,22 +12,22 @@ export default function Header() {
   const pathname = usePathname();
   const { t } = useI18n();
   const [name, setName] = useState("");
-  const [hasNews, setHasNews] = useState(false);
+  const [newsCount, setNewsCount] = useState(0);
 
   useEffect(() => {
     const profile = loadProfile();
     if (profile?.name) setName(profile.name);
-    setHasNews(hasUnseenNews());
+    setNewsCount(unseenNewsCount());
 
     // プロフィール切替時にも更新
     function onStorage() {
       const p = loadProfile();
       setName(p?.name || "");
-      setHasNews(hasUnseenNews());
+      setNewsCount(unseenNewsCount());
     }
-    // お知らせを見たら赤ドットを消す
+    // お知らせを見たらNEWバッジを消す
     function onNewsSeen() {
-      setHasNews(hasUnseenNews());
+      setNewsCount(unseenNewsCount());
     }
     window.addEventListener("storage", onStorage);
     window.addEventListener("profile-changed", onStorage);
@@ -63,11 +63,23 @@ export default function Header() {
           <Link
             href="/news"
             aria-label="お知らせ"
-            className="relative text-muted hover:text-accent-gold transition-colors text-base leading-none"
+            className={`relative flex items-center leading-none transition-colors ${
+              newsCount > 0
+                ? "text-accent-orange"
+                : "text-muted hover:text-accent-gold"
+            }`}
           >
-            <span aria-hidden>🔔</span>
-            {hasNews && (
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-accent-orange ring-2 ring-white" />
+            <span aria-hidden className={`text-base inline-block origin-top ${newsCount > 0 ? "animate-bell" : ""}`}>
+              🔔
+            </span>
+            {newsCount > 0 && (
+              <span className="relative ml-0.5 inline-flex items-center">
+                {/* 注意を引くピカッと光るリング */}
+                <span className="absolute inset-0 rounded-full bg-accent-orange/60 animate-ping" />
+                <span className="relative z-10 text-[9px] font-bold text-white bg-accent-orange px-1.5 py-0.5 rounded-full shadow-sm">
+                  NEW{newsCount > 1 ? ` ${newsCount}` : ""}
+                </span>
+              </span>
             )}
           </Link>
           <Link

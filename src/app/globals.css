@@ -141,9 +141,19 @@ body {
 }
 .animate-fan-in { animation: fanIn 0.5s ease both; }
 
+/* お知らせベルの「チリンチリン」揺れ（未読があるとき注意を引く） */
+@keyframes bellRing {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70% { transform: rotate(14deg); }
+  80% { transform: rotate(-10deg); }
+  90% { transform: rotate(6deg); }
+}
+.animate-bell { animation: bellRing 1.6s ease-in-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up, .float-slow, .drift-slow, .sparkle, .stars,
-  .shuffle-left, .shuffle-right, .animate-flip-in, .animate-fan-in {
+  .shuffle-left, .shuffle-right, .animate-flip-in, .animate-fan-in,
+  .animate-bell {
     animation: none !important;
   }
 }
