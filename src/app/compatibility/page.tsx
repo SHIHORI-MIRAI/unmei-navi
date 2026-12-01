@@ -49,6 +49,7 @@ const L: Record<Lang, Record<string, string>> = {
     msgNeedInput: "名前と生年月日を入力してください",
     msgAlready: "さんは既に登録済みです",
     msgSaved: "さんを登録しました",
+    toCompare: "☯ 今の運勢も並べて照らし合わせる →",
   },
   ko: {
     title: "궁합 진단",
@@ -76,6 +77,7 @@ const L: Record<Lang, Record<string, string>> = {
     msgNeedInput: "이름과 생년월일을 입력해 주세요",
     msgAlready: "님은 이미 등록되어 있습니다",
     msgSaved: "님을 등록했습니다",
+    toCompare: "☯ 지금의 운세도 나란히 비교하기 →",
   },
 };
 
@@ -374,6 +376,19 @@ export default function CompatibilityPage() {
             <DimensionCard title={tx.fourPillars} color="#06b6d4" data={result.fourPillars} />
           </div>
         </div>
+      )}
+
+      {result && (
+        <Link
+          href={
+            partnerSource === "profile" && profileBId
+              ? `/compare?id=${profileBId}`
+              : "/compare"
+          }
+          className="block text-center py-3 bg-accent-orange/10 border border-accent-orange/30 text-accent-orange rounded-2xl text-sm font-medium hover:bg-accent-orange/15 transition-colors"
+        >
+          {tx.toCompare}
+        </Link>
       )}
 
       <p className="text-center text-xs text-muted/60 px-4">

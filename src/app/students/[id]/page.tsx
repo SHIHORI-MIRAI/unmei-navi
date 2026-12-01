@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { use, useEffect, useMemo, useState } from "react";
-import { loadProfileById, type UserProfile } from "@/lib/storage";
+import {
+  loadProfileById,
+  loadReadingLogs,
+  saveReadingLog,
+  deleteReadingLog,
+  type UserProfile,
+  type PersonReadingLog,
+} from "@/lib/storage";
 import {
   calcNumerology,
   calcMayan,
@@ -18,6 +25,58 @@ import {
   type FourPillarsResult,
   type SanmeigakuResult,
 } from "@/lib/divination";
+import {
+  personCategoryLabel,
+  personCategoryClass,
+} from "@/lib/person-categories";
+import { useI18n } from "@/lib/i18n/provider";
+import type { Lang } from "@/lib/i18n/dict";
+
+function genId(): string {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+
+function todayStr(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/** 新規追加した機能の文言（既存の本文は日本語のまま。新規分のみ2言語化） */
+const L: Record<Lang, Record<string, string>> = {
+  ja: {
+    compareCta: "自分と運勢を照らし合わせる",
+    compatCta: "相性診断を見る",
+    logsTitle: "鑑定メモ・記録",
+    logsIntro: "会った日・鑑定した内容・経過を時系列で残せます。",
+    logAdd: "+ 記録を追加",
+    logDate: "日付",
+    logTitlePh: "見出し（任意）例：初回鑑定／進捗面談",
+    logContentPh: "鑑定した内容、気づき、伝えたこと、次回への宿題など",
+    logSave: "保存",
+    logCancel: "キャンセル",
+    logEmpty: "まだ記録はありません。最初の記録を残しましょう。",
+    logEdit: "編集",
+    logDelete: "削除",
+    logDeleteConfirm: "この記録を削除しますか？",
+    logNeedContent: "内容を入力してください",
+  },
+  ko: {
+    compareCta: "나와 운세를 비교하기",
+    compatCta: "궁합 진단 보기",
+    logsTitle: "감정 메모·기록",
+    logsIntro: "만난 날·감정한 내용·경과를 시간순으로 남길 수 있어요.",
+    logAdd: "+ 기록 추가",
+    logDate: "날짜",
+    logTitlePh: "제목(선택) 예: 첫 감정／진행 면담",
+    logContentPh: "감정한 내용, 깨달음, 전한 말, 다음 과제 등",
+    logSave: "저장",
+    logCancel: "취소",
+    logEmpty: "아직 기록이 없습니다. 첫 기록을 남겨보세요.",
+    logEdit: "편집",
+    logDelete: "삭제",
+    logDeleteConfirm: "이 기록을 삭제할까요?",
+    logNeedContent: "내용을 입력해 주세요",
+  },
+};
 
 function calcAge(birthDate: string): number | null {
   if (!birthDate) return null;
@@ -104,13 +163,70 @@ export default function StudentDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const { lang } = useI18n();
+  const tx = L[lang];
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loaded, setLoaded] = useState(false);
 
+  // 鑑定メモ・記録
+  const [logs, setLogs] = useState<PersonReadingLog[]>([]);
+  const [showLogForm, setShowLogForm] = useState(false);
+  const [logForm, setLogForm] = useState<PersonReadingLog | null>(null);
+  const [logError, setLogError] = useState("");
+
   useEffect(() => {
     setProfile(loadProfileById(id));
+    setLogs(loadReadingLogs(id));
     setLoaded(true);
   }, [id]);
+
+  function refreshLogs() {
+    setLogs(loadReadingLogs(id));
+  }
+
+  function openNewLog() {
+    setLogForm({
+      id: "",
+      profileId: id,
+      date: todayStr(),
+      title: "",
+      content: "",
+      createdAt: new Date().toISOString(),
+    });
+    setLogError("");
+    setShowLogForm(true);
+  }
+
+  function openEditLog(log: PersonReadingLog) {
+    setLogForm({ ...log });
+    setLogError("");
+    setShowLogForm(true);
+  }
+
+  function handleSaveLog() {
+    if (!logForm) return;
+    if (!logForm.content.trim()) {
+      setLogError(tx.logNeedContent);
+      return;
+    }
+    const toSave: PersonReadingLog = {
+      ...logForm,
+      id: logForm.id || genId(),
+      content: logForm.content.trim(),
+      title: logForm.title.trim(),
+      updatedAt: logForm.id ? new Date().toISOString() : undefined,
+    };
+    saveReadingLog(toSave);
+    setShowLogForm(false);
+    setLogForm(null);
+    refreshLogs();
+  }
+
+  function handleDeleteLog(logId: string) {
+    if (!window.confirm(tx.logDeleteConfirm)) return;
+    deleteReadingLog(logId);
+    refreshLogs();
+  }
 
   const calc = useMemo<Calculated | null>(() => {
     if (!profile || !profile.birthDate) return null;
@@ -199,6 +315,13 @@ export default function StudentDetailPage({
           <h2 className="text-xl font-bold text-accent-orange">
             {profile.name || "名前未設定"}
           </h2>
+          <span
+            className={`text-[10px] px-1.5 py-0.5 rounded-full ${personCategoryClass(
+              profile.category
+            )}`}
+          >
+            {personCategoryLabel(profile.category, lang)}
+          </span>
           {age !== null && (
             <span className="text-xs text-muted">{age}歳</span>
           )}
@@ -214,6 +337,22 @@ export default function StudentDetailPage({
           {profile.birthPlace ? ` / ${profile.birthPlace}` : ""}
         </p>
       </section>
+
+      {/* 照らし合わせ導線（画面のみ） */}
+      <div className="no-print grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <Link
+          href={`/compare?id=${profile.id}`}
+          className="text-center py-2.5 bg-accent-orange text-white rounded-xl text-sm font-medium hover:bg-accent-light transition-colors"
+        >
+          ♡ {tx.compareCta}
+        </Link>
+        <Link
+          href="/compatibility"
+          className="text-center py-2.5 bg-card-bg border border-card-border text-foreground rounded-xl text-sm font-medium hover:border-accent-orange/50 transition-colors"
+        >
+          {tx.compatCta}
+        </Link>
+      </div>
 
       {/* 基本占術プロフィール */}
       <section className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-3">
@@ -315,6 +454,124 @@ export default function StudentDetailPage({
           </p>
         </section>
       )}
+
+      {/* 鑑定メモ・記録（時系列） */}
+      <section className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-medium text-accent-gold flex items-center gap-1.5">
+            <span>◈</span> {tx.logsTitle}
+            {logs.length > 0 && (
+              <span className="text-[11px] text-muted">({logs.length})</span>
+            )}
+          </h3>
+          {!showLogForm && (
+            <button
+              onClick={openNewLog}
+              className="no-print text-xs bg-accent-orange text-white px-3 py-1.5 rounded-full hover:bg-accent-orange/90 transition-colors"
+            >
+              {tx.logAdd}
+            </button>
+          )}
+        </div>
+        <p className="text-[11px] text-muted leading-relaxed">{tx.logsIntro}</p>
+
+        {/* 入力フォーム */}
+        {showLogForm && logForm && (
+          <div className="no-print bg-background border border-card-border rounded-xl p-3 space-y-2">
+            <div className="flex items-center gap-2">
+              <label className="text-[11px] text-muted w-10">{tx.logDate}</label>
+              <input
+                type="date"
+                value={logForm.date}
+                onChange={(e) =>
+                  setLogForm((f) => (f ? { ...f, date: e.target.value } : f))
+                }
+                className="flex-1 bg-card-bg border border-card-border rounded-lg px-2 py-1.5 text-xs text-foreground"
+              />
+            </div>
+            <input
+              type="text"
+              value={logForm.title}
+              onChange={(e) =>
+                setLogForm((f) => (f ? { ...f, title: e.target.value } : f))
+              }
+              placeholder={tx.logTitlePh}
+              className="w-full bg-card-bg border border-card-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted/50"
+            />
+            <textarea
+              value={logForm.content}
+              onChange={(e) =>
+                setLogForm((f) => (f ? { ...f, content: e.target.value } : f))
+              }
+              rows={4}
+              placeholder={tx.logContentPh}
+              className="w-full bg-card-bg border border-card-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted/50 resize-y"
+            />
+            {logError && <p className="text-[11px] text-red-600">{logError}</p>}
+            <div className="flex items-center gap-2 justify-end">
+              <button
+                onClick={() => {
+                  setShowLogForm(false);
+                  setLogForm(null);
+                }}
+                className="text-xs text-muted hover:text-foreground px-3 py-1.5"
+              >
+                {tx.logCancel}
+              </button>
+              <button
+                onClick={handleSaveLog}
+                className="text-xs bg-accent-orange text-white px-4 py-1.5 rounded-full hover:bg-accent-orange/90 transition-colors"
+              >
+                {tx.logSave}
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* 記録一覧 */}
+        {logs.length === 0 && !showLogForm ? (
+          <p className="text-xs text-muted/80 py-2">{tx.logEmpty}</p>
+        ) : (
+          <div className="space-y-2">
+            {logs.map((log) => (
+              <div
+                key={log.id}
+                className="bg-background border border-card-border rounded-xl p-3 space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 flex-wrap min-w-0">
+                    <span className="text-xs font-medium text-accent-orange">
+                      {log.date.replace(/-/g, "/")}
+                    </span>
+                    {log.title && (
+                      <span className="text-xs font-medium text-foreground truncate">
+                        {log.title}
+                      </span>
+                    )}
+                  </div>
+                  <div className="no-print flex items-center gap-1 flex-shrink-0">
+                    <button
+                      onClick={() => openEditLog(log)}
+                      className="text-[11px] text-muted hover:text-accent-orange px-1.5 py-1"
+                    >
+                      {tx.logEdit}
+                    </button>
+                    <button
+                      onClick={() => handleDeleteLog(log.id)}
+                      className="text-[11px] text-muted/70 hover:text-red-600 px-1.5 py-1"
+                    >
+                      {tx.logDelete}
+                    </button>
+                  </div>
+                </div>
+                <p className="text-xs text-foreground/90 leading-relaxed whitespace-pre-wrap">
+                  {log.content}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
 
       {/* 編集導線（画面のみ） */}
       <div className="no-print pt-2">

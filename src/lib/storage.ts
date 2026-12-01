@@ -1,10 +1,11 @@
-export type ProfileCategory = "self" | "family" | "student" | "client";
+export type ProfileCategory = "self" | "family" | "friend" | "student" | "client";
 export type Gender = "male" | "female" | "other";
 
 /** 種別ごとの表示ラベル。結婚相談所など業務利用時の文脈にあわせて使う */
 export const CATEGORY_LABEL: Record<ProfileCategory, string> = {
   self: "自分",
   family: "家族",
+  friend: "知人・友人",
   student: "受講生",
   client: "顧客",
 };
@@ -99,6 +100,21 @@ export interface OracleDraw {
   createdAt: string;
 }
 
+/**
+ * 人物ごとの鑑定メモ・記録（時系列）。
+ * 家族・知人・受講生・顧客など、見てあげた人の「会った日・鑑定内容・経過」を残す。
+ * profileId で UserProfile と紐づく。プロフィール削除時は一緒に消す。
+ */
+export interface PersonReadingLog {
+  id: string;
+  profileId: string; // 対象の UserProfile.id
+  date: string; // YYYY-MM-DD（会った日・鑑定日）
+  title: string; // 短い見出し（任意・空文字可）
+  content: string; // 鑑定内容・気づき・経過
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface AppData {
   profile: UserProfile | null;
   profiles: UserProfile[];
@@ -108,6 +124,7 @@ export interface AppData {
   manualReadings: ManualReading[];
   oracleDraws: OracleDraw[];
   lifeEvents: LifeEvent[];
+  readingLogs: PersonReadingLog[];
 }
 
 const STORAGE_KEY = "unmei-navi-data";
@@ -126,6 +143,7 @@ function getDefaultData(): AppData {
     manualReadings: [],
     oracleDraws: [],
     lifeEvents: [],
+    readingLogs: [],
   };
 }
 
@@ -200,6 +218,14 @@ export function loadManaged(): UserProfile[] {
   );
 }
 
+/**
+ * 「自分」以外に登録したすべての人（家族・知人/友人・受講生・顧客）を返す。
+ * 人物帳（みんなの一覧）で使う。
+ */
+export function loadPeople(): UserProfile[] {
+  return loadProfiles().filter((p) => (p.category ?? "self") !== "self");
+}
+
 export function getProfileCategory(p: UserProfile): ProfileCategory {
   return p.category ?? "self";
 }
@@ -259,6 +285,10 @@ export function switchProfile(profileId: string): void {
 export function deleteProfile(profileId: string): void {
   const data = loadData();
   data.profiles = data.profiles.filter((p) => p.id !== profileId);
+  // その人に紐づく鑑定メモ・記録も一緒に削除（孤児データを残さない）
+  data.readingLogs = (data.readingLogs ?? []).filter(
+    (r) => r.profileId !== profileId
+  );
   // 削除したのがアクティブだった場合、先頭に切り替え
   if (data.activeProfileId === profileId) {
     if (data.profiles.length > 0) {
@@ -380,6 +410,51 @@ export function deleteOracleDraw(id: string): void {
   const data = loadData();
   data.oracleDraws = data.oracleDraws.filter((o) => o.id !== id);
   saveData(data);
+}
+
+// --- Person Reading Logs (人物ごとの鑑定メモ・記録) ---
+
+/**
+ * 鑑定メモ・記録を読み込む。profileId を渡すとその人の分だけ、
+ * 新しい日付が先（降順）に並べて返す。
+ */
+export function loadReadingLogs(profileId?: string): PersonReadingLog[] {
+  const all = (loadData().readingLogs ?? []).map((r) => ({
+    ...r,
+    id: r.id || generateId(),
+    title: r.title ?? "",
+    content: r.content ?? "",
+  }));
+  const filtered = profileId
+    ? all.filter((r) => r.profileId === profileId)
+    : all;
+  return filtered.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+export function saveReadingLog(log: PersonReadingLog): boolean {
+  const data = loadData();
+  if (!data.readingLogs) data.readingLogs = [];
+  if (!log.id) log.id = generateId();
+  const idx = data.readingLogs.findIndex((r) => r.id === log.id);
+  if (idx >= 0) {
+    data.readingLogs[idx] = log;
+  } else {
+    data.readingLogs.push(log);
+  }
+  return saveData(data);
+}
+
+export function deleteReadingLog(id: string): void {
+  const data = loadData();
+  data.readingLogs = (data.readingLogs ?? []).filter((r) => r.id !== id);
+  saveData(data);
+}
+
+/** 指定した人の記録件数を返す（一覧のバッジ用） */
+export function countReadingLogs(profileId: string): number {
+  return (loadData().readingLogs ?? []).filter(
+    (r) => r.profileId === profileId
+  ).length;
 }
 
 // --- Life Events (人生の棚卸し) ---
@@ -563,6 +638,7 @@ export function getDataSummary(): {
   readingCount: number;
   oracleCount: number;
   lifeEventCount: number;
+  readingLogCount: number;
 } {
   const data = loadData();
   return {
@@ -572,6 +648,7 @@ export function getDataSummary(): {
     readingCount: data.manualReadings.length,
     oracleCount: data.oracleDraws.length,
     lifeEventCount: data.lifeEvents.length,
+    readingLogCount: (data.readingLogs ?? []).length,
   };
 }
 
@@ -626,6 +703,15 @@ export function importData(json: string): boolean {
             typeof (e as LifeEvent).year === "number"
         ) as LifeEvent[])
       : [];
+    const readingLogs = Array.isArray(obj.readingLogs)
+      ? (obj.readingLogs.filter(
+          (r) =>
+            r &&
+            typeof r === "object" &&
+            typeof (r as PersonReadingLog).profileId === "string" &&
+            typeof (r as PersonReadingLog).date === "string"
+        ) as PersonReadingLog[])
+      : [];
 
     if (
       profiles.length === 0 &&
@@ -633,7 +719,8 @@ export function importData(json: string): boolean {
       goals.length === 0 &&
       manualReadings.length === 0 &&
       oracleDraws.length === 0 &&
-      lifeEvents.length === 0
+      lifeEvents.length === 0 &&
+      readingLogs.length === 0
     ) {
       return false;
     }
@@ -652,6 +739,7 @@ export function importData(json: string): boolean {
       manualReadings,
       oracleDraws,
       lifeEvents,
+      readingLogs,
     };
     return saveData(next);
   } catch {

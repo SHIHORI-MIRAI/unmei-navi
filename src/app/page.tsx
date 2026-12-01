@@ -326,6 +326,27 @@ export default function Home() {
         </div>
       </Link>
 
+      {/* 人物帳・運勢の照らし合わせ */}
+      <Link
+        href="/students"
+        className="block bg-gradient-to-br from-violet-100/60 to-card-bg border border-violet-200 rounded-2xl p-4 shadow-sm hover:from-violet-100 transition-colors"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-accent-orange flex items-center gap-1.5">
+              <span>✦</span>{" "}
+              {lang === "ko" ? "인물첩·운세 비교" : "人物帳・運勢の照らし合わせ"}
+            </p>
+            <p className="text-xs text-muted mt-0.5">
+              {lang === "ko"
+                ? "가족·지인·봐준 사람을 등록하고 나와 운세를 비교"
+                : "家族・知人・見てあげた人を登録して、自分と運勢を照らし合わせ"}
+            </p>
+          </div>
+          <span className="text-accent-orange text-xl">→</span>
+        </div>
+      </Link>
+
       {/* 詳細へのリンク（ゴールド枠のピル） */}
       <Link
         href="/detail"
