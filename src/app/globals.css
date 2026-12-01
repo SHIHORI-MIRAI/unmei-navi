@@ -141,19 +141,31 @@ body {
 }
 .animate-fan-in { animation: fanIn 0.5s ease both; }
 
-/* お知らせベルの「チリンチリン」揺れ（未読があるとき注意を引く） */
+/* お知らせベルの「チリンチリン」揺れ。
+   ずっと点滅すると嫌う人がいるため、開いた直後に数回だけ動いて静かに止まる（finite）。 */
 @keyframes bellRing {
-  0%, 60%, 100% { transform: rotate(0deg); }
-  70% { transform: rotate(14deg); }
-  80% { transform: rotate(-10deg); }
-  90% { transform: rotate(6deg); }
+  0%, 50%, 100% { transform: rotate(0deg); }
+  60% { transform: rotate(14deg); }
+  70% { transform: rotate(-10deg); }
+  80% { transform: rotate(6deg); }
+  90% { transform: rotate(-3deg); }
 }
-.animate-bell { animation: bellRing 1.6s ease-in-out infinite; }
+.animate-bell { animation: bellRing 1.5s ease-in-out 3; }
+
+/* NEWバッジの「ピコッ」。こちらも数回だけ跳ねて静かに止まる（finite）。 */
+@keyframes newsPop {
+  0% { transform: scale(1); }
+  20% { transform: scale(1.16); }
+  40% { transform: scale(0.97); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+.news-pop { animation: newsPop 1s ease-in-out 3; }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up, .float-slow, .drift-slow, .sparkle, .stars,
   .shuffle-left, .shuffle-right, .animate-flip-in, .animate-fan-in,
-  .animate-bell {
+  .animate-bell, .news-pop {
     animation: none !important;
   }
 }

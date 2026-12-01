@@ -73,12 +73,8 @@ export default function Header() {
               🔔
             </span>
             {newsCount > 0 && (
-              <span className="relative ml-0.5 inline-flex items-center">
-                {/* 注意を引くピカッと光るリング */}
-                <span className="absolute inset-0 rounded-full bg-accent-orange/60 animate-ping" />
-                <span className="relative z-10 text-[9px] font-bold text-white bg-accent-orange px-1.5 py-0.5 rounded-full shadow-sm">
-                  NEW{newsCount > 1 ? ` ${newsCount}` : ""}
-                </span>
+              <span className="news-pop ml-0.5 inline-flex items-center text-[9px] font-bold text-white bg-accent-orange px-1.5 py-0.5 rounded-full shadow-sm">
+                NEW{newsCount > 1 ? ` ${newsCount}` : ""}
               </span>
             )}
           </Link>

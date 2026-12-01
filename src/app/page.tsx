@@ -181,18 +181,14 @@ export default function Home() {
           }}
         >
           <div className="flex items-center gap-3">
-            {/* ピカッと光るベル */}
-            <span className="relative flex-shrink-0 w-11 h-11 rounded-xl bg-white/80 flex items-center justify-center text-2xl shadow-inner">
-              <span className="absolute inset-0 rounded-xl bg-accent-orange/30 animate-ping" />
-              <span className="relative animate-bell origin-top">🔔</span>
+            {/* 開いた直後だけ数回揺れて静止するベル */}
+            <span className="flex-shrink-0 w-11 h-11 rounded-xl bg-white/80 flex items-center justify-center text-2xl shadow-inner">
+              <span className="animate-bell origin-top">🔔</span>
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="relative inline-flex items-center">
-                  <span className="absolute inset-0 rounded-full bg-accent-orange/60 animate-ping" />
-                  <span className="relative z-10 text-[11px] font-extrabold tracking-wide text-white bg-accent-orange px-2 py-0.5 rounded-full shadow-sm">
-                    NEW
-                  </span>
+                <span className="news-pop inline-flex items-center text-[11px] font-extrabold tracking-wide text-white bg-accent-orange px-2 py-0.5 rounded-full shadow-sm">
+                  NEW
                 </span>
                 <span className="text-[11px] font-bold text-accent-orange">
                   {lang === "ko"
@@ -207,9 +203,7 @@ export default function Home() {
                 {lang === "ko" ? "탭해서 확인하기 →" : "タップして見る →"}
               </p>
             </div>
-            <span className="text-accent-orange text-xl flex-shrink-0 animate-bounce">
-              →
-            </span>
+            <span className="text-accent-orange text-xl flex-shrink-0">→</span>
           </div>
         </Link>
       )}
