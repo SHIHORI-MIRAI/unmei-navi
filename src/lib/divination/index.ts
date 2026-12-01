@@ -82,6 +82,14 @@ export {
 } from "./person-insight";
 export type { CurrentFortune, PairTiming } from "./person-insight";
 
+export { buildYearlyReading } from "./yearly-reading";
+export type {
+  YearlyReadingResult,
+  YearlyReadingInput,
+  YearlySection,
+  YearlyFlow,
+} from "./yearly-reading";
+
 export { calcLuckyInfo } from "./lucky";
 export type { LuckyInfo } from "./lucky";
 

@@ -371,6 +371,27 @@ export default function Home() {
         </div>
       </Link>
 
+      {/* 来年のあなたの運勢（記事） */}
+      <Link
+        href="/next-year"
+        className="block bg-gradient-to-br from-accent-orange/10 to-accent-gold/10 border border-accent-orange/30 rounded-2xl p-4 shadow-sm hover:from-accent-orange/15 hover:to-accent-gold/15 transition-colors"
+      >
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-sm font-medium text-accent-orange flex items-center gap-1.5">
+              <span>📖</span>{" "}
+              {lang === "ko" ? "내년의 당신의 운세" : "来年のあなたの運勢"}
+            </p>
+            <p className="text-xs text-muted mt-0.5">
+              {lang === "ko"
+                ? "6가지 점술을 통합해 내년을 자세히 풀어낸 기사"
+                : "6つの占術を統合して、来年を細かく読み解く記事"}
+            </p>
+          </div>
+          <span className="text-accent-orange text-xl">→</span>
+        </div>
+      </Link>
+
       {/* 人物帳・運勢の照らし合わせ */}
       <Link
         href="/students"
