@@ -10,7 +10,7 @@
 import Link from "next/link";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Lang } from "@/lib/i18n/dict";
-import { PRO_PRICE_LABEL, PRO_PAGE_COUNT } from "@/lib/divination";
+import { PRO_PRICE_LABEL, PRO_PAGE_COUNT, NEXT_YEAR_PRICE_LABEL } from "@/lib/divination";
 
 interface Product {
   href: string;
@@ -53,6 +53,38 @@ const PRODUCTS: Product[] = [
         "힘을 발휘하는 조건／소모되는 패턴과 대처법",
         "인간관계·일·돈·연애·건강·배움의 방식",
         "인생의 큰 리듬과, 앞으로 3년을 보내는 법",
+      ],
+    },
+  },
+  {
+    href: "/next-year/pro",
+    emoji: "📅",
+    badge: "NEW",
+    title: {
+      ja: "来年の取扱説明書",
+      ko: "내년의 사용설명서",
+    },
+    price: NEXT_YEAR_PRICE_LABEL,
+    unit: {
+      ja: "単品・買い切り（PREMIUM購入者は無料）",
+      ko: "단품·1회 결제 (PREMIUM 구매자는 무료)",
+    },
+    lead: {
+      ja: "6占術を統合して、来年のあなたを一冊に。12ヶ月の過ごし方、テーマ別の深掘り、行動プランまで。「わたしの取扱説明書 PREMIUM」をご購入の方は、追加料金なしでお読みいただけます。",
+      ko: "6가지 점술을 통합해 내년의 당신을 한 권으로. 12개월의 보내는 법, 테마별 심화, 행동 플랜까지. '나만의 사용설명서 PREMIUM' 구매자는 추가 요금 없이 읽을 수 있습니다.",
+    },
+    points: {
+      ja: [
+        "来年の全体像＋命式・配置の根拠",
+        "12ヶ月それぞれの過ごし方・勝負月/充電月",
+        "仕事・お金・人間関係・健康のテーマ別深掘り",
+        "来年の行動プラン（吉方位・ベスト月）",
+      ],
+      ko: [
+        "내년의 전체상＋명식·배치의 근거",
+        "12개월 각각의 보내는 법·승부의 달/충전의 달",
+        "일·돈·인간관계·건강 테마별 심화",
+        "내년의 행동 플랜(길방위·베스트 달)",
       ],
     },
   },

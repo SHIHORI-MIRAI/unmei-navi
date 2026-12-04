@@ -82,6 +82,17 @@ export {
 } from "./person-insight";
 export type { CurrentFortune, PairTiming } from "./person-insight";
 
+export { buildYearlyReading, buildYearlyManual } from "./yearly-reading";
+export type {
+  YearlyReadingResult,
+  YearlyReadingInput,
+  YearlySection,
+  YearlyFlow,
+  YearlyManualResult,
+  YearlyManualMonth,
+  YearlyManualTheme,
+} from "./yearly-reading";
+
 export { calcLuckyInfo } from "./lucky";
 export type { LuckyInfo } from "./lucky";
 
@@ -165,6 +176,8 @@ export {
   PRO_PAGE_COUNT,
   PRO_PRICE_JPY,
   PRO_PRICE_LABEL,
+  NEXT_YEAR_PRICE_JPY,
+  NEXT_YEAR_PRICE_LABEL,
   PART_TITLES,
   chaptersOfPart,
   buildProDossier,

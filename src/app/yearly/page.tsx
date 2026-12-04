@@ -244,6 +244,24 @@ export default function YearlyPage() {
         </div>
       </div>
 
+      {/* 来年の読み物への導線 */}
+      <Link
+        href="/next-year"
+        className="block bg-gradient-to-br from-accent-orange/10 to-accent-gold/10 border border-accent-orange/30 rounded-2xl p-3.5 shadow-sm hover:border-accent-orange/60 transition-colors"
+      >
+        <p className="text-sm font-bold text-accent-orange flex items-center gap-1.5">
+          <span>📖</span>
+          {lang === "ko"
+            ? "내년의 당신의 운세 (읽을거리)"
+            : "来年のあなたの運勢（読み物）"}
+        </p>
+        <p className="text-[11px] text-muted mt-0.5 leading-relaxed">
+          {lang === "ko"
+            ? "6가지 점술을 통합해 내년을 자세히 풀어낸 기사입니다"
+            : "6つの占術を統合して、来年を細かく読み解いた記事です"}
+        </p>
+      </Link>
+
       {/* 今年・来年切替 */}
       <div className="grid grid-cols-2 gap-2">
         <button

@@ -60,6 +60,51 @@ export function validUnlockCodes(): string[] {
     .filter(Boolean);
 }
 
+// --- 単品版「来年の取扱説明書」（/next-year/pro）の購入判定 ---
+//
+// PREMIUM（unmei-pro）とは別の、単品購入用エンタイトルメント。
+// トークンは "ny." で名前空間を分けて署名するので、PREMIUM(unmei-pro)の
+// トークンとは相互に流用できない（安いNY購入でトリセツが解放される等を防ぐ）。
+// なお PREMIUM 購入者は（バンドル特典として）このページを無料で読めるので、
+// 画面側では「unmei-pro が有効」か「unmei-ny が有効」のどちらかで解放する。
+
+export const NEXT_YEAR_COOKIE = "unmei-ny";
+
+/** 単品「来年の取扱説明書」の購入トークンを発行する。 */
+export function issueNextYearToken(source: string): string | null {
+  const key = signingKey();
+  if (!key) return null;
+  const exp = Date.now() + TTL_DAYS * 24 * 60 * 60 * 1000;
+  const payload = `ny.${exp}.${source}`;
+  return `${payload}.${sign(payload, key)}`;
+}
+
+/** unmei-ny cookie の値が正当な単品購入トークンか検証する。 */
+export function verifyNextYearToken(token: string | undefined): boolean {
+  if (!token) return false;
+  const key = signingKey();
+  if (!key) return false;
+
+  const parts = token.split(".");
+  if (parts.length !== 4 || parts[0] !== "ny") return false;
+  const [, expStr, source, mac] = parts;
+
+  const expected = sign(`ny.${expStr}.${source}`, key);
+  if (mac.length !== expected.length) return false;
+  if (!crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expected))) return false;
+
+  const exp = Number(expStr);
+  return Number.isFinite(exp) && exp > Date.now();
+}
+
+/** 単品版のアンロックコード（環境変数 NEXT_YEAR_UNLOCK_CODES、カンマ区切り） */
+export function validNextYearUnlockCodes(): string[] {
+  return (process.env.NEXT_YEAR_UNLOCK_CODES || "")
+    .split(",")
+    .map((c) => c.trim())
+    .filter(Boolean);
+}
+
 // --- PayPal ---
 
 function paypalBase(): string {
