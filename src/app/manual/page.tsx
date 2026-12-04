@@ -18,7 +18,7 @@ import UsageHelp from "@/components/UsageHelp";
 const L: Record<Lang, Record<string, string>> = {
   ja: {
     title: "わたしの取扱説明書",
-    subtitle: " 専用・運命ナビの占術データから自動作成",
+    subtitle: " 専用・運命ナビの自己分析データから自動作成",
     you: "あなた",
     print: "🖨 印刷/保存",
     helpTitle: "取扱説明書の使い方",
@@ -77,12 +77,12 @@ const L: Record<Lang, Record<string, string>> = {
     proBadge: "PREMIUM",
     proTitle: "もっと詳しい、全20ページの取扱説明書",
     proBody:
-      "才能・人間関係・仕事・お金・これから3年の過ごし方まで。あなただけの鑑定書としてお作りします。",
+      "才能・人間関係・仕事・お金・これから3年の過ごし方まで。あなただけの自己分析レポートとしてお作りします。",
     proCta: "くわしく見る",
   },
   ko: {
     title: "나만의 사용설명서",
-    subtitle: " 전용·운명내비의 점술 데이터로 자동 작성",
+    subtitle: " 전용·운명내비의 자기분석 데이터로 자동 작성",
     you: "당신",
     print: "🖨 인쇄/저장",
     helpTitle: "사용설명서 이용 방법",
@@ -141,7 +141,7 @@ const L: Record<Lang, Record<string, string>> = {
     proBadge: "PREMIUM",
     proTitle: "더 자세한, 전 20페이지의 사용설명서",
     proBody:
-      "재능·인간관계·일·돈, 그리고 앞으로 3년을 보내는 법까지. 당신만을 위한 감정서로 만들어 드려요.",
+      "재능·인간관계·일·돈, 그리고 앞으로 3년을 보내는 법까지. 당신만을 위한 자기분석 리포트로 만들어 드려요.",
     proCta: "자세히 보기",
   },
 };

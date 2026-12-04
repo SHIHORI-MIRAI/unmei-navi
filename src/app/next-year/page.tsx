@@ -300,7 +300,7 @@ export default function NextYearPage() {
       </div>
 
       <p className="text-center text-xs text-muted/60 px-4">
-        ※ 占いは参考情報です。人生の重要な判断はご自身の責任で行ってください。
+        ※ 本サービスの結果は自己理解のための参考情報です。人生の重要な判断はご自身の責任で行ってください。
       </p>
     </div>
   );

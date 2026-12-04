@@ -67,13 +67,13 @@ export default function LawPage() {
         </Row>
         <Row label="動作環境">
           最新版の Google Chrome / Safari / Microsoft Edge。
-          作成した鑑定書はお客様のブラウザ内に保存されるため、
+          作成した自己分析レポートはお客様のブラウザ内に保存されるため、
           ブラウザのデータを削除すると失われます。印刷またはPDF保存をおすすめします。
         </Row>
       </dl>
 
       <p className="text-xs text-muted leading-relaxed">
-        ※ 本商品が提供する占術の結果は参考情報です。人生における重要な判断は
+        ※ 本商品が提供する自己分析の結果は参考情報です。人生における重要な判断は
         お客様ご自身の責任で行ってください。本商品は医療・法律・投資に関する
         助言を行うものではありません。
       </p>
