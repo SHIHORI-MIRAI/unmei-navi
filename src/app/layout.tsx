@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "運命ナビ",
   description:
-    "東洋・西洋の占術を統合して、あなただけの運勢・強み・人生の流れを教えてくれるアプリ",
+    "東洋・西洋の知恵を統合して、あなただけの強み・性格・人生の流れを読み解く自己分析アプリ",
 };
 
 export default function RootLayout({

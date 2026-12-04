@@ -159,7 +159,7 @@ export default function NextYearProPage() {
     return (
       <div className="space-y-4 text-center py-10">
         <p className="text-sm text-muted">
-          鑑定には生年月日が必要です。プロフィールを登録してください。
+          自己分析には生年月日が必要です。プロフィールを登録してください。
         </p>
         <button
           onClick={() => router.push("/profile")}
@@ -376,7 +376,7 @@ export default function NextYearProPage() {
       </section>
 
       <p className="text-center text-xs text-muted/60 px-4 no-print">
-        ※ 占いは参考情報です。人生の重要な判断はご自身の責任で行ってください。
+        ※ 本サービスの結果は自己理解のための参考情報です。人生の重要な判断はご自身の責任で行ってください。
       </p>
 
       <div className="no-print text-center space-x-3 text-[11px]">
@@ -441,7 +441,7 @@ function SalesView({
           無料版の「来年のあなたの運勢」をさらに掘り下げた、あなた専用の“来年の地図”。6占術を統合して、
           <strong className="text-accent-orange">12ヶ月それぞれの過ごし方</strong>、
           <strong className="text-accent-orange">仕事・お金・人間関係・健康のテーマ別深掘り</strong>、
-          具体的な行動プランまでまとめます。印刷してお守り代わりに手元に置けます。
+          具体的な行動プランまでまとめます。印刷して手帳代わりに、一年の指針として手元に置けます。
         </p>
         <p className="text-3xl font-bold text-foreground pt-1">{NEXT_YEAR_PRICE_LABEL.ja}</p>
         <p className="text-[11px] text-muted">単品・買い切り</p>
@@ -456,7 +456,7 @@ function SalesView({
             "あなたの来年の命式・配置（根拠つき）",
             "12ヶ月それぞれの過ごし方・注意点・勝負月/充電月",
             "テーマ別の深掘り：仕事・キャリア／お金／人間関係／健康",
-            "来年の行動プラン（勝負月・吉方位・テーマ別の一歩）",
+            "来年の行動プラン（勝負月・動きやすい環境・テーマ別の一歩）",
           ].map((t, i) => (
             <li key={i} className="flex items-start gap-2 text-[12.5px] text-foreground/85">
               <span className="text-accent-gold mt-0.5">◆</span>
@@ -537,7 +537,7 @@ function SalesView({
       </p>
 
       <p className="text-center text-[11px] text-muted/80 px-4 leading-relaxed">
-        ※ 占いは参考情報です。人生の重要な判断はご自身の責任で行ってください。
+        ※ 本サービスの結果は自己理解のための参考情報です。人生の重要な判断はご自身の責任で行ってください。
       </p>
     </div>
   );
