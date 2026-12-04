@@ -68,6 +68,9 @@ export interface LifeEvent {
   learning: string; // そこで得た気づき・学び
   createdAt: string;
   updatedAt?: string;
+  /** 由来。"voice"=音声まとめから自動で入った出来事（まとめ作り直し時に入れ替え対象）。
+   *  手入力・手修正したものは "manual"（または未設定）＝作り直しても消さない。 */
+  source?: "voice" | "manual";
 }
 
 export interface GoalData {

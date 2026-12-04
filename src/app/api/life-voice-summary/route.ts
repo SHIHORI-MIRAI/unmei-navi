@@ -13,6 +13,8 @@ interface Body {
   birthDate?: string;
   events?: LifeEvent[];
   lang?: "ja" | "ko";
+  /** ユーザーが「ここが違う」と伝えた訂正メモ（任意）。最優先で反映する */
+  corrections?: string;
 }
 
 /** 有効なカテゴリ（life ページの CATEGORIES と一致させる） */
@@ -166,6 +168,14 @@ export async function POST(req: NextRequest) {
 
   const isKo = lang === "ko";
   const l: "ja" | "ko" = isKo ? "ko" : "ja";
+
+  // ユーザーからの訂正メモ（「2018年の出産は2016年」など）。あれば最優先で反映する。
+  const correctionText = (body.corrections ?? "").trim().slice(0, 2000);
+  const correctionBlock = correctionText
+    ? isKo
+      ? `\n\n【사용자의 정정(최우선 반영)】\n${correctionText}\n위 정정을 반드시 반영해 해당 사건의 연도·내용을 고치세요. 정정과 어긋나는 기존 추정은 버립니다.`
+      : `\n\n【ユーザーからの訂正（最優先で反映）】\n${correctionText}\n上の訂正を必ず反映し、該当する出来事の年や内容を直してください。訂正と食い違う推測は捨ててください。`
+    : "";
   const thisYear = new Date().getFullYear();
   const birthYear = Number(birthDate.split("-")[0]) || thisYear;
 
@@ -192,8 +202,8 @@ export async function POST(req: NextRequest) {
       : `あなたは、相談者が音声や文章で自由に語った『人生の話』から、年が特定できる出来事だけを構造化して取り出すアシスタントです。年が不確実なものは入れません（推測で年を作らない）。年齢で語られたら生年月日（${birthDate}）から西暦に換算してください。`;
 
     const extractUser = isKo
-      ? `【생년월일】${birthDate}（올해 약 ${thisYear - birthYear}세）\n\n【이미 연표에 있는 사건】\n${known}\n\n【이야기한 내용】\n${transcript.trim()}\n\n위에서 연도를 특정할 수 있는 사건을 뽑아 주세요(이미 있는 것과 중복 제외).`
-      : `【生年月日】${birthDate}（今年で約${thisYear - birthYear}歳）\n\n【すでに年表にある出来事】\n${known}\n\n【話した内容】\n${transcript.trim()}\n\n上から、年が特定できる出来事を取り出してください（すでにある出来事とは重複させない）。`;
+      ? `【생년월일】${birthDate}（올해 약 ${thisYear - birthYear}세）\n\n【이미 연표에 있는 사건】\n${known}\n\n【이야기한 내용】\n${transcript.trim()}\n\n위에서 연도를 특정할 수 있는 사건을 뽑아 주세요(이미 있는 것과 중복 제외).${correctionBlock}`
+      : `【生年月日】${birthDate}（今年で約${thisYear - birthYear}歳）\n\n【すでに年表にある出来事】\n${known}\n\n【話した内容】\n${transcript.trim()}\n\n上から、年が特定できる出来事を取り出してください（すでにある出来事とは重複させない）。${correctionBlock}`;
 
     const extractRes = await client.messages.create({
       model: "claude-opus-4-8",
@@ -288,7 +298,7 @@ ${upcoming}
 
 【상담자가 이야기한 내용(원문)】
 ${transcript.trim()}
-
+${correctionBlock}
 위를 바탕으로 overview·timeline·laws·advice 를 작성해 주세요.`
       : `【相談者】${name || "（名称未設定）"}／生年月日 ${birthDate}
 【数秘のライフパス】${num.lifePathNumber}「${num.lifePathMeaning.title}」＝${num.lifePathMeaning.strength}
@@ -300,7 +310,7 @@ ${upcoming}
 
 【相談者が話した内容（原文）】
 ${transcript.trim()}
-
+${correctionBlock}
 上をふまえて、overview・timeline・laws・advice を書いてください。`;
 
     const interpretRes = await client.messages.create({
