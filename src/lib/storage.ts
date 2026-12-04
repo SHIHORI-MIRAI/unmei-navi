@@ -638,13 +638,21 @@ export interface VoiceTimelineItem {
   when: string; // 「2015年ごろ」「20代前半」など、話し言葉から拾った時期表現
   title: string; // 短い見出し
   detail: string; // そのとき何があったか
+  stars?: string; // その時期の星・運気と出来事の重なりの読み
+}
+
+/** これからのアドバイス1件（星・運気＋法則をふまえた前向きな提案） */
+export interface VoiceAdvice {
+  title: string;
+  text: string;
 }
 
 export interface LifeVoiceSummary {
   transcript: string; // 話した（入力した）元のテキスト
   overview: string; // 全体のまとめ
-  timeline: VoiceTimelineItem[]; // 時系列に並べた要約
-  laws: string[]; // 見つかった「法則」＝繰り返すパターン
+  timeline: VoiceTimelineItem[]; // 時系列に並べた要約（星・運気つき）
+  laws: string[]; // 見つかった「法則」＝星・運気と重なる繰り返しパターン
+  advice: VoiceAdvice[]; // これからのアドバイス
   extractedEvents: ExtractedLifeEvent[]; // 年表へ追加できる出来事候補
   generatedAt: string; // まとめを生成した日時（空＝未生成）
   updatedAt: string; // transcript を最後に更新した日時
