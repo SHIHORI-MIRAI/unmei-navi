@@ -45,7 +45,9 @@ const L: Record<Lang, Record<string, string>> = {
     tenchu: "天中殺",
     records: "記録",
     recordsSuffix: "件",
-    compare: "照らし合わせ →",
+    compare: "自分と照らし合わせ →",
+    pairCompare: "👥 二人を選んで照らし合わせる",
+    pairCompareSub: "自分も含め、気になる二人の相性・今の運勢を見比べられます",
   },
   ko: {
     title: "인물첩",
@@ -67,7 +69,9 @@ const L: Record<Lang, Record<string, string>> = {
     tenchu: "천중살",
     records: "기록",
     recordsSuffix: "건",
-    compare: "운세 비교 →",
+    compare: "나와 비교 →",
+    pairCompare: "👥 두 사람을 선택해 비교하기",
+    pairCompareSub: "본인을 포함해 궁금한 두 사람의 궁합·지금의 운세를 비교할 수 있어요",
   },
 };
 
@@ -184,6 +188,21 @@ export default function PeoplePage() {
       </div>
 
       <p className="text-xs text-muted leading-relaxed">{tx.intro}</p>
+
+      {/* 二人を選んで照らし合わせる（自分固定ではなく自由に二人選べる導線） */}
+      {loaded && people.length >= 1 && (
+        <Link
+          href="/compare"
+          className="block bg-gradient-to-br from-accent-orange/10 to-card-bg border border-accent-orange/30 rounded-2xl p-3.5 shadow-sm hover:border-accent-orange/60 transition-colors"
+        >
+          <p className="text-sm font-medium text-accent-orange">
+            {tx.pairCompare}
+          </p>
+          <p className="text-[11px] text-muted mt-0.5 leading-relaxed">
+            {tx.pairCompareSub}
+          </p>
+        </Link>
+      )}
 
       {/* フィルタタブ（横スクロール） */}
       <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
