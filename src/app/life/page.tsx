@@ -214,6 +214,13 @@ const L: Record<Lang, Record<string, string>> = {
     voiceMergedNone: "話した出来事は、すでに年表にある内容でした（新しい追加はありません）。",
     voiceNoEvents:
       "話の中から「年（西暦）や年齢」が特定できる出来事が見つからなかったため、年表には取り込めませんでした。「25歳のころ」「2018年に」のように年・年齢を添えて話すと、年表とグラフに反映されます。",
+    correctTitle: "気になるところをAIに伝えて直す",
+    correctHint:
+      "「○○は△年です」のように書いて送ると、まとめと年表を直します。細かい年だけなら、下のタイムラインのカードの年をタップしても直せます。",
+    correctPh: "例：2018年の出産は2016年です／引っ越しは転職のあとでした",
+    correctBtn: "この内容で直してもらう",
+    dateEditSave: "直す",
+    dateEditCancel: "やめる",
     voiceAdd: "＋年表に追加",
     voiceAdded: "追加しました",
     voiceEmpty: "まだ何も入力されていません。上の欄に話すか書いてみましょう。",
@@ -320,6 +327,13 @@ const L: Record<Lang, Record<string, string>> = {
     voiceMergedNone: "이야기한 사건은 이미 연표에 있는 내용이었습니다(새로 추가된 것은 없습니다).",
     voiceNoEvents:
       "이야기에서 「연도(서기)나 나이」를 특정할 수 있는 사건을 찾지 못해 연표에 반영하지 못했습니다. 「25살 무렵」「2018년에」처럼 연도·나이를 덧붙여 말하면 연표와 그래프에 반영됩니다.",
+    correctTitle: "마음에 걸리는 부분을 AI에게 전해 고치기",
+    correctHint:
+      "「○○는 △년입니다」처럼 적어 보내면 요약과 연표를 고칩니다. 연도만 간단히라면 아래 타임라인 카드의 연도를 탭해서도 고칠 수 있습니다.",
+    correctPh: "예: 2018년의 출산은 2016년입니다 / 이사는 이직 후였습니다",
+    correctBtn: "이 내용으로 고치기",
+    dateEditSave: "고치기",
+    dateEditCancel: "취소",
     voiceAdd: "＋연표에 추가",
     voiceAdded: "추가했습니다",
     voiceEmpty: "아직 아무것도 입력되지 않았습니다. 위 칸에 말하거나 써 보세요.",
@@ -521,6 +535,8 @@ export default function LifePage() {
         ? events.find((e) => e.id === editingId)?.createdAt || new Date().toISOString()
         : new Date().toISOString(),
       updatedAt: editingId ? new Date().toISOString() : undefined,
+      // 手入力・手編集した出来事は "manual"＝音声まとめの作り直しで消えないよう保護
+      source: "manual",
     };
     saveLifeEvent(event);
     setEvents(loadLifeEvents());
@@ -599,6 +615,12 @@ export default function LifePage() {
 
   const handleDelete = useCallback((id: string) => {
     deleteLifeEvent(id);
+    setEvents(loadLifeEvents());
+  }, []);
+
+  // カードで年・月をその場修正したとき（手修正＝"manual"として保存）
+  const handleDateSave = useCallback((e: LifeEvent) => {
+    saveLifeEvent(e);
     setEvents(loadLifeEvents());
   }, []);
 
@@ -954,6 +976,7 @@ export default function LifePage() {
                   birthDate={profile.birthDate}
                   onEdit={handleEdit}
                   onDelete={handleDelete}
+                  onDateSave={handleDateSave}
                 />
               ))}
             </div>
@@ -1044,17 +1067,44 @@ function LifeEventCard({
   birthDate,
   onEdit,
   onDelete,
+  onDateSave,
 }: {
   event: LifeEvent;
   birthDate: string;
   onEdit: (e: LifeEvent) => void;
   onDelete: (id: string) => void;
+  /** 年・月をその場で直したときの保存（手修正として保護される） */
+  onDateSave: (e: LifeEvent) => void;
 }) {
   const { t, lang } = useI18n();
   const [showPeriod, setShowPeriod] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [editingDate, setEditingDate] = useState(false);
+  const [yr, setYr] = useState(String(event.year));
+  const [mo, setMo] = useState(event.month ? String(event.month) : "");
   const birthYear = Number(birthDate.split("-")[0]);
   const age = event.year - birthYear;
+
+  function saveDate() {
+    const y = parseInt(yr, 10);
+    if (!Number.isFinite(y) || y < 1900 || y > 2100) {
+      setEditingDate(false);
+      return;
+    }
+    const mi = parseInt(mo, 10);
+    const m =
+      mo.trim() === "" || !Number.isFinite(mi) || mi < 1
+        ? undefined
+        : Math.min(12, mi);
+    onDateSave({
+      ...event,
+      year: y,
+      month: m,
+      source: "manual",
+      updatedAt: new Date().toISOString(),
+    });
+    setEditingDate(false);
+  }
   const mag = MAGNITUDES.find((m) => m.value === event.magnitude);
   const em = EMOTIONS.find((e) => e.value === event.emotion);
 
@@ -1075,11 +1125,54 @@ function LifeEventCard({
               <p className="text-sm font-bold text-foreground leading-tight">{event.title}</p>
             </div>
             <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <span className="text-[10px] text-muted">
-                {lang === "ko"
-                  ? `${event.year}년${event.month ? `${event.month}월` : ""}`
-                  : `${event.year}年${event.month ? `${event.month}月` : ""}`}
-              </span>
+              {editingDate ? (
+                <span className="inline-flex items-center gap-1">
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    value={yr}
+                    onChange={(e) => setYr(e.target.value)}
+                    className="w-14 bg-background border border-accent-orange/40 rounded px-1 py-0.5 text-[11px] text-foreground focus:outline-none focus:border-accent-orange"
+                  />
+                  <span className="text-[10px] text-muted">{lang === "ko" ? "년" : "年"}</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    value={mo}
+                    onChange={(e) => setMo(e.target.value)}
+                    placeholder="--"
+                    className="w-10 bg-background border border-accent-orange/40 rounded px-1 py-0.5 text-[11px] text-foreground focus:outline-none focus:border-accent-orange"
+                  />
+                  <span className="text-[10px] text-muted">{lang === "ko" ? "월" : "月"}</span>
+                  <button
+                    onClick={saveDate}
+                    className="text-[10px] text-accent-orange font-bold px-1.5 py-0.5 rounded bg-accent-orange/10"
+                  >
+                    {L[lang].dateEditSave}
+                  </button>
+                  <button
+                    onClick={() => setEditingDate(false)}
+                    className="text-[10px] text-muted px-1"
+                  >
+                    {L[lang].dateEditCancel}
+                  </button>
+                </span>
+              ) : (
+                <button
+                  onClick={() => {
+                    setYr(String(event.year));
+                    setMo(event.month ? String(event.month) : "");
+                    setEditingDate(true);
+                  }}
+                  title={lang === "ko" ? "연도 고치기" : "年を直す"}
+                  className="text-[10px] text-muted hover:text-accent-orange inline-flex items-center gap-0.5 rounded px-1 -mx-1 hover:bg-accent-orange/5 transition-colors"
+                >
+                  {lang === "ko"
+                    ? `${event.year}년${event.month ? `${event.month}월` : ""}`
+                    : `${event.year}年${event.month ? `${event.month}月` : ""}`}
+                  <span className="text-[9px] opacity-60">✏️</span>
+                </button>
+              )}
               <span className="text-[10px] bg-accent-orange/10 text-accent-orange px-1.5 py-0.5 rounded-full">
                 {CATEGORY_LABELS[lang][event.category] ?? event.category}
               </span>
@@ -1805,6 +1898,7 @@ function VoiceStocktakeSection({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [addedCount, setAddedCount] = useState<number | null>(null);
+  const [corrections, setCorrections] = useState("");
   const loaded = useRef(false);
 
   // 初回：保存済みの入力・まとめを復元
@@ -1845,7 +1939,7 @@ function VoiceStocktakeSection({
     });
   }, [transcript, result]);
 
-  async function summarize() {
+  async function summarize(correctionText?: string) {
     if (transcript.trim().length < 10) {
       setError(
         lang === "ko"
@@ -1854,6 +1948,8 @@ function VoiceStocktakeSection({
       );
       return;
     }
+    // onClick={summarize} から渡ってくるイベントを訂正文と誤認しないよう文字列だけ採用
+    const corr = typeof correctionText === "string" ? correctionText.trim() : "";
     setLoading(true);
     setError(null);
     try {
@@ -1866,6 +1962,7 @@ function VoiceStocktakeSection({
           birthDate: profile.birthDate,
           events,
           lang,
+          corrections: corr || undefined,
         }),
       });
       const data = await res.json();
@@ -1890,6 +1987,7 @@ function VoiceStocktakeSection({
       // 話した内容から取り出した出来事を、そのまま年表に取り込む（重複は除外）。
       // これで音声→年表→タイムライン→グラフが一本化される。
       setAddedCount(mergeIntoTimeline(extractedEvents));
+      if (corr) setCorrections(""); // 反映できたので指摘欄はクリア
     } catch {
       setError(L[lang].aiCommError);
     } finally {
@@ -1897,9 +1995,19 @@ function VoiceStocktakeSection({
     }
   }
 
-  /** 抽出した出来事を本体の年表へマージ（年＋タイトルが同じものは追加しない）。追加件数を返す */
+  /**
+   * 抽出した出来事を本体の年表へ反映。
+   * - 前回この音声まとめで入れた出来事（source:"voice"）は、いったん消して入れ直す＝作り直しで重複しない。
+   * - 手入力・手修正した出来事（source 未設定 / "manual"）は消さず残す。
+   * - 年＋タイトルが同じものは重複追加しない。追加件数を返す。
+   */
   function mergeIntoTimeline(list: ExtractedLifeEvent[]): number {
-    const seen = new Set(events.map((e) => `${e.year}|${e.title.trim()}`));
+    const current = loadLifeEvents();
+    for (const e of current) {
+      if (e.source === "voice") deleteLifeEvent(e.id);
+    }
+    const kept = current.filter((e) => e.source !== "voice");
+    const seen = new Set(kept.map((e) => `${e.year}|${e.title.trim()}`));
     let count = 0;
     for (const ev of list) {
       const e: LifeEvent = {
@@ -1915,6 +2023,7 @@ function VoiceStocktakeSection({
         emotion: clampInt(ev.emotion, 1, 5, 3),
         learning: (ev.learning ?? "").trim(),
         createdAt: new Date().toISOString(),
+        source: "voice",
       };
       const key = `${e.year}|${e.title}`;
       if (seen.has(key)) continue;
@@ -1922,7 +2031,7 @@ function VoiceStocktakeSection({
       saveLifeEvent(e);
       count++;
     }
-    if (count > 0) onAdded();
+    onAdded(); // 入れ替えで年表が変わったので常に反映
     return count;
   }
 
@@ -1933,6 +2042,7 @@ function VoiceStocktakeSection({
     setInterim("");
     setError(null);
     setAddedCount(null);
+    setCorrections("");
     clearLifeVoiceSummary();
   }
 
@@ -1972,7 +2082,7 @@ function VoiceStocktakeSection({
 
         <div className="flex gap-2">
           <button
-            onClick={summarize}
+            onClick={() => summarize()}
             disabled={loading || transcript.trim().length < 10}
             className="flex-1 bg-accent-orange text-white rounded-xl py-2.5 text-sm font-medium hover:bg-accent-orange/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
           >
@@ -2126,6 +2236,28 @@ function VoiceStocktakeSection({
               </p>
             </div>
           )}
+
+          {/* 気になるところをAIに伝えて直す */}
+          <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
+            <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
+              <span className="text-accent-gold">✏️</span> {L[lang].correctTitle}
+            </p>
+            <p className="text-[11px] text-muted leading-relaxed">{L[lang].correctHint}</p>
+            <textarea
+              value={corrections}
+              onChange={(e) => setCorrections(e.target.value)}
+              placeholder={L[lang].correctPh}
+              rows={3}
+              className="w-full bg-background border border-card-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted/50 focus:outline-none focus:border-accent-orange resize-y leading-relaxed"
+            />
+            <button
+              onClick={() => summarize(corrections)}
+              disabled={loading || corrections.trim().length < 2}
+              className="w-full bg-accent-orange/10 text-accent-orange border border-accent-orange/30 rounded-xl py-2 text-sm font-medium hover:bg-accent-orange/15 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {loading ? L[lang].voiceSummarizing : L[lang].correctBtn}
+            </button>
+          </div>
 
           <p className="text-[10px] text-muted/60 text-center leading-relaxed">
             {L[lang].voiceFoot}
