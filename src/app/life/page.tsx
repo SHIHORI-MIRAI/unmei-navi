@@ -197,7 +197,7 @@ const L: Record<Lang, Record<string, string>> = {
     // --- 音声でまるごと棚卸し ---
     voiceTitle: "音声でまるごと棚卸し",
     voiceDesc:
-      "思い出すまま、声で話してみましょう。あとから AI が時系列に整理し、あなたの「法則」を見つけます。",
+      "思い出すまま、声で話してみましょう。大きな出来事（引っ越し・結婚・出産など）に、その時期の星・運気を重ねて、AI が時系列に整理し、あなたの「法則」とこれからのアドバイスを見つけます。",
     voicePh:
       "例：子どものころは…。高校のときに…。20代で転職して…。話すように、思い出すままで大丈夫です。",
     voiceSummarize: "時系列にまとめて法則を見つける",
@@ -206,8 +206,9 @@ const L: Record<Lang, Record<string, string>> = {
     voiceClear: "入力をクリア",
     voiceClearConfirm: "入力した内容とまとめを消します。よろしいですか？",
     voiceOverview: "全体のまとめ",
-    voiceTimeline: "時系列に整理",
-    voiceLaws: "見つかった法則",
+    voiceTimeline: "時系列に整理（星・運気つき）",
+    voiceLaws: "見つかった法則（星との重なり）",
+    voiceAdvice: "これからのアドバイス",
     voiceExtracted: "年表に追加できる出来事",
     voiceAdd: "＋年表に追加",
     voiceAdded: "追加しました",
@@ -298,7 +299,7 @@ const L: Record<Lang, Record<string, string>> = {
     // --- 음성으로 통째로 되돌아보기 ---
     voiceTitle: "음성으로 통째로 되돌아보기",
     voiceDesc:
-      "떠오르는 대로 소리 내어 말해 보세요. 나중에 AI가 시간순으로 정리하고 당신의 「법칙」을 찾아냅니다.",
+      "떠오르는 대로 소리 내어 말해 보세요. 큰 사건(이사·결혼·출산 등)에 그 시기의 별·운기를 겹쳐, AI가 시간순으로 정리하고 당신의 「법칙」과 앞으로의 조언을 찾아냅니다.",
     voicePh:
       "예: 어릴 때는…. 고등학교 때…. 20대에 이직해서…. 말하듯이, 떠오르는 대로 괜찮습니다.",
     voiceSummarize: "시간순으로 정리하고 법칙 찾기",
@@ -307,8 +308,9 @@ const L: Record<Lang, Record<string, string>> = {
     voiceClear: "입력 지우기",
     voiceClearConfirm: "입력한 내용과 정리 결과를 지웁니다. 괜찮으신가요?",
     voiceOverview: "전체 요약",
-    voiceTimeline: "시간순 정리",
-    voiceLaws: "발견된 법칙",
+    voiceTimeline: "시간순 정리(별·운기 포함)",
+    voiceLaws: "발견된 법칙(별과의 겹침)",
+    voiceAdvice: "앞으로의 조언",
     voiceExtracted: "연표에 추가할 수 있는 사건",
     voiceAdd: "＋연표에 추가",
     voiceAdded: "추가했습니다",
@@ -1795,6 +1797,7 @@ function VoiceStocktakeSection({
           overview: s.overview,
           timeline: s.timeline ?? [],
           laws: s.laws ?? [],
+          advice: s.advice ?? [],
           extractedEvents: s.extractedEvents ?? [],
           generatedAt: s.generatedAt,
         });
@@ -1815,6 +1818,7 @@ function VoiceStocktakeSection({
       overview: result?.overview ?? "",
       timeline: result?.timeline ?? [],
       laws: result?.laws ?? [],
+      advice: result?.advice ?? [],
       extractedEvents: result?.extractedEvents ?? [],
       generatedAt: result?.generatedAt ?? "",
       updatedAt: new Date().toISOString(),
@@ -1858,6 +1862,7 @@ function VoiceStocktakeSection({
         overview: s.overview ?? "",
         timeline: Array.isArray(s.timeline) ? s.timeline : [],
         laws: Array.isArray(s.laws) ? s.laws : [],
+        advice: Array.isArray(s.advice) ? s.advice : [],
         extractedEvents: Array.isArray(s.extractedEvents) ? s.extractedEvents : [],
         generatedAt: new Date().toISOString(),
       });
@@ -1995,6 +2000,12 @@ function VoiceStocktakeSection({
                     <p className="text-xs text-foreground/75 leading-relaxed">
                       {it.detail}
                     </p>
+                    {it.stars && (
+                      <p className="text-[11px] text-accent-gold/90 leading-relaxed mt-1 bg-accent-gold/5 rounded-md px-2 py-1">
+                        <span className="mr-0.5">✦</span>
+                        {it.stars}
+                      </p>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -2018,6 +2029,23 @@ function VoiceStocktakeSection({
                   </li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {/* これからのアドバイス（星・運気＋法則をふまえて） */}
+          {result.advice.length > 0 && (
+            <div className="bg-gradient-to-br from-accent-orange/10 via-card-bg to-accent-gold/5 border border-accent-orange/25 rounded-2xl p-4 shadow-sm space-y-2.5">
+              <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
+                <span className="text-accent-gold">🧭</span> {L[lang].voiceAdvice}
+              </p>
+              {result.advice.map((a, i) => (
+                <div key={i} className="bg-white/60 rounded-xl px-3.5 py-2.5 space-y-0.5">
+                  <p className="text-sm font-bold text-accent-orange">{a.title}</p>
+                  <p className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap">
+                    {a.text}
+                  </p>
+                </div>
+              ))}
             </div>
           )}
 
