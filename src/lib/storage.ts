@@ -574,6 +574,108 @@ export function clearLifeReading(): void {
   localStorage.removeItem(LIFE_READING_KEY);
 }
 
+// --- Life Draft (人生の棚卸し：書きかけの下書き。別キー保存・1件のみ保持) ---
+
+/** 入力フォームの書きかけ。保存前でも失わないよう自動保存する */
+export interface LifeDraft {
+  year?: number;
+  month?: number | "";
+  title?: string;
+  category?: string;
+  magnitude?: number;
+  emotion?: number;
+  learning?: string;
+  savedAt: string;
+}
+
+const LIFE_DRAFT_KEY = "unmei-life-draft";
+
+export function loadLifeDraft(): LifeDraft | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(LIFE_DRAFT_KEY);
+    return raw ? (JSON.parse(raw) as LifeDraft) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLifeDraft(d: LifeDraft): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(LIFE_DRAFT_KEY, JSON.stringify(d));
+  } catch (e) {
+    console.error("[storage] saveLifeDraft failed:", e);
+  }
+}
+
+export function clearLifeDraft(): void {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(LIFE_DRAFT_KEY);
+}
+
+/** 下書きが「中身のある」状態か（空のフォームを下書き扱いしない） */
+export function hasLifeDraftContent(d: LifeDraft | null): boolean {
+  if (!d) return false;
+  return Boolean((d.title && d.title.trim()) || (d.learning && d.learning.trim()));
+}
+
+// --- Life Voice Summary (音声でまるごと棚卸し→時系列まとめ＋法則。別キー保存) ---
+
+/** AIが話し言葉から取り出した「年表に追加できる出来事」候補 */
+export interface ExtractedLifeEvent {
+  year: number;
+  month?: number;
+  title: string;
+  category: string;
+  magnitude: number; // 1-3
+  emotion: number; // 1-5
+  learning: string;
+}
+
+/** 時系列まとめの1項目 */
+export interface VoiceTimelineItem {
+  when: string; // 「2015年ごろ」「20代前半」など、話し言葉から拾った時期表現
+  title: string; // 短い見出し
+  detail: string; // そのとき何があったか
+}
+
+export interface LifeVoiceSummary {
+  transcript: string; // 話した（入力した）元のテキスト
+  overview: string; // 全体のまとめ
+  timeline: VoiceTimelineItem[]; // 時系列に並べた要約
+  laws: string[]; // 見つかった「法則」＝繰り返すパターン
+  extractedEvents: ExtractedLifeEvent[]; // 年表へ追加できる出来事候補
+  generatedAt: string; // まとめを生成した日時（空＝未生成）
+  updatedAt: string; // transcript を最後に更新した日時
+}
+
+const LIFE_VOICE_KEY = "unmei-life-voice-summary";
+
+export function loadLifeVoiceSummary(): LifeVoiceSummary | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(LIFE_VOICE_KEY);
+    return raw ? (JSON.parse(raw) as LifeVoiceSummary) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLifeVoiceSummary(s: LifeVoiceSummary): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(LIFE_VOICE_KEY, JSON.stringify(s));
+  } catch (e) {
+    console.error("[storage] saveLifeVoiceSummary failed:", e);
+  }
+}
+
+export function clearLifeVoiceSummary(): void {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(LIFE_VOICE_KEY);
+}
+
 // --- Pro Manual（有料版トリセツ。別キー保存・容量が大きいためバックアップ対象外） ---
 
 /** 保存形は pro-manual.ts の ProManual と同じだが、storage を占術ロジックに依存させないため構造的に定義する */

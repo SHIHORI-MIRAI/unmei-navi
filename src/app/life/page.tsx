@@ -19,8 +19,18 @@ import {
   saveLifeReading,
   exportLifeEvents,
   importLifeEvents,
+  loadLifeDraft,
+  saveLifeDraft,
+  clearLifeDraft,
+  hasLifeDraftContent,
+  loadLifeVoiceSummary,
+  saveLifeVoiceSummary,
+  clearLifeVoiceSummary,
   type LifeEvent,
   type LifeReading,
+  type LifeDraft,
+  type LifeVoiceSummary,
+  type ExtractedLifeEvent,
   type UserProfile,
 } from "@/lib/storage";
 import {
@@ -38,6 +48,31 @@ import { CYCLE_LABELS_KO } from "@/lib/divination/life-timeline";
 import { useI18n } from "@/lib/i18n/provider";
 import type { Lang } from "@/lib/i18n/dict";
 import UsageHelp from "@/components/UsageHelp";
+import VoiceInput from "@/components/VoiceInput";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  PointElement,
+  LineElement,
+  Filler,
+  Tooltip,
+  Legend,
+  type TooltipItem,
+} from "chart.js";
+import { Bar, Line } from "react-chartjs-2";
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  PointElement,
+  LineElement,
+  Filler,
+  Tooltip,
+  Legend
+);
 
 /** カテゴリの値は保存される正の日本語表記。表示のみ翻訳する。 */
 const CATEGORIES = [
@@ -150,6 +185,48 @@ const L: Record<Lang, Record<string, string>> = {
     insightTitle: "あなたの人生に見える「芽」",
     insightFoot:
       "※ これはルールベースの「芽」です。AIによる深い読み解き（使命・強みの明確化）は近日公開予定です。",
+    // --- 下書き ---
+    draftSave: "下書き保存",
+    draftSaved: "下書きを保存しました",
+    draftBannerTitle: "書きかけの下書きがあります",
+    draftRestore: "続きを書く",
+    draftDiscard: "破棄",
+    draftRestored: "下書きから復元しました",
+    micHint: "🎤ボタンで音声入力もできます",
+    interimLabel: "認識中…",
+    // --- 音声でまるごと棚卸し ---
+    voiceTitle: "音声でまるごと棚卸し",
+    voiceDesc:
+      "思い出すまま、声で話してみましょう。あとから AI が時系列に整理し、あなたの「法則」を見つけます。",
+    voicePh:
+      "例：子どものころは…。高校のときに…。20代で転職して…。話すように、思い出すままで大丈夫です。",
+    voiceSummarize: "時系列にまとめて法則を見つける",
+    voiceSummarizing: "まとめています…（30秒ほどかかります）",
+    voiceAgain: "もう一度まとめる",
+    voiceClear: "入力をクリア",
+    voiceClearConfirm: "入力した内容とまとめを消します。よろしいですか？",
+    voiceOverview: "全体のまとめ",
+    voiceTimeline: "時系列に整理",
+    voiceLaws: "見つかった法則",
+    voiceExtracted: "年表に追加できる出来事",
+    voiceAdd: "＋年表に追加",
+    voiceAdded: "追加しました",
+    voiceEmpty: "まだ何も入力されていません。上の欄に話すか書いてみましょう。",
+    voiceFoot:
+      "※ AI による整理（参考）です。話した内容はこの端末にのみ保存されます。",
+    voiceSaved: "話した内容を保存しました",
+    // --- グラフ ---
+    chartsTitle: "グラフで実感する",
+    chartsDesc: "棚卸しした出来事を、グラフにして振り返ります。",
+    chartEmotion: "感情の移り変わり",
+    chartEmotionNote:
+      "出来事ごとの「当時の気持ち」を時系列に。浮き沈みのリズムが見えます。",
+    chartDecade: "年代別の出来事数",
+    chartDecadeNote: "どの年代に動きが多かったかが分かります。",
+    chartCategory: "カテゴリ別の件数",
+    chartCategoryNote: "人生のどの分野の出来事が多いかが見えます。",
+    chartsNeedMore: "出来事が増えるほど、グラフは豊かになります。",
+    chartCountUnit: "件",
   },
   ko: {
     title: "인생의 되돌아보기",
@@ -209,6 +286,48 @@ const L: Record<Lang, Record<string, string>> = {
     insightTitle: "당신의 인생에 보이는 「싹」",
     insightFoot:
       "※ 이것은 규칙 기반의 「싹」입니다. AI에 의한 깊은 읽어내기(사명·강점의 명확화)는 곧 공개 예정입니다.",
+    // --- 임시저장 ---
+    draftSave: "임시저장",
+    draftSaved: "임시저장했습니다",
+    draftBannerTitle: "작성 중인 임시저장이 있습니다",
+    draftRestore: "이어서 쓰기",
+    draftDiscard: "삭제",
+    draftRestored: "임시저장에서 복원했습니다",
+    micHint: "🎤 버튼으로 음성 입력도 가능합니다",
+    interimLabel: "인식 중…",
+    // --- 음성으로 통째로 되돌아보기 ---
+    voiceTitle: "음성으로 통째로 되돌아보기",
+    voiceDesc:
+      "떠오르는 대로 소리 내어 말해 보세요. 나중에 AI가 시간순으로 정리하고 당신의 「법칙」을 찾아냅니다.",
+    voicePh:
+      "예: 어릴 때는…. 고등학교 때…. 20대에 이직해서…. 말하듯이, 떠오르는 대로 괜찮습니다.",
+    voiceSummarize: "시간순으로 정리하고 법칙 찾기",
+    voiceSummarizing: "정리하고 있습니다…(30초 정도 걸립니다)",
+    voiceAgain: "다시 정리하기",
+    voiceClear: "입력 지우기",
+    voiceClearConfirm: "입력한 내용과 정리 결과를 지웁니다. 괜찮으신가요?",
+    voiceOverview: "전체 요약",
+    voiceTimeline: "시간순 정리",
+    voiceLaws: "발견된 법칙",
+    voiceExtracted: "연표에 추가할 수 있는 사건",
+    voiceAdd: "＋연표에 추가",
+    voiceAdded: "추가했습니다",
+    voiceEmpty: "아직 아무것도 입력되지 않았습니다. 위 칸에 말하거나 써 보세요.",
+    voiceFoot:
+      "※ AI에 의한 정리(참고)입니다. 말한 내용은 이 기기에만 저장됩니다.",
+    voiceSaved: "말한 내용을 저장했습니다",
+    // --- 그래프 ---
+    chartsTitle: "그래프로 실감하기",
+    chartsDesc: "되돌아본 사건을 그래프로 돌아봅니다.",
+    chartEmotion: "감정의 변화",
+    chartEmotionNote:
+      "사건별 「당시의 기분」을 시간순으로. 오르내림의 리듬이 보입니다.",
+    chartDecade: "연대별 사건 수",
+    chartDecadeNote: "어느 연대에 움직임이 많았는지 알 수 있습니다.",
+    chartCategory: "카테고리별 건수",
+    chartCategoryNote: "인생의 어느 분야의 사건이 많은지 보입니다.",
+    chartsNeedMore: "사건이 늘수록 그래프가 풍부해집니다.",
+    chartCountUnit: "건",
   },
 };
 
@@ -302,6 +421,11 @@ export default function LifePage() {
   const [events, setEvents] = useState<LifeEvent[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  // 下書き（保存前の書きかけ）とミニ通知・音声の認識途中テキスト（欄ごと）
+  const [draft, setDraft] = useState<LifeDraft | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [interimTitle, setInterimTitle] = useState("");
+  const [interimLearning, setInterimLearning] = useState("");
 
   const nowYear = new Date().getFullYear();
 
@@ -322,7 +446,41 @@ export default function LifePage() {
     }
     setProfile(p);
     setEvents(loadLifeEvents());
+    setDraft(loadLifeDraft());
   }, [router]);
+
+  const refreshEvents = useCallback(() => setEvents(loadLifeEvents()), []);
+
+  // ミニ通知（数秒で自動的に消える）
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flashToast = useCallback((m: string) => {
+    setToast(m);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 2500);
+  }, []);
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+  }, []);
+
+  // 新規フォームの入力を自動で下書き保存（保存前に閉じても失わない）。
+  // 編集中（editingId あり）は既存データなので下書きにしない。
+  useEffect(() => {
+    if (!showForm || editingId) return;
+    const d: LifeDraft = {
+      year,
+      month,
+      title,
+      category,
+      magnitude,
+      emotion,
+      learning,
+      savedAt: new Date().toISOString(),
+    };
+    if (hasLifeDraftContent(d)) {
+      saveLifeDraft(d);
+      setDraft(d);
+    }
+  }, [showForm, editingId, year, month, title, category, magnitude, emotion, learning]);
 
   const resetForm = useCallback(() => {
     setYear(nowYear);
@@ -334,6 +492,8 @@ export default function LifePage() {
     setLearning("");
     setEditingId(null);
     setShowForm(false);
+    setInterimTitle("");
+    setInterimLearning("");
   }, [nowYear]);
 
   const handleSave = useCallback(() => {
@@ -354,8 +514,56 @@ export default function LifePage() {
     };
     saveLifeEvent(event);
     setEvents(loadLifeEvents());
+    // 正式に保存できたので、書きかけの下書きは役目を終える（新規登録時のみ）
+    if (!editingId) {
+      clearLifeDraft();
+      setDraft(null);
+    }
     resetForm();
   }, [year, month, title, category, magnitude, emotion, learning, editingId, events, resetForm]);
+
+  // 「下書き保存」：今の入力を下書きとして残してフォームを閉じる
+  const handleDraftSave = useCallback(() => {
+    const d: LifeDraft = {
+      year,
+      month,
+      title,
+      category,
+      magnitude,
+      emotion,
+      learning,
+      savedAt: new Date().toISOString(),
+    };
+    saveLifeDraft(d);
+    setDraft(d);
+    setInterimTitle("");
+    setInterimLearning("");
+    setShowForm(false);
+    setEditingId(null);
+    flashToast(L[lang].draftSaved);
+  }, [year, month, title, category, magnitude, emotion, learning, lang, flashToast]);
+
+  // 「続きを書く」：下書きをフォームに復元して開く
+  const handleRestoreDraft = useCallback(() => {
+    const d = loadLifeDraft();
+    if (!d) return;
+    setYear(d.year ?? nowYear);
+    setMonth(d.month ?? "");
+    setTitle(d.title ?? "");
+    setCategory(d.category ?? "転機");
+    setMagnitude(d.magnitude ?? 2);
+    setEmotion(d.emotion ?? 3);
+    setLearning(d.learning ?? "");
+    setEditingId(null);
+    setShowForm(true);
+    flashToast(L[lang].draftRestored);
+  }, [nowYear, lang, flashToast]);
+
+  // 「破棄」：下書きを消す
+  const handleDiscardDraft = useCallback(() => {
+    clearLifeDraft();
+    setDraft(null);
+  }, []);
 
   const formRef = useRef<HTMLDivElement>(null);
 
@@ -440,29 +648,67 @@ export default function LifePage() {
         steps={HELP_STEPS[lang]}
       />
 
-      {/* 追加ボタン＋思い出すヒント */}
-      {!showForm && (
-        <div className="space-y-2">
-          <button
-            onClick={() => setShowForm(true)}
-            className="w-full bg-accent-orange text-white rounded-xl py-3 text-sm font-medium hover:bg-accent-orange/90 transition-colors"
-          >
-            {L[lang].addEvent}
-          </button>
-          <div className="flex flex-wrap gap-1.5 items-center">
-            <span className="text-[11px] text-muted">{L[lang].hint}</span>
-            {STARTER_PROMPTS.map((p) => (
-              <button
-                key={p.category + p.labels.ja}
-                onClick={() => startWithPrompt(p)}
-                className="text-[11px] px-2.5 py-1 rounded-full border border-accent-gold/30 bg-accent-gold/5 text-foreground/70 hover:border-accent-gold hover:text-accent-orange transition-colors"
-              >
-                {p.labels[lang]}
-              </button>
-            ))}
-          </div>
+      {/* ミニ通知（下書き保存・復元など） */}
+      {toast && (
+        <div className="fixed left-1/2 -translate-x-1/2 bottom-20 z-50 bg-foreground/90 text-white text-xs rounded-full px-4 py-2 shadow-lg animate-fade-up">
+          {toast}
         </div>
       )}
+
+      {/* 書きかけの下書きがあれば、追加ボタンの代わりに復元バナーを出す */}
+      {!showForm &&
+        (hasLifeDraftContent(draft) ? (
+          <div className="bg-accent-gold/5 border border-accent-gold/40 rounded-2xl p-4 shadow-sm space-y-2.5">
+            <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
+              <span className="text-accent-gold">✍️</span> {L[lang].draftBannerTitle}
+            </p>
+            {draft?.title?.trim() && (
+              <p className="text-xs text-muted truncate">
+                「{draft.title.trim()}」
+                {draft.savedAt && (
+                  <span className="ml-1 text-muted/60">
+                    （{new Date(draft.savedAt).toLocaleString(lang === "ko" ? "ko-KR" : "ja-JP")}）
+                  </span>
+                )}
+              </p>
+            )}
+            <div className="flex gap-2">
+              <button
+                onClick={handleRestoreDraft}
+                className="flex-1 bg-accent-orange text-white rounded-xl py-2.5 text-sm font-medium hover:bg-accent-orange/90 transition-colors"
+              >
+                {L[lang].draftRestore}
+              </button>
+              <button
+                onClick={handleDiscardDraft}
+                className="px-4 bg-white border border-card-border rounded-xl py-2.5 text-sm font-medium text-muted hover:border-danger hover:text-danger transition-colors"
+              >
+                {L[lang].draftDiscard}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            <button
+              onClick={() => setShowForm(true)}
+              className="w-full bg-accent-orange text-white rounded-xl py-3 text-sm font-medium hover:bg-accent-orange/90 transition-colors"
+            >
+              {L[lang].addEvent}
+            </button>
+            <div className="flex flex-wrap gap-1.5 items-center">
+              <span className="text-[11px] text-muted">{L[lang].hint}</span>
+              {STARTER_PROMPTS.map((p) => (
+                <button
+                  key={p.category + p.labels.ja}
+                  onClick={() => startWithPrompt(p)}
+                  className="text-[11px] px-2.5 py-1 rounded-full border border-accent-gold/30 bg-accent-gold/5 text-foreground/70 hover:border-accent-gold hover:text-accent-orange transition-colors"
+                >
+                  {p.labels[lang]}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
 
       {/* 入力フォーム */}
       {showForm && (
@@ -518,7 +764,14 @@ export default function LifePage() {
 
           {/* タイトル */}
           <div>
-            <label className="text-xs text-muted block mb-1.5">{L[lang].titleField}</label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs text-muted">{L[lang].titleField}</label>
+              <VoiceInput
+                lang={lang}
+                onAppend={(text) => setTitle((prev) => prev + text)}
+                onInterim={setInterimTitle}
+              />
+            </div>
             <input
               type="text"
               value={title}
@@ -526,6 +779,11 @@ export default function LifePage() {
               placeholder={L[lang].titlePh}
               className="w-full bg-background border border-card-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted/50 focus:outline-none focus:border-accent-orange"
             />
+            {interimTitle && (
+              <p className="text-[11px] text-accent-orange/70 mt-1">
+                {L[lang].interimLabel} {interimTitle}
+              </p>
+            )}
           </div>
 
           {/* カテゴリ */}
@@ -592,7 +850,17 @@ export default function LifePage() {
 
           {/* 学び・気づき */}
           <div>
-            <label className="text-xs text-muted block mb-1.5">{L[lang].learning}</label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs text-muted">{L[lang].learning}</label>
+              <VoiceInput
+                lang={lang}
+                continuous
+                onAppend={(text) =>
+                  setLearning((prev) => (prev ? prev + text : text))
+                }
+                onInterim={setInterimLearning}
+              />
+            </div>
             <textarea
               value={learning}
               onChange={(e) => setLearning(e.target.value)}
@@ -600,6 +868,11 @@ export default function LifePage() {
               rows={3}
               className="w-full bg-background border border-card-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted/50 focus:outline-none focus:border-accent-orange resize-none"
             />
+            {interimLearning && (
+              <p className="text-[11px] text-accent-orange/70 mt-1">
+                {L[lang].interimLabel} {interimLearning}
+              </p>
+            )}
           </div>
 
           {/* その時期の星プレビュー */}
@@ -607,18 +880,36 @@ export default function LifePage() {
             <PeriodPanel period={getLifePeriod(profile.birthDate, year, lang)} compact />
           )}
 
-          <button
-            onClick={handleSave}
-            disabled={!title.trim()}
-            className="w-full bg-accent-orange text-white rounded-xl py-2.5 text-sm font-medium hover:bg-accent-orange/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            {editingId ? L[lang].update : L[lang].save}
-          </button>
+          <div className="space-y-2">
+            <button
+              onClick={handleSave}
+              disabled={!title.trim()}
+              className="w-full bg-accent-orange text-white rounded-xl py-2.5 text-sm font-medium hover:bg-accent-orange/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {editingId ? L[lang].update : L[lang].save}
+            </button>
+            {/* 新規入力のときだけ「下書き保存」を出す（編集は常に本保存） */}
+            {!editingId && (
+              <button
+                onClick={handleDraftSave}
+                className="w-full bg-white border border-accent-gold/40 text-accent-orange rounded-xl py-2 text-xs font-medium hover:border-accent-gold transition-colors"
+              >
+                {L[lang].draftSave}
+              </button>
+            )}
+            <p className="text-[10px] text-muted/70 text-center">{L[lang].micHint}</p>
+          </div>
         </div>
       )}
 
+      {/* 音声でまるごと棚卸し（時系列まとめ＋法則） */}
+      <VoiceStocktakeSection profile={profile} events={events} onAdded={refreshEvents} />
+
       {/* 保存とバックアップ */}
       <BackupCard onImported={() => setEvents(loadLifeEvents())} />
+
+      {/* グラフで実感する（棚卸しの可視化） */}
+      <ChartsSection events={events} birthYear={birthYear} />
 
       {/* 気づきの芽（3件以上でパターン抽出） */}
       {insight && insight.eventCount > 0 && <InsightCard insight={insight} />}
@@ -1461,5 +1752,535 @@ function InsightCard({ insight }: { insight: ReturnType<typeof analyzeLifePatter
         </p>
       )}
     </div>
+  );
+}
+
+function clampInt(n: unknown, lo: number, hi: number, fallback: number): number {
+  const v = typeof n === "number" && Number.isFinite(n) ? Math.round(n) : fallback;
+  return Math.min(hi, Math.max(lo, v));
+}
+
+/**
+ * 音声でまるごと棚卸し：自由に話した（書いた）内容を保存し、
+ * AIが「時系列まとめ」「法則」「年表に追加できる出来事」に整理する。
+ */
+function VoiceStocktakeSection({
+  profile,
+  events,
+  onAdded,
+}: {
+  profile: UserProfile;
+  events: LifeEvent[];
+  onAdded: () => void;
+}) {
+  const { lang } = useI18n();
+  const [transcript, setTranscript] = useState("");
+  const [result, setResult] = useState<Omit<
+    LifeVoiceSummary,
+    "transcript" | "updatedAt"
+  > | null>(null);
+  const [interim, setInterim] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [added, setAdded] = useState<Set<number>>(new Set());
+  const loaded = useRef(false);
+
+  // 初回：保存済みの入力・まとめを復元
+  useEffect(() => {
+    const s = loadLifeVoiceSummary();
+    if (s) {
+      setTranscript(s.transcript ?? "");
+      if (s.generatedAt) {
+        setResult({
+          overview: s.overview,
+          timeline: s.timeline ?? [],
+          laws: s.laws ?? [],
+          extractedEvents: s.extractedEvents ?? [],
+          generatedAt: s.generatedAt,
+        });
+      }
+    }
+    loaded.current = true;
+  }, []);
+
+  // 入力・まとめは、この端末に自動保存（話した内容を失わない）
+  useEffect(() => {
+    if (!loaded.current) return;
+    if (!transcript.trim() && !result) {
+      clearLifeVoiceSummary();
+      return;
+    }
+    saveLifeVoiceSummary({
+      transcript,
+      overview: result?.overview ?? "",
+      timeline: result?.timeline ?? [],
+      laws: result?.laws ?? [],
+      extractedEvents: result?.extractedEvents ?? [],
+      generatedAt: result?.generatedAt ?? "",
+      updatedAt: new Date().toISOString(),
+    });
+  }, [transcript, result]);
+
+  async function summarize() {
+    if (transcript.trim().length < 10) {
+      setError(
+        lang === "ko"
+          ? "조금 더 이야기한 내용을 입력해 주세요(10자 이상)."
+          : "もう少し話した内容を入力してください（10文字以上）。"
+      );
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/life-voice-summary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          transcript,
+          name: profile.name,
+          birthDate: profile.birthDate,
+          events,
+          lang,
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        setError(
+          data.code === "no_key"
+            ? L[lang].aiPreparing
+            : data.message || L[lang].aiFail
+        );
+        return;
+      }
+      const s = data.summary as Omit<LifeVoiceSummary, "transcript" | "updatedAt" | "generatedAt">;
+      setResult({
+        overview: s.overview ?? "",
+        timeline: Array.isArray(s.timeline) ? s.timeline : [],
+        laws: Array.isArray(s.laws) ? s.laws : [],
+        extractedEvents: Array.isArray(s.extractedEvents) ? s.extractedEvents : [],
+        generatedAt: new Date().toISOString(),
+      });
+      setAdded(new Set());
+    } catch {
+      setError(L[lang].aiCommError);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function addExtracted(ev: ExtractedLifeEvent, idx: number) {
+    const e: LifeEvent = {
+      id: generateId(),
+      year: clampInt(ev.year, 1900, 2100, new Date().getFullYear()),
+      month:
+        typeof ev.month === "number" && ev.month >= 1 && ev.month <= 12
+          ? ev.month
+          : undefined,
+      title: (ev.title ?? "").trim() || (lang === "ko" ? "사건" : "出来事"),
+      category: CATEGORIES.includes(ev.category) ? ev.category : "その他",
+      magnitude: clampInt(ev.magnitude, 1, 3, 2),
+      emotion: clampInt(ev.emotion, 1, 5, 3),
+      learning: (ev.learning ?? "").trim(),
+      createdAt: new Date().toISOString(),
+    };
+    saveLifeEvent(e);
+    setAdded((prev) => new Set(prev).add(idx));
+    onAdded();
+  }
+
+  function clearAll() {
+    if (!window.confirm(L[lang].voiceClearConfirm)) return;
+    setTranscript("");
+    setResult(null);
+    setInterim("");
+    setError(null);
+    setAdded(new Set());
+    clearLifeVoiceSummary();
+  }
+
+  return (
+    <section className="space-y-3">
+      <div className="bg-gradient-to-br from-accent-orange/10 via-card-bg to-accent-gold/5 border border-accent-orange/25 rounded-2xl p-4 shadow-sm space-y-3">
+        <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
+          <span className="text-accent-gold">🎙️</span> {L[lang].voiceTitle}
+        </p>
+        <p className="text-xs text-muted leading-relaxed">{L[lang].voiceDesc}</p>
+
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] text-muted">{L[lang].micHint}</span>
+          <VoiceInput
+            lang={lang}
+            continuous
+            size="md"
+            onAppend={(text) =>
+              setTranscript((prev) => (prev ? prev + "\n" + text : text))
+            }
+            onInterim={setInterim}
+          />
+        </div>
+
+        <textarea
+          value={transcript}
+          onChange={(e) => setTranscript(e.target.value)}
+          placeholder={L[lang].voicePh}
+          rows={6}
+          className="w-full bg-background border border-card-border rounded-lg px-3 py-2 text-sm text-foreground placeholder:text-muted/50 focus:outline-none focus:border-accent-orange resize-y leading-relaxed"
+        />
+        {interim && (
+          <p className="text-[11px] text-accent-orange/70 -mt-1">
+            {L[lang].interimLabel} {interim}
+          </p>
+        )}
+
+        <div className="flex gap-2">
+          <button
+            onClick={summarize}
+            disabled={loading || transcript.trim().length < 10}
+            className="flex-1 bg-accent-orange text-white rounded-xl py-2.5 text-sm font-medium hover:bg-accent-orange/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            {loading
+              ? L[lang].voiceSummarizing
+              : result
+              ? L[lang].voiceAgain
+              : L[lang].voiceSummarize}
+          </button>
+          {(transcript.trim() || result) && (
+            <button
+              onClick={clearAll}
+              className="px-4 bg-white border border-card-border rounded-xl py-2.5 text-xs font-medium text-muted hover:border-danger hover:text-danger transition-colors"
+            >
+              {L[lang].voiceClear}
+            </button>
+          )}
+        </div>
+        {error && (
+          <p className="text-[11px] text-danger bg-danger/5 rounded-lg px-3 py-2 leading-relaxed">
+            {error}
+          </p>
+        )}
+      </div>
+
+      {/* 結果：全体まとめ・時系列・法則・年表に追加できる出来事 */}
+      {result && (
+        <div className="space-y-2.5 animate-fade-up">
+          {/* 全体のまとめ */}
+          {result.overview && (
+            <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-1.5">
+              <p className="text-sm font-bold text-accent-orange flex items-center gap-1.5">
+                <span>📝</span> {L[lang].voiceOverview}
+              </p>
+              <p className="text-sm text-foreground/85 leading-relaxed whitespace-pre-wrap">
+                {result.overview}
+              </p>
+            </div>
+          )}
+
+          {/* 時系列に整理 */}
+          {result.timeline.length > 0 && (
+            <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2.5">
+              <p className="text-sm font-bold text-accent-orange flex items-center gap-1.5">
+                <span>🕒</span> {L[lang].voiceTimeline}
+              </p>
+              <ol className="relative border-l-2 border-accent-gold/30 ml-1.5 space-y-3">
+                {result.timeline.map((it, i) => (
+                  <li key={i} className="ml-3.5 relative">
+                    <span className="absolute -left-[1.18rem] top-1 w-2.5 h-2.5 rounded-full bg-accent-orange ring-2 ring-white" />
+                    <p className="text-[11px] font-bold text-accent-gold tabular-nums">
+                      {it.when}
+                    </p>
+                    <p className="text-sm font-bold text-foreground leading-tight">
+                      {it.title}
+                    </p>
+                    <p className="text-xs text-foreground/75 leading-relaxed">
+                      {it.detail}
+                    </p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+
+          {/* 見つかった法則 */}
+          {result.laws.length > 0 && (
+            <div className="bg-gradient-to-br from-card-bg via-card-bg to-accent-gold/5 border border-accent-gold/30 rounded-2xl p-4 shadow-sm space-y-2">
+              <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
+                <span className="text-accent-gold">🔁</span> {L[lang].voiceLaws}
+              </p>
+              <ul className="space-y-1.5">
+                {result.laws.map((law, i) => (
+                  <li
+                    key={i}
+                    className="flex items-start gap-2 text-sm text-foreground/85 leading-relaxed"
+                  >
+                    <span className="text-accent-gold mt-0.5">✦</span>
+                    <span>{law}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* 年表に追加できる出来事 */}
+          {result.extractedEvents.length > 0 && (
+            <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2.5">
+              <p className="text-sm font-bold text-accent-orange flex items-center gap-1.5">
+                <span>➕</span> {L[lang].voiceExtracted}
+              </p>
+              {result.extractedEvents.map((ev, i) => (
+                <div
+                  key={i}
+                  className="flex items-start justify-between gap-2 bg-background rounded-lg px-3 py-2"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-foreground leading-tight">
+                      <span className="text-accent-gold tabular-nums mr-1">
+                        {ev.year}
+                        {ev.month ? (lang === "ko" ? `.${ev.month}` : `.${ev.month}`) : ""}
+                      </span>
+                      {ev.title}
+                    </p>
+                    {ev.learning && (
+                      <p className="text-[11px] text-muted leading-relaxed mt-0.5">
+                        {ev.learning}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    onClick={() => addExtracted(ev, i)}
+                    disabled={added.has(i)}
+                    className="flex-shrink-0 text-[11px] rounded-full px-3 py-1.5 font-medium transition-colors disabled:opacity-60 disabled:cursor-default bg-accent-orange/10 text-accent-orange border border-accent-orange/30 hover:bg-accent-orange/15"
+                  >
+                    {added.has(i) ? `✓ ${L[lang].voiceAdded}` : L[lang].voiceAdd}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <p className="text-[10px] text-muted/60 text-center leading-relaxed">
+            {L[lang].voiceFoot}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** カテゴリごとの表示色（グラフ用） */
+const CATEGORY_COLORS: Record<string, string> = {
+  転機: "#f97316",
+  仕事: "#06b6d4",
+  家族: "#e11d48",
+  人間関係: "#8b5cf6",
+  健康: "#10b981",
+  学び: "#eab308",
+  内的気づき: "#f59e0b",
+  その他: "#a0917b",
+};
+
+/**
+ * グラフで実感する：棚卸しした出来事を
+ * (1)感情の推移 (2)年代別の件数 (3)カテゴリ別の件数 で可視化する。
+ */
+function ChartsSection({
+  events,
+  birthYear,
+}: {
+  events: LifeEvent[];
+  birthYear: number;
+}) {
+  const { lang } = useI18n();
+
+  const sorted = useMemo(
+    () =>
+      [...events].sort(
+        (a, b) => a.year - b.year || (a.month ?? 0) - (b.month ?? 0)
+      ),
+    [events]
+  );
+
+  // (1) 感情の推移
+  const emotionData = useMemo(() => {
+    const labels = sorted.map((e) =>
+      e.month ? `${e.year}.${e.month}` : `${e.year}`
+    );
+    return {
+      labels,
+      datasets: [
+        {
+          data: sorted.map((e) => e.emotion),
+          borderColor: "#f97316",
+          backgroundColor: "rgba(249, 165, 80, 0.14)",
+          borderWidth: 3,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          pointBackgroundColor: "#f59e0b",
+          pointBorderColor: "#ffffff",
+          pointBorderWidth: 2,
+          fill: true,
+          tension: 0.35,
+        },
+      ],
+    };
+  }, [sorted]);
+
+  // (2) 年代別の件数
+  const decadeData = useMemo(() => {
+    const by = new Map<number, number>();
+    for (const e of sorted) {
+      const decade = Math.floor(Math.max(0, e.year - birthYear) / 10) * 10;
+      by.set(decade, (by.get(decade) ?? 0) + 1);
+    }
+    const entries = [...by.entries()].sort((a, b) => a[0] - b[0]);
+    return {
+      labels: entries.map(([d]) => decadeLabel(d, lang)),
+      datasets: [
+        {
+          data: entries.map(([, n]) => n),
+          backgroundColor: "rgba(249, 115, 22, 0.75)",
+          borderColor: "#f97316",
+          borderWidth: 1,
+          borderRadius: 6,
+        },
+      ],
+    };
+  }, [sorted, birthYear, lang]);
+
+  // (3) カテゴリ別の件数（CATEGORIES の並び順で、1件以上あるものだけ）
+  const categoryData = useMemo(() => {
+    const by = new Map<string, number>();
+    for (const e of sorted) by.set(e.category, (by.get(e.category) ?? 0) + 1);
+    const cats = CATEGORIES.filter((c) => (by.get(c) ?? 0) > 0);
+    return {
+      labels: cats.map((c) => CATEGORY_LABELS[lang][c] ?? c),
+      datasets: [
+        {
+          data: cats.map((c) => by.get(c) ?? 0),
+          backgroundColor: cats.map((c) => CATEGORY_COLORS[c] ?? "#a0917b"),
+          borderWidth: 0,
+          borderRadius: 6,
+        },
+      ],
+    };
+  }, [sorted, lang]);
+
+  if (events.length === 0) return null;
+
+  const emoEmoji = (v: number) =>
+    EMOTIONS.find((e) => e.value === Math.round(v))?.emoji ?? "";
+
+  const emotionOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        min: 1,
+        max: 5,
+        ticks: {
+          stepSize: 1,
+          color: "#a0917b",
+          font: { size: 11 },
+          callback: (value: string | number) => emoEmoji(Number(value)),
+        },
+        grid: { color: "rgba(160, 145, 123, 0.15)" },
+      },
+      x: {
+        ticks: { color: "#a0917b", font: { size: 10 } },
+        grid: { display: false },
+      },
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: "rgba(45, 35, 25, 0.9)",
+        callbacks: {
+          label: (ctx: TooltipItem<"line">) => {
+            const v = ctx.parsed.y ?? 0;
+            const lbl = EMO_LABELS[lang][Math.round(v)] ?? "";
+            return `${emoEmoji(v)} ${lbl}`;
+          },
+          afterLabel: (ctx: TooltipItem<"line">) =>
+            sorted[ctx.dataIndex]?.title ?? "",
+        },
+      },
+    },
+  };
+
+  const countOptions = {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {
+          precision: 0,
+          stepSize: 1,
+          color: "#a0917b",
+          font: { size: 11 },
+        },
+        grid: { color: "rgba(160, 145, 123, 0.15)" },
+      },
+      x: {
+        ticks: { color: "#a0917b", font: { size: 11 } },
+        grid: { display: false },
+      },
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        backgroundColor: "rgba(45, 35, 25, 0.9)",
+        callbacks: {
+          label: (ctx: TooltipItem<"bar">) =>
+            `${ctx.parsed.y ?? 0} ${L[lang].chartCountUnit}`,
+        },
+      },
+    },
+  };
+
+  return (
+    <section className="space-y-3">
+      <div className="bg-gradient-to-br from-accent-gold/10 via-card-bg to-accent-orange/5 border border-accent-gold/30 rounded-2xl p-4 shadow-sm space-y-1">
+        <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
+          <span className="text-accent-gold">📊</span> {L[lang].chartsTitle}
+        </p>
+        <p className="text-[11px] text-muted leading-relaxed">{L[lang].chartsDesc}</p>
+      </div>
+
+      {/* (1) 感情の推移 */}
+      {sorted.length >= 2 && (
+        <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
+          <p className="text-sm font-bold text-accent-orange">💗 {L[lang].chartEmotion}</p>
+          <p className="text-[11px] text-muted leading-relaxed">{L[lang].chartEmotionNote}</p>
+          <div style={{ height: "220px" }}>
+            <Line data={emotionData} options={emotionOptions} />
+          </div>
+        </div>
+      )}
+
+      {/* (2) 年代別の件数 */}
+      <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
+        <p className="text-sm font-bold text-accent-orange">📅 {L[lang].chartDecade}</p>
+        <p className="text-[11px] text-muted leading-relaxed">{L[lang].chartDecadeNote}</p>
+        <div style={{ height: "220px" }}>
+          <Bar data={decadeData} options={countOptions} />
+        </div>
+      </div>
+
+      {/* (3) カテゴリ別の件数 */}
+      <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
+        <p className="text-sm font-bold text-accent-orange">🗂 {L[lang].chartCategory}</p>
+        <p className="text-[11px] text-muted leading-relaxed">{L[lang].chartCategoryNote}</p>
+        <div style={{ height: "220px" }}>
+          <Bar data={categoryData} options={countOptions} />
+        </div>
+      </div>
+
+      {events.length < 5 && (
+        <p className="text-[10px] text-muted/60 text-center leading-relaxed">
+          {L[lang].chartsNeedMore}
+        </p>
+      )}
+    </section>
   );
 }
