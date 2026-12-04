@@ -209,7 +209,11 @@ const L: Record<Lang, Record<string, string>> = {
     voiceTimeline: "時系列に整理（星・運気つき）",
     voiceLaws: "見つかった法則（星との重なり）",
     voiceAdvice: "これからのアドバイス",
-    voiceExtracted: "年表に追加できる出来事",
+    voiceExtracted: "話した内容から年表に反映した出来事",
+    voiceMerged: "話した出来事を{n}件、年表に追加しました（下のタイムラインとグラフに反映）。",
+    voiceMergedNone: "話した出来事は、すでに年表にある内容でした（新しい追加はありません）。",
+    voiceNoEvents:
+      "話の中から「年（西暦）や年齢」が特定できる出来事が見つからなかったため、年表には取り込めませんでした。「25歳のころ」「2018年に」のように年・年齢を添えて話すと、年表とグラフに反映されます。",
     voiceAdd: "＋年表に追加",
     voiceAdded: "追加しました",
     voiceEmpty: "まだ何も入力されていません。上の欄に話すか書いてみましょう。",
@@ -311,7 +315,11 @@ const L: Record<Lang, Record<string, string>> = {
     voiceTimeline: "시간순 정리(별·운기 포함)",
     voiceLaws: "발견된 법칙(별과의 겹침)",
     voiceAdvice: "앞으로의 조언",
-    voiceExtracted: "연표에 추가할 수 있는 사건",
+    voiceExtracted: "이야기에서 연표에 반영한 사건",
+    voiceMerged: "이야기한 사건을 {n}건 연표에 추가했습니다(아래 타임라인과 그래프에 반영).",
+    voiceMergedNone: "이야기한 사건은 이미 연표에 있는 내용이었습니다(새로 추가된 것은 없습니다).",
+    voiceNoEvents:
+      "이야기에서 「연도(서기)나 나이」를 특정할 수 있는 사건을 찾지 못해 연표에 반영하지 못했습니다. 「25살 무렵」「2018년에」처럼 연도·나이를 덧붙여 말하면 연표와 그래프에 반영됩니다.",
     voiceAdd: "＋연표에 추가",
     voiceAdded: "추가했습니다",
     voiceEmpty: "아직 아무것도 입력되지 않았습니다. 위 칸에 말하거나 써 보세요.",
@@ -1665,11 +1673,23 @@ function AiReadingSection({
         </p>
         <p className="text-xs text-muted leading-relaxed">{L[lang].aiDesc}</p>
         {!enough ? (
-          <p className="text-[11px] text-muted bg-white/50 rounded-lg px-3 py-2">
-            {lang === "ko"
-              ? `사건이 3건 이상 모이면 읽어낼 수 있습니다(현재 ${events.length}건).`
-              : `出来事が3件以上たまると読み解けます（今 ${events.length}件）。`}
-          </p>
+          <div className="bg-white/50 rounded-lg px-3 py-2.5 space-y-2">
+            <p className="text-[11px] text-muted leading-relaxed">
+              {lang === "ko"
+                ? `사건이 3건 이상 모이면 읽어낼 수 있습니다(현재 ${events.length}건). 아래 「음성으로 통째로 되돌아보기」에서 말하기만 하면, 사건이 자동으로 연표에 쌓여 사용할 수 있게 됩니다.`
+                : `出来事が3件以上たまると読み解けます（今 ${events.length}件）。下の「音声でまるごと棚卸し」で話すだけでも、出来事が自動で年表にたまって使えるようになります。`}
+            </p>
+            <button
+              onClick={() =>
+                document
+                  .getElementById("voice-stocktake")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
+              className="w-full bg-accent-orange/10 text-accent-orange border border-accent-orange/30 rounded-xl py-2 text-xs font-medium hover:bg-accent-orange/15 transition-colors"
+            >
+              {lang === "ko" ? "🎤 음성으로 말하며 되돌아보기" : "🎤 音声で話して棚卸しする"}
+            </button>
+          </div>
         ) : (
           <button
             onClick={generate}
@@ -1784,7 +1804,7 @@ function VoiceStocktakeSection({
   const [interim, setInterim] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [added, setAdded] = useState<Set<number>>(new Set());
+  const [addedCount, setAddedCount] = useState<number | null>(null);
   const loaded = useRef(false);
 
   // 初回：保存済みの入力・まとめを復元
@@ -1858,15 +1878,18 @@ function VoiceStocktakeSection({
         return;
       }
       const s = data.summary as Omit<LifeVoiceSummary, "transcript" | "updatedAt" | "generatedAt">;
+      const extractedEvents = Array.isArray(s.extractedEvents) ? s.extractedEvents : [];
       setResult({
         overview: s.overview ?? "",
         timeline: Array.isArray(s.timeline) ? s.timeline : [],
         laws: Array.isArray(s.laws) ? s.laws : [],
         advice: Array.isArray(s.advice) ? s.advice : [],
-        extractedEvents: Array.isArray(s.extractedEvents) ? s.extractedEvents : [],
+        extractedEvents,
         generatedAt: new Date().toISOString(),
       });
-      setAdded(new Set());
+      // 話した内容から取り出した出来事を、そのまま年表に取り込む（重複は除外）。
+      // これで音声→年表→タイムライン→グラフが一本化される。
+      setAddedCount(mergeIntoTimeline(extractedEvents));
     } catch {
       setError(L[lang].aiCommError);
     } finally {
@@ -1874,24 +1897,33 @@ function VoiceStocktakeSection({
     }
   }
 
-  function addExtracted(ev: ExtractedLifeEvent, idx: number) {
-    const e: LifeEvent = {
-      id: generateId(),
-      year: clampInt(ev.year, 1900, 2100, new Date().getFullYear()),
-      month:
-        typeof ev.month === "number" && ev.month >= 1 && ev.month <= 12
-          ? ev.month
-          : undefined,
-      title: (ev.title ?? "").trim() || (lang === "ko" ? "사건" : "出来事"),
-      category: CATEGORIES.includes(ev.category) ? ev.category : "その他",
-      magnitude: clampInt(ev.magnitude, 1, 3, 2),
-      emotion: clampInt(ev.emotion, 1, 5, 3),
-      learning: (ev.learning ?? "").trim(),
-      createdAt: new Date().toISOString(),
-    };
-    saveLifeEvent(e);
-    setAdded((prev) => new Set(prev).add(idx));
-    onAdded();
+  /** 抽出した出来事を本体の年表へマージ（年＋タイトルが同じものは追加しない）。追加件数を返す */
+  function mergeIntoTimeline(list: ExtractedLifeEvent[]): number {
+    const seen = new Set(events.map((e) => `${e.year}|${e.title.trim()}`));
+    let count = 0;
+    for (const ev of list) {
+      const e: LifeEvent = {
+        id: generateId(),
+        year: clampInt(ev.year, 1900, 2100, new Date().getFullYear()),
+        month:
+          typeof ev.month === "number" && ev.month >= 1 && ev.month <= 12
+            ? ev.month
+            : undefined,
+        title: (ev.title ?? "").trim() || (lang === "ko" ? "사건" : "出来事"),
+        category: CATEGORIES.includes(ev.category) ? ev.category : "その他",
+        magnitude: clampInt(ev.magnitude, 1, 3, 2),
+        emotion: clampInt(ev.emotion, 1, 5, 3),
+        learning: (ev.learning ?? "").trim(),
+        createdAt: new Date().toISOString(),
+      };
+      const key = `${e.year}|${e.title}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      saveLifeEvent(e);
+      count++;
+    }
+    if (count > 0) onAdded();
+    return count;
   }
 
   function clearAll() {
@@ -1900,12 +1932,12 @@ function VoiceStocktakeSection({
     setResult(null);
     setInterim("");
     setError(null);
-    setAdded(new Set());
+    setAddedCount(null);
     clearLifeVoiceSummary();
   }
 
   return (
-    <section className="space-y-3">
+    <section id="voice-stocktake" className="space-y-3 scroll-mt-20">
       <div className="bg-gradient-to-br from-accent-orange/10 via-card-bg to-accent-gold/5 border border-accent-orange/25 rounded-2xl p-4 shadow-sm space-y-3">
         <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
           <span className="text-accent-gold">🎙️</span> {L[lang].voiceTitle}
@@ -2049,22 +2081,30 @@ function VoiceStocktakeSection({
             </div>
           )}
 
-          {/* 年表に追加できる出来事 */}
-          {result.extractedEvents.length > 0 && (
+          {/* 話した内容から年表に取り込んだ出来事（自動・下のタイムライン＆グラフに反映） */}
+          {result.extractedEvents.length > 0 ? (
             <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2.5">
               <p className="text-sm font-bold text-accent-orange flex items-center gap-1.5">
-                <span>➕</span> {L[lang].voiceExtracted}
+                <span>✅</span> {L[lang].voiceExtracted}
               </p>
+              {addedCount !== null && (
+                <p className="text-[11px] text-accent-gold bg-accent-gold/5 rounded-lg px-3 py-2 leading-relaxed">
+                  {addedCount > 0
+                    ? L[lang].voiceMerged.replace("{n}", String(addedCount))
+                    : L[lang].voiceMergedNone}
+                </p>
+              )}
               {result.extractedEvents.map((ev, i) => (
                 <div
                   key={i}
-                  className="flex items-start justify-between gap-2 bg-background rounded-lg px-3 py-2"
+                  className="flex items-start gap-2 bg-background rounded-lg px-3 py-2"
                 >
+                  <span className="text-accent-gold mt-0.5">↳</span>
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-foreground leading-tight">
                       <span className="text-accent-gold tabular-nums mr-1">
                         {ev.year}
-                        {ev.month ? (lang === "ko" ? `.${ev.month}` : `.${ev.month}`) : ""}
+                        {ev.month ? `.${ev.month}` : ""}
                       </span>
                       {ev.title}
                     </p>
@@ -2074,15 +2114,16 @@ function VoiceStocktakeSection({
                       </p>
                     )}
                   </div>
-                  <button
-                    onClick={() => addExtracted(ev, i)}
-                    disabled={added.has(i)}
-                    className="flex-shrink-0 text-[11px] rounded-full px-3 py-1.5 font-medium transition-colors disabled:opacity-60 disabled:cursor-default bg-accent-orange/10 text-accent-orange border border-accent-orange/30 hover:bg-accent-orange/15"
-                  >
-                    {added.has(i) ? `✓ ${L[lang].voiceAdded}` : L[lang].voiceAdd}
-                  </button>
                 </div>
               ))}
+            </div>
+          ) : (
+            /* 年が特定できず取り込めなかったとき＝話し方のヒント */
+            <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm">
+              <p className="text-[12px] text-muted leading-relaxed">
+                <span className="text-accent-orange font-bold">💡 </span>
+                {L[lang].voiceNoEvents}
+              </p>
             </div>
           )}
 
