@@ -46,18 +46,20 @@ ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, 
 
 const YEAR_RANGE = 6; // 前後6年（計13年分）
 
-/** グラフ凡例（色・名前キー・説明キー・バッジ内アイコン） */
+/** グラフ凡例（キー・色・名前キー・説明キー・バッジ内アイコン）。overall 以外はタップで表示切替。 */
 const SERIES_LEGEND: {
+  key: string;
   nameKey: DictKey;
   descKey: DictKey;
   color: string;
   icon: string;
 }[] = [
-  { nameKey: "graph.series.overall", descKey: "graph.seriesDesc.overall", color: "#f97316", icon: "★" },
-  { nameKey: "graph.series.numerology", descKey: "graph.seriesDesc.numerology", color: "#8b5cf6", icon: "✦" },
-  { nameKey: "graph.series.mayan", descKey: "graph.seriesDesc.mayan", color: "#e11d48", icon: "◆" },
-  { nameKey: "graph.series.ninestar", descKey: "graph.seriesDesc.ninestar", color: "#10b981", icon: "✿" },
-  { nameKey: "graph.series.fourpillars", descKey: "graph.seriesDesc.fourpillars", color: "#06b6d4", icon: "▲" },
+  { key: "overall", nameKey: "graph.series.overall", descKey: "graph.seriesDesc.overall", color: "#f97316", icon: "★" },
+  { key: "numerology", nameKey: "graph.series.numerology", descKey: "graph.seriesDesc.numerology", color: "#8b5cf6", icon: "✦" },
+  { key: "mayan", nameKey: "graph.series.mayan", descKey: "graph.seriesDesc.mayan", color: "#e11d48", icon: "◆" },
+  { key: "ninestar", nameKey: "graph.series.ninestar", descKey: "graph.seriesDesc.ninestar", color: "#10b981", icon: "✿" },
+  { key: "fourpillars", nameKey: "graph.series.fourpillars", descKey: "graph.seriesDesc.fourpillars", color: "#06b6d4", icon: "▲" },
+  { key: "astrology", nameKey: "graph.series.astrology", descKey: "graph.seriesDesc.astrology", color: "#f59e0b", icon: "✵" },
 ];
 
 interface YearDetail {
@@ -76,6 +78,12 @@ export default function GraphPage() {
   const [yearDetails, setYearDetails] = useState<YearDetail[]>([]);
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const [, setBirthDate] = useState<string>("");
+  // 既定は「総合」だけ表示。各占術は凡例タップで重ねる（スパゲッティ化を防ぐ）。
+  const [shownSeries, setShownSeries] = useState<Record<string, boolean>>({});
+  const toggleSeries = useCallback(
+    (key: string) => setShownSeries((p) => ({ ...p, [key]: !p[key] })),
+    []
+  );
 
   useEffect(() => {
     const profile = loadProfile();
@@ -158,17 +166,19 @@ export default function GraphPage() {
     return <p className="text-muted text-center py-10">{t("astro.loading")}</p>;
   }
 
-  // 補助線（占術別）の共通マーカー設定：白フチの色付き丸
-  const subPoint = (color: string) => ({
+  // 補助線（占術別）の共通設定：細く・点は選択年だけ・既定は非表示（凡例タップで重ねる）
+  const subLine = (key: string, color: string) => ({
     borderColor: color,
     borderWidth: 2,
     borderDash: [5, 4],
-    pointRadius: yearDetails.map((d) => (d.year === selectedYear ? 5 : 4)),
-    pointHoverRadius: 6,
+    pointRadius: yearDetails.map((d) => (d.year === selectedYear ? 5 : 0)),
+    pointHoverRadius: 5,
     pointBackgroundColor: color,
     pointBorderColor: "#ffffff",
     pointBorderWidth: 1.5,
     tension: 0.35,
+    fill: false,
+    hidden: !shownSeries[key],
   });
 
   const chartData = {
@@ -191,11 +201,11 @@ export default function GraphPage() {
         tension: 0.35,
         order: 0,
       },
-      { label: t("graph.series.numerology"), data: yearDetails.map((d) => d.numerology.wave), ...subPoint("#8b5cf6"), order: 1 },
-      { label: t("graph.series.mayan"), data: yearDetails.map((d) => d.mayan.wave), ...subPoint("#e11d48"), order: 2 },
-      { label: t("graph.series.ninestar"), data: yearDetails.map((d) => d.nineStar.wave), ...subPoint("#10b981"), order: 3 },
-      { label: t("graph.series.fourpillars"), data: yearDetails.map((d) => d.fourPillars.wave), ...subPoint("#06b6d4"), order: 4 },
-      { label: "西洋占星術", data: yearDetails.map((d) => d.astrology.wave), ...subPoint("#f59e0b"), order: 5 },
+      { label: t("graph.series.numerology"), data: yearDetails.map((d) => d.numerology.wave), ...subLine("numerology", "#8b5cf6"), order: 1 },
+      { label: t("graph.series.mayan"), data: yearDetails.map((d) => d.mayan.wave), ...subLine("mayan", "#e11d48"), order: 2 },
+      { label: t("graph.series.ninestar"), data: yearDetails.map((d) => d.nineStar.wave), ...subLine("ninestar", "#10b981"), order: 3 },
+      { label: t("graph.series.fourpillars"), data: yearDetails.map((d) => d.fourPillars.wave), ...subLine("fourpillars", "#06b6d4"), order: 4 },
+      { label: t("graph.series.astrology"), data: yearDetails.map((d) => d.astrology.wave), ...subLine("astrology", "#f59e0b"), order: 5 },
     ],
   };
 
@@ -303,32 +313,76 @@ export default function GraphPage() {
       />
 
       {/* グラフ */}
-      <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
         <p className="text-xs text-muted flex items-center gap-1.5">
           <span className="text-accent-gold">✦</span>
           {t("graph.tapHint")}
         </p>
+        <p className="text-[10px] text-accent-gold/90 font-medium">{t("graph.axisHigh")}</p>
         <div style={{ height: "260px" }}>
           <Line data={chartData} options={chartOptions} plugins={[glowPlugin]} />
         </div>
 
-        {/* 凡例（色付きバッジ＋説明） */}
-        <div className="grid grid-cols-1 gap-2 pt-1">
-          {SERIES_LEGEND.map((s) => (
-            <div key={s.nameKey} className="flex items-center gap-2.5">
+        {/* 凡例（タップで各占術の線を重ねる。overall は常に表示） */}
+        <p className="text-[11px] text-muted leading-relaxed pt-1">{t("graph.legendToggleHint")}</p>
+        <div className="grid grid-cols-1 gap-1.5">
+          {SERIES_LEGEND.map((s) => {
+            const badge = (on: boolean) => (
               <span
-                className="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-white text-xs shadow-sm ring-2 ring-white"
-                style={{ backgroundColor: s.color }}
+                className="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs shadow-sm ring-2 ring-white"
+                style={
+                  on
+                    ? { backgroundColor: s.color, color: "#ffffff" }
+                    : { backgroundColor: "transparent", color: s.color, boxShadow: `inset 0 0 0 2px ${s.color}` }
+                }
               >
                 {s.icon}
               </span>
-              <span className="text-sm font-bold" style={{ color: s.color }}>
-                {t(s.nameKey)}
-              </span>
-              <span className="flex-1 border-b border-dotted border-muted/30 mx-1" />
-              <span className="text-xs text-muted whitespace-nowrap">{t(s.descKey)}</span>
-            </div>
-          ))}
+            );
+            if (s.key === "overall") {
+              return (
+                <div key={s.key} className="flex items-center gap-2.5 px-2 py-1.5">
+                  {badge(true)}
+                  <span className="text-sm font-bold" style={{ color: s.color }}>
+                    {t(s.nameKey)}
+                  </span>
+                  <span className="flex-1 border-b border-dotted border-muted/30 mx-1" />
+                  <span className="text-xs text-muted whitespace-nowrap">{t(s.descKey)}</span>
+                </div>
+              );
+            }
+            const on = !!shownSeries[s.key];
+            return (
+              <button
+                key={s.key}
+                type="button"
+                onClick={() => toggleSeries(s.key)}
+                aria-pressed={on}
+                className={`flex items-center gap-2.5 w-full text-left rounded-xl px-2 py-1.5 transition-colors ${
+                  on ? "bg-accent-gold/5" : "opacity-55 hover:opacity-90"
+                }`}
+              >
+                {badge(on)}
+                <span className="text-sm font-bold" style={{ color: s.color }}>
+                  {t(s.nameKey)}
+                </span>
+                <span className="flex-1 border-b border-dotted border-muted/30 mx-1" />
+                <span
+                  className={`text-[10px] font-bold whitespace-nowrap px-1.5 py-0.5 rounded-full ${
+                    on ? "text-accent-orange bg-accent-orange/10" : "text-muted/70 bg-background"
+                  }`}
+                >
+                  {on
+                    ? lang === "ko"
+                      ? "표시 중"
+                      : "表示中"
+                    : lang === "ko"
+                    ? "탭하여 표시"
+                    : "タップで表示"}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
