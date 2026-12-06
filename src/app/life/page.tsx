@@ -182,6 +182,14 @@ const L: Record<Lang, Record<string, string>> = {
       "AI読み解きはまだ準備中です（現在はルールベースの読み解きをご利用いただけます）。",
     aiFail: "読み解きに失敗しました",
     aiCommError: "通信に失敗しました。時間をおいて試してください。",
+    // --- AI処理中の進捗表示 ---
+    progressElapsed: "経過 {s} 秒",
+    progressNote:
+      "このまま少しお待ちください。できあがったら、この下に表示されます。",
+    aiReadingTitle: "AIが読み解いています",
+    voiceProgTitle: "AIがまとめています",
+    voiceEarlyMerged:
+      "話した出来事を{n}件、さきに年表へ反映しました（この下に、まとめが順番に出てきます）。",
     insightTitle: "あなたの人生に見える「芽」",
     insightFoot:
       "※ これはルールベースの「芽」です。AIによる深い読み解き（使命・強みの明確化）は近日公開予定です。",
@@ -295,6 +303,13 @@ const L: Record<Lang, Record<string, string>> = {
       "AI 읽어내기는 아직 준비 중입니다(현재는 규칙 기반 읽어내기를 이용하실 수 있습니다).",
     aiFail: "읽어내기에 실패했습니다",
     aiCommError: "통신에 실패했습니다. 시간을 두고 다시 시도해 주세요.",
+    // --- AI 처리 중 진행 표시 ---
+    progressElapsed: "경과 {s}초",
+    progressNote: "잠시만 기다려 주세요. 완성되면 아래에 표시됩니다.",
+    aiReadingTitle: "AI가 읽어내고 있습니다",
+    voiceProgTitle: "AI가 정리하고 있습니다",
+    voiceEarlyMerged:
+      "이야기한 사건 {n}건을 먼저 연표에 반영했습니다(아래에 정리가 차례로 나타납니다).",
     insightTitle: "당신의 인생에 보이는 「싹」",
     insightFoot:
       "※ 이것은 규칙 기반의 「싹」입니다. AI에 의한 깊은 읽어내기(사명·강점의 명확화)는 곧 공개 예정입니다.",
@@ -1701,6 +1716,105 @@ function CycleMatrixSection({
   );
 }
 
+/** 「AIで深く読み解く」の進行ステップ（経過時間で進める目安表示） */
+const AI_READING_STEPS: Record<Lang, string[]> = {
+  ja: ["年表を読み込む", "星のタイミングと重ねる", "強み・使命を言葉にする"],
+  ko: ["연표를 읽어들이기", "별의 타이밍과 겹치기", "강점·사명을 언어로"],
+};
+
+/** 「音声でまるごと棚卸し」の進行ステップ（①抽出は実イベント、②以降は目安） */
+const AI_VOICE_STEPS: Record<Lang, string[]> = {
+  ja: [
+    "話した内容を読み取る",
+    "星・運気を重ねる",
+    "人生の法則を見つける",
+    "これからのアドバイスをまとめる",
+  ],
+  ko: [
+    "이야기한 내용 읽기",
+    "별·운기 겹치기",
+    "인생의 법칙 찾기",
+    "앞으로의 조언 정리",
+  ],
+};
+
+/**
+ * AI処理中の「進捗」表示。
+ * 待ち時間に何が起きているかを段階で見せ、経過秒も出すことで“固まって見える”のを防ぐ。
+ * activeIndex より前は完了(✓)、同じは進行中(スピナー)、後は待機。
+ */
+function AiProgress({
+  title,
+  steps,
+  activeIndex,
+  elapsed,
+  lang,
+}: {
+  title: string;
+  steps: string[];
+  activeIndex: number;
+  elapsed: number;
+  lang: Lang;
+}) {
+  const pct = Math.min(
+    100,
+    Math.round(((Math.min(activeIndex, steps.length - 1) + 0.6) / steps.length) * 100)
+  );
+  return (
+    <div className="animate-fade-up bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-bold text-accent-orange flex items-center gap-2">
+          <span className="inline-block w-3.5 h-3.5 rounded-full border-2 border-accent-orange/25 border-t-accent-orange animate-spin motion-reduce:animate-none" />
+          {title}
+        </p>
+        <span className="text-[11px] text-muted tabular-nums shrink-0">
+          {L[lang].progressElapsed.replace("{s}", String(elapsed))}
+        </span>
+      </div>
+      <ul className="space-y-2">
+        {steps.map((label, i) => {
+          const done = i < activeIndex;
+          const active = i === activeIndex;
+          return (
+            <li key={i} className="flex items-center gap-2.5 text-sm">
+              <span
+                className={`flex-shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                  done
+                    ? "bg-accent-gold text-white"
+                    : active
+                    ? "bg-accent-orange/15 text-accent-orange ring-2 ring-accent-orange/40"
+                    : "bg-background text-muted/50 border border-card-border"
+                }`}
+              >
+                {done ? "✓" : i + 1}
+              </span>
+              <span
+                className={
+                  done
+                    ? "text-foreground/55"
+                    : active
+                    ? "text-foreground font-medium"
+                    : "text-muted/55"
+                }
+              >
+                {label}
+                {active && <span className="text-accent-orange">…</span>}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="h-1 rounded-full bg-background overflow-hidden">
+        <div
+          className="h-full bg-gradient-to-r from-accent-orange to-accent-gold rounded-full transition-all duration-700 ease-out"
+          style={{ width: `${pct}%` }}
+        />
+      </div>
+      <p className="text-[11px] text-muted leading-relaxed">{L[lang].progressNote}</p>
+    </div>
+  );
+}
+
 /** AIによる深い読み解き（サーバー経由でClaudeを呼ぶ） */
 function AiReadingSection({
   profile,
@@ -1713,10 +1827,23 @@ function AiReadingSection({
   const [reading, setReading] = useState<LifeReading | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
     setReading(loadLifeReading());
   }, []);
+
+  // 処理中は経過秒を刻む（進捗表示のステップを進める目安になる）
+  useEffect(() => {
+    if (!loading) return;
+    const start = Date.now();
+    setElapsed(0);
+    const t = setInterval(() => setElapsed(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [loading]);
+
+  // 単発呼び出しのため実フェーズは取れない。経過秒でステップを進める目安表示。
+  const readingStep = elapsed < 6 ? 0 : elapsed < 16 ? 1 : 2;
 
   const enough = events.length >= 3;
 
@@ -1802,6 +1929,16 @@ function AiReadingSection({
           </p>
         )}
       </div>
+
+      {loading && (
+        <AiProgress
+          title={L[lang].aiReadingTitle}
+          steps={AI_READING_STEPS[lang]}
+          activeIndex={readingStep}
+          elapsed={elapsed}
+          lang={lang}
+        />
+      )}
 
       {reading && (
         <div className="space-y-2.5">
@@ -1900,6 +2037,28 @@ function VoiceStocktakeSection({
   const [addedCount, setAddedCount] = useState<number | null>(null);
   const [corrections, setCorrections] = useState("");
   const loaded = useRef(false);
+  // 進捗表示：サーバーから届く実フェーズ（抽出→読み解き）と経過秒
+  const [phase, setPhase] = useState<null | "extracting" | "interpreting">(null);
+  const [elapsed, setElapsed] = useState(0);
+  const interpretStartRef = useRef(0);
+
+  // 処理中は経過秒を刻む
+  useEffect(() => {
+    if (!loading) return;
+    const start = Date.now();
+    setElapsed(0);
+    const t = setInterval(() => setElapsed(Math.floor((Date.now() - start) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [loading]);
+
+  // 抽出(①)はサーバーの実イベントで 0→1。読み解き(②)は長い1回なので経過で 1→2→3 と進める目安。
+  const voiceStep =
+    phase === "interpreting"
+      ? Math.min(
+          AI_VOICE_STEPS[lang].length - 1,
+          1 + Math.floor((Date.now() - interpretStartRef.current) / 11000)
+        )
+      : 0;
 
   // 初回：保存済みの入力・まとめを復元
   useEffect(() => {
@@ -1952,6 +2111,30 @@ function VoiceStocktakeSection({
     const corr = typeof correctionText === "string" ? correctionText.trim() : "";
     setLoading(true);
     setError(null);
+    setPhase("extracting");
+    interpretStartRef.current = 0;
+
+    // サーバーから受け取った最終まとめを反映する共通処理。
+    // mergeNow=true のときだけ年表へ取り込む（ストリームでは extracted 時に取り込み済み）。
+    const applySummary = (
+      s: Partial<Omit<LifeVoiceSummary, "transcript" | "updatedAt">> | undefined,
+      mergeNow: boolean
+    ) => {
+      const extractedEvents = Array.isArray(s?.extractedEvents) ? s!.extractedEvents : [];
+      setResult({
+        overview: s?.overview ?? "",
+        timeline: Array.isArray(s?.timeline) ? s!.timeline : [],
+        laws: Array.isArray(s?.laws) ? s!.laws : [],
+        advice: Array.isArray(s?.advice) ? s!.advice : [],
+        extractedEvents,
+        generatedAt: new Date().toISOString(),
+      });
+      // 話した内容から取り出した出来事を、そのまま年表に取り込む（重複は除外）。
+      // これで音声→年表→タイムライン→グラフが一本化される。
+      if (mergeNow) setAddedCount(mergeIntoTimeline(extractedEvents));
+      if (corr) setCorrections(""); // 反映できたので指摘欄はクリア
+    };
+
     try {
       const res = await fetch("/api/life-voice-summary", {
         method: "POST",
@@ -1965,33 +2148,92 @@ function VoiceStocktakeSection({
           corrections: corr || undefined,
         }),
       });
-      const data = await res.json();
-      if (!data.ok) {
-        setError(
-          data.code === "no_key"
-            ? L[lang].aiPreparing
-            : data.message || L[lang].aiFail
-        );
+
+      const ctype = res.headers.get("content-type") || "";
+
+      // エラー系（no_key・バリデーション失敗など）は従来どおり JSON で返る
+      if (!ctype.includes("application/x-ndjson") || !res.body) {
+        const data = await res.json().catch(() => null);
+        if (!data || !data.ok) {
+          setError(
+            data?.code === "no_key" ? L[lang].aiPreparing : data?.message || L[lang].aiFail
+          );
+          return;
+        }
+        applySummary(data.summary, true);
         return;
       }
-      const s = data.summary as Omit<LifeVoiceSummary, "transcript" | "updatedAt" | "generatedAt">;
-      const extractedEvents = Array.isArray(s.extractedEvents) ? s.extractedEvents : [];
-      setResult({
-        overview: s.overview ?? "",
-        timeline: Array.isArray(s.timeline) ? s.timeline : [],
-        laws: Array.isArray(s.laws) ? s.laws : [],
-        advice: Array.isArray(s.advice) ? s.advice : [],
-        extractedEvents,
-        generatedAt: new Date().toISOString(),
-      });
-      // 話した内容から取り出した出来事を、そのまま年表に取り込む（重複は除外）。
-      // これで音声→年表→タイムライン→グラフが一本化される。
-      setAddedCount(mergeIntoTimeline(extractedEvents));
-      if (corr) setCorrections(""); // 反映できたので指摘欄はクリア
+
+      // ストリーム（NDJSON）：1行1イベント。抽出が終わった瞬間に年表へ先に反映する。
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let gotTerminal = false;
+
+      const handle = (m: {
+        type?: string;
+        phase?: "extracting" | "interpreting";
+        events?: ExtractedLifeEvent[];
+        summary?: Partial<Omit<LifeVoiceSummary, "transcript" | "updatedAt">>;
+        message?: string;
+      }) => {
+        if (!m || typeof m !== "object") return;
+        if (m.type === "phase") {
+          if (m.phase === "interpreting") interpretStartRef.current = Date.now();
+          setPhase(m.phase ?? null);
+        } else if (m.type === "extracted") {
+          const evs = Array.isArray(m.events) ? m.events : [];
+          // ①抽出ぶんを先に年表へ反映（下のタイムライン・グラフが即更新）
+          setAddedCount(mergeIntoTimeline(evs));
+          // 途中結果として「反映した出来事」だけ先に表示（まとめ本文は読み解き後）
+          setResult({
+            overview: "",
+            timeline: [],
+            laws: [],
+            advice: [],
+            extractedEvents: evs,
+            generatedAt: "",
+          });
+        } else if (m.type === "done") {
+          gotTerminal = true;
+          applySummary(m.summary, false); // 取り込みは extracted 時に済み
+        } else if (m.type === "error") {
+          gotTerminal = true;
+          setError(m.message || L[lang].aiFail);
+        }
+      };
+
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let nl: number;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl).trim();
+          buf = buf.slice(nl + 1);
+          if (line) {
+            try {
+              handle(JSON.parse(line));
+            } catch {
+              /* 不完全な行は無視（基本は改行区切りで届く） */
+            }
+          }
+        }
+      }
+      const tail = buf.trim();
+      if (tail) {
+        try {
+          handle(JSON.parse(tail));
+        } catch {
+          /* ignore */
+        }
+      }
+      if (!gotTerminal) setError(L[lang].aiCommError);
     } catch {
       setError(L[lang].aiCommError);
     } finally {
       setLoading(false);
+      setPhase(null);
     }
   }
 
@@ -2108,6 +2350,16 @@ function VoiceStocktakeSection({
         )}
       </div>
 
+      {loading && (
+        <AiProgress
+          title={L[lang].voiceProgTitle}
+          steps={AI_VOICE_STEPS[lang]}
+          activeIndex={voiceStep}
+          elapsed={elapsed}
+          lang={lang}
+        />
+      )}
+
       {/* 結果：全体まとめ・時系列・法則・年表に追加できる出来事 */}
       {result && (
         <div className="space-y-2.5 animate-fade-up">
@@ -2200,7 +2452,10 @@ function VoiceStocktakeSection({
               {addedCount !== null && (
                 <p className="text-[11px] text-accent-gold bg-accent-gold/5 rounded-lg px-3 py-2 leading-relaxed">
                   {addedCount > 0
-                    ? L[lang].voiceMerged.replace("{n}", String(addedCount))
+                    ? (loading ? L[lang].voiceEarlyMerged : L[lang].voiceMerged).replace(
+                        "{n}",
+                        String(addedCount)
+                      )
                     : L[lang].voiceMergedNone}
                 </p>
               )}
@@ -2237,7 +2492,8 @@ function VoiceStocktakeSection({
             </div>
           )}
 
-          {/* 気になるところをAIに伝えて直す */}
+          {/* 気になるところをAIに伝えて直す（まとめ完成後のみ表示） */}
+          {!loading && (
           <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
             <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
               <span className="text-accent-gold">✏️</span> {L[lang].correctTitle}
@@ -2258,10 +2514,13 @@ function VoiceStocktakeSection({
               {loading ? L[lang].voiceSummarizing : L[lang].correctBtn}
             </button>
           </div>
+          )}
 
-          <p className="text-[10px] text-muted/60 text-center leading-relaxed">
-            {L[lang].voiceFoot}
-          </p>
+          {!loading && (
+            <p className="text-[10px] text-muted/60 text-center leading-relaxed">
+              {L[lang].voiceFoot}
+            </p>
+          )}
         </div>
       )}
     </section>

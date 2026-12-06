@@ -193,10 +193,21 @@ export async function POST(req: NextRequest) {
 
   const num = calcNumerology(birthDate);
 
-  try {
-    const client = new Anthropic({ apiKey });
+  const client = new Anthropic({ apiKey });
+  const encoder = new TextEncoder();
 
+  // 2段処理（抽出→読み解き）の途中経過をそのまま流す NDJSON ストリーム。
+  // ① 抽出が終わった時点で extracted を先に送り、クライアントは年表へ即反映できる。
+  // ② 読み解きが終わったら done を送る。Anthropic 呼び出し自体は従来どおり2回で、
+  //    2回の「あいだ」に途中経過を flush するだけ（＝サーバーの処理量は増えない）。
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const send = (obj: unknown) =>
+        controller.enqueue(encoder.encode(JSON.stringify(obj) + "\n"));
+
+      try {
     // ========== 1回目：話し言葉から「年つきの出来事」を抽出 ==========
+    send({ type: "phase", phase: "extracting" });
     const extractSystem = isKo
       ? `당신은 상담자가 음성/문장으로 자유롭게 이야기한 '인생 이야기'에서, 연도를 특정할 수 있는 사건만 구조화해 뽑아내는 어시스턴트입니다. 연도가 불확실하면 넣지 않습니다(추측으로 연도를 만들지 않음). 나이로 말했다면 생년월일(${birthDate})로 서기를 환산하세요.`
       : `あなたは、相談者が音声や文章で自由に語った『人生の話』から、年が特定できる出来事だけを構造化して取り出すアシスタントです。年が不確実なものは入れません（推測で年を作らない）。年齢で語られたら生年月日（${birthDate}）から西暦に換算してください。`;
@@ -243,6 +254,10 @@ export async function POST(req: NextRequest) {
       learning: (e.learning ?? "").trim(),
     }));
     cleanEvents.sort((a, b) => a.year - b.year || (a.month ?? 0) - (b.month ?? 0));
+
+    // 抽出できた出来事を先に送る（クライアントはここで年表に即反映できる＝体感が速い）
+    send({ type: "extracted", events: cleanEvents });
+    send({ type: "phase", phase: "interpreting" });
 
     // ========== サーバーで各出来事に星・運気を重ねる ==========
     const starLines = cleanEvents
@@ -326,18 +341,16 @@ ${correctionBlock}
     });
 
     if (interpretRes.stop_reason === "refusal") {
-      return NextResponse.json(
-        { ok: false, message: "この内容はまとめられませんでした。" },
-        { status: 200 }
-      );
+      send({ type: "error", message: "この内容はまとめられませんでした。" });
+      controller.close();
+      return;
     }
 
     const textBlock = interpretRes.content.find((b) => b.type === "text");
     if (!textBlock || textBlock.type !== "text") {
-      return NextResponse.json(
-        { ok: false, message: "まとめに失敗しました" },
-        { status: 502 }
-      );
+      send({ type: "error", message: "まとめに失敗しました" });
+      controller.close();
+      return;
     }
 
     let interpreted: {
@@ -349,15 +362,14 @@ ${correctionBlock}
     try {
       interpreted = JSON.parse(textBlock.text);
     } catch {
-      return NextResponse.json(
-        { ok: false, message: "まとめ結果の解析に失敗しました" },
-        { status: 502 }
-      );
+      send({ type: "error", message: "まとめ結果の解析に失敗しました" });
+      controller.close();
+      return;
     }
 
     // 年表に追加できる出来事は、正規化済みの cleanEvents をそのまま返す
-    return NextResponse.json({
-      ok: true,
+    send({
+      type: "done",
       summary: {
         overview: interpreted.overview ?? "",
         timeline: Array.isArray(interpreted.timeline) ? interpreted.timeline : [],
@@ -366,12 +378,24 @@ ${correctionBlock}
         extractedEvents: cleanEvents,
       },
     });
-  } catch (e) {
-    console.error("[life-voice-summary] error:", e);
-    const msg =
-      e instanceof Anthropic.APIError
-        ? `AIエラー（${e.status ?? "不明"}）。時間をおいて再度お試しください。`
-        : "AI呼び出しに失敗しました。";
-    return NextResponse.json({ ok: false, message: msg }, { status: 502 });
-  }
+    controller.close();
+      } catch (e) {
+        console.error("[life-voice-summary] error:", e);
+        const msg =
+          e instanceof Anthropic.APIError
+            ? `AIエラー（${e.status ?? "不明"}）。時間をおいて再度お試しください。`
+            : "AI呼び出しに失敗しました。";
+        send({ type: "error", message: msg });
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "application/x-ndjson; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      "X-Accel-Buffering": "no",
+    },
+  });
 }
