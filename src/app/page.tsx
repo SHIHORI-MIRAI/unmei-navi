@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
-import { loadProfile } from "@/lib/storage";
+import {
+  loadProfile,
+  loadOracleDraws,
+  saveOracleDraw,
+} from "@/lib/storage";
 import {
   ANNOUNCEMENTS,
   announcementText,
@@ -14,10 +18,29 @@ import {
   calcNumerology,
   calcLuckyInfo,
   generateDailyMessage,
+  drawTodayCard,
+  getCardById,
+  getMoonCountdown,
+  getSpecialDays,
   type NumerologyResult,
   type LuckyInfo,
   type DailyMessage,
+  type OracleCard,
+  type MoonCountdown,
+  type SpecialDay,
 } from "@/lib/divination";
+
+/** 今日の日付文字列（YYYY-MM-DD）とランダムID。オラクル画面と同じ方式。 */
+function getTodayString(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+function makeId(): string {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
 
 const GUIDE_BANNER_KEY = "unmei-guide-banner-dismissed";
 
@@ -88,6 +111,12 @@ export default function Home() {
   const [numerology, setNumerology] = useState<NumerologyResult | null>(null);
   const [showGuideBanner, setShowGuideBanner] = useState(false);
   const [newsCount, setNewsCount] = useState(0);
+  // 今日の一枚
+  const [todayCard, setTodayCard] = useState<OracleCard | null>(null);
+  const [cardRevealed, setCardRevealed] = useState(false);
+  // 月の満ち欠け・開運日
+  const [moon, setMoon] = useState<MoonCountdown | null>(null);
+  const [specialDays, setSpecialDays] = useState<SpecialDay[]>([]);
 
   useEffect(() => {
     setNewsCount(unseenNewsCount());
@@ -101,11 +130,44 @@ export default function Home() {
     setDaily(generateDailyMessage(profile.birthDate, today, lang));
     setLucky(calcLuckyInfo(today, num.lifePathNumber, lang));
 
+    // 今日の一枚：すでに今日めくっていれば表に出す
+    const todayStr = getTodayString();
+    const todayDraw = loadOracleDraws().find(
+      (d) => d.date === todayStr && d.mode === "today"
+    );
+    if (todayDraw) {
+      const card = getCardById(todayDraw.cardId, lang);
+      setTodayCard(card ?? null);
+      setCardRevealed(!!card);
+    } else {
+      setTodayCard(null);
+      setCardRevealed(false);
+    }
+
+    // 月の満ち欠け・開運日
+    setMoon(getMoonCountdown(today, lang));
+    setSpecialDays(getSpecialDays(today, lang));
+
     // ガイドバナーは閉じたフラグがなければ表示
     if (typeof window !== "undefined") {
       setShowGuideBanner(localStorage.getItem(GUIDE_BANNER_KEY) !== "1");
     }
   }, [lang]);
+
+  /** 今日の一枚をめくる（日付＋ライフパスから決定的に選び、記録を残す）。 */
+  function drawTodayOne() {
+    if (cardRevealed) return;
+    const card = drawTodayCard(new Date(), numerology?.lifePathNumber ?? 0, lang);
+    setTodayCard(card);
+    setCardRevealed(true);
+    saveOracleDraw({
+      id: makeId(),
+      date: getTodayString(),
+      cardId: card.id,
+      mode: "today",
+      createdAt: new Date().toISOString(),
+    });
+  }
 
   function dismissGuideBanner() {
     setShowGuideBanner(false);
@@ -289,6 +351,73 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 今日の一枚（毎日ひける） */}
+      <section
+        className="animate-fade-up relative overflow-hidden rounded-3xl border border-accent-gold/30 shadow-sm p-5"
+        style={{
+          background:
+            "linear-gradient(135deg, rgba(217,180,74,0.14), rgba(255,255,255,0.6))",
+          animationDelay: "0.15s",
+        }}
+      >
+        <div className="flex items-center gap-2 text-accent-gold text-sm mb-3">
+          <span className="sparkle">✦</span>
+          <span>{t("home.todayCard.title")}</span>
+        </div>
+
+        {!cardRevealed ? (
+          <button
+            type="button"
+            onClick={drawTodayOne}
+            className="w-full flex flex-col items-center gap-3 py-1 group"
+          >
+            {/* 伏せたカード */}
+            <span
+              className="relative w-28 h-40 rounded-2xl border-2 border-accent-gold/40 shadow-md flex items-center justify-center transition-transform group-active:scale-95 group-hover:-translate-y-0.5"
+              style={{ background: "linear-gradient(160deg, #fffaf3, #f0e3c6)" }}
+            >
+              <span className="text-4xl text-accent-gold/70 sparkle">✦</span>
+              <span className="absolute inset-2 rounded-xl border border-accent-gold/25" />
+            </span>
+            <span className="text-xs text-muted text-center px-2">
+              {t("home.todayCard.hint")}
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full text-white text-sm font-bold shadow-md bg-gradient-to-r from-accent-orange to-accent-gold">
+              {t("home.todayCard.draw")} <span className="sparkle">✦</span>
+            </span>
+          </button>
+        ) : todayCard ? (
+          <div className="animate-[fadeIn_0.5s_ease] flex flex-col items-center gap-3">
+            <div
+              className="relative w-36 rounded-2xl px-4 py-5 text-center shadow-md"
+              style={{
+                background: "linear-gradient(160deg, #fffdf8, #fdf4ea)",
+                border: "2px solid rgba(217,180,74,0.45)",
+              }}
+            >
+              <div className="text-4xl mb-2">{todayCard.emoji}</div>
+              <p className="font-mincho text-base font-bold text-foreground leading-snug">
+                {todayCard.name}
+              </p>
+            </div>
+            <p className="text-sm text-foreground/80 text-center leading-relaxed px-1">
+              {todayCard.message}
+            </p>
+            <div className="flex items-center gap-3 pt-0.5">
+              <span className="text-[11px] text-muted">
+                {t("home.todayCard.again")}
+              </span>
+              <Link
+                href="/oracle"
+                className="text-xs text-accent-orange font-medium"
+              >
+                {t("home.todayCard.more")}
+              </Link>
+            </div>
+          </div>
+        ) : null}
+      </section>
+
       {/* ラッキー情報 */}
       {lucky && (
         <section className="animate-fade-up bg-card-bg border border-card-border rounded-3xl p-5 shadow-sm" style={{ animationDelay: "0.19s" }}>
@@ -334,6 +463,85 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </section>
+      )}
+
+      {/* 月の満ち欠け・開運日 */}
+      {moon && (
+        <section
+          className="animate-fade-up bg-card-bg border border-card-border rounded-3xl p-5 shadow-sm space-y-3.5"
+          style={{ animationDelay: "0.22s" }}
+        >
+          <div className="flex items-center gap-2 text-accent-gold text-sm">
+            <span className="float-slow text-base">{moon.phaseEmoji}</span>
+            <span>{t("home.moon.title")}</span>
+          </div>
+
+          {/* 次の新月・満月までのカウントダウン */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl bg-gradient-to-br from-[#eef2ff] to-card-bg border border-card-border p-3 text-center">
+              <div className="text-2xl leading-none">🌑</div>
+              <p className="text-[11px] text-foreground/80 font-medium mt-1.5 leading-snug">
+                {moon.toNewMoon === 0
+                  ? t("home.moon.todayNew")
+                  : t("home.moon.toNew").replace("{n}", String(moon.toNewMoon))}
+              </p>
+            </div>
+            <div className="rounded-2xl bg-gradient-to-br from-[#fff7e6] to-card-bg border border-card-border p-3 text-center">
+              <div className="text-2xl leading-none">🌕</div>
+              <p className="text-[11px] text-foreground/80 font-medium mt-1.5 leading-snug">
+                {moon.toFullMoon === 0
+                  ? t("home.moon.todayFull")
+                  : t("home.moon.toFull").replace("{n}", String(moon.toFullMoon))}
+              </p>
+            </div>
+          </div>
+
+          {/* 今日の特別な日 */}
+          {specialDays.length > 0 && (
+            <div className="space-y-2 pt-0.5">
+              <p className="text-xs text-muted flex items-center gap-1">
+                <span className="text-accent-gold">✦</span>
+                {t("home.special.today")}
+              </p>
+              {specialDays.map((s) => {
+                const isKaiun = s.key === "tensha" || s.key === "ichiryu";
+                return (
+                  <div
+                    key={s.key}
+                    className="flex items-start gap-2.5 rounded-2xl p-3 border"
+                    style={{
+                      background: isKaiun
+                        ? "linear-gradient(135deg, rgba(232,130,12,0.12), rgba(255,255,255,0.6))"
+                        : "rgba(238,242,255,0.5)",
+                      borderColor: isKaiun
+                        ? "rgba(232,130,12,0.3)"
+                        : "rgba(217,180,74,0.25)",
+                    }}
+                  >
+                    <span className="text-xl flex-shrink-0 leading-none mt-0.5">
+                      {s.emoji}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-foreground">
+                        {s.label}
+                      </p>
+                      <p className="text-[11px] text-muted leading-relaxed mt-0.5">
+                        {s.desc}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+              {specialDays.some(
+                (s) => s.key === "ichiryu" || s.key === "tensha"
+              ) && (
+                <p className="text-[10px] text-muted/60 leading-relaxed">
+                  {t("home.special.note")}
+                </p>
+              )}
+            </div>
+          )}
         </section>
       )}
 

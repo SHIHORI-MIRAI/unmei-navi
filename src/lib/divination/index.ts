@@ -96,6 +96,14 @@ export type {
 export { calcLuckyInfo } from "./lucky";
 export type { LuckyInfo } from "./lucky";
 
+export {
+  getMoonCountdown,
+  getSpecialDays,
+  isIchiryuManbaibi,
+  isTenshanichi,
+} from "./auspicious";
+export type { MoonCountdown, SpecialDay } from "./auspicious";
+
 export { generateDailyMessage } from "./daily-message";
 export type { DailyMessage } from "./daily-message";
 

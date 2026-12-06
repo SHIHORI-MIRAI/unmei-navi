@@ -61,6 +61,20 @@ const ja = {
   // ホーム（本体）
   "home.todayMessage": "今日のメッセージ",
   "home.todayCaution": "今日の注意点",
+  // 今日の一枚（毎日ひける）
+  "home.todayCard.title": "今日の一枚",
+  "home.todayCard.hint": "運命が今日あなたに贈る一枚。タップでめくれます。",
+  "home.todayCard.draw": "今日の一枚をめくる",
+  "home.todayCard.again": "また明日、あたらしい一枚がめくれます",
+  "home.todayCard.more": "オラクルをもっと引く →",
+  // 月の満ち欠け・開運日
+  "home.moon.title": "月の満ち欠け",
+  "home.moon.toNew": "次の新月まで あと{n}日",
+  "home.moon.toFull": "次の満月まで あと{n}日",
+  "home.moon.todayNew": "今日は新月",
+  "home.moon.todayFull": "今日は満月",
+  "home.special.today": "今日は",
+  "home.special.note": "※ 開運日はお使いの暦により1日前後することがあります。",
   "home.lucky.color": "ラッキーカラー",
   "home.lucky.number": "ラッキーナンバー",
   "home.lucky.direction": "吉方位",
@@ -413,6 +427,20 @@ const ko: Record<DictKey, string> = {
   // 홈(본문)
   "home.todayMessage": "오늘의 메시지",
   "home.todayCaution": "오늘의 주의점",
+  // 오늘의 한 장
+  "home.todayCard.title": "오늘의 한 장",
+  "home.todayCard.hint": "운명이 오늘 당신에게 건네는 한 장. 탭하면 넘겨집니다.",
+  "home.todayCard.draw": "오늘의 한 장 넘기기",
+  "home.todayCard.again": "내일 또 새로운 한 장을 넘길 수 있어요",
+  "home.todayCard.more": "오라클 더 뽑기 →",
+  // 달의 차고 기욺·개운일
+  "home.moon.title": "달의 차고 기욺",
+  "home.moon.toNew": "다음 신월까지 {n}일",
+  "home.moon.toFull": "다음 보름달까지 {n}일",
+  "home.moon.todayNew": "오늘은 신월",
+  "home.moon.todayFull": "오늘은 보름달",
+  "home.special.today": "오늘은",
+  "home.special.note": "※ 개운일은 사용하는 달력에 따라 하루 정도 차이가 날 수 있어요.",
   "home.lucky.color": "행운의 색",
   "home.lucky.number": "행운의 숫자",
   "home.lucky.direction": "길방위",
