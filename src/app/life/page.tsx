@@ -115,6 +115,15 @@ const EMO_LABELS: Record<Lang, Record<number, string>> = {
   ko: { 1: "괴로움", 2: "답답함", 3: "보통", 4: "좋음", 5: "최고" },
 };
 
+/** 気持ち5段階の色（人生曲線の点の色分け。天気メタファーに合わせる：雨＝青〜晴れ＝オレンジ） */
+const EMOTION_COLORS: Record<number, string> = {
+  1: "#60a5fa", // つらい（雨）
+  2: "#94a3b8", // モヤモヤ（くもり）
+  3: "#a0917b", // ふつう（基準）
+  4: "#fbbf24", // 良い
+  5: "#f97316", // 最高（晴れ）
+};
+
 /** 書き出しを助ける問い（ライフレビューは最初の一件が一番むずかしい） */
 const STARTER_PROMPTS: { category: string; labels: Record<Lang, string> }[] = [
   { category: "転機", labels: { ja: "初めての大きな決断", ko: "처음으로 한 큰 결단" } },
@@ -238,9 +247,12 @@ const L: Record<Lang, Record<string, string>> = {
     // --- グラフ ---
     chartsTitle: "グラフで実感する",
     chartsDesc: "棚卸しした出来事を、グラフにして振り返ります。",
-    chartEmotion: "感情の移り変わり",
+    chartEmotion: "人生曲線（気持ちの浮き沈み）",
     chartEmotionNote:
-      "出来事ごとの「当時の気持ち」を時系列に。浮き沈みのリズムが見えます。",
+      "いま振り返って、その頃どんな気持ちだったかでOK（あとから直せます）。上ほど前向き・下ほどつらい時期。浮き沈みのリズムが見えます。",
+    chartEmotionAxisUp: "↑ 前向き・満たされていた",
+    chartEmotionAxisDown: "↓ つらい・苦しかった",
+    chartEmotionNeutral: "ふつう（基準）",
     chartDecade: "年代別の出来事数",
     chartDecadeNote: "どの年代に動きが多かったかが分かります。",
     chartCategory: "カテゴリ別の件数",
@@ -358,9 +370,12 @@ const L: Record<Lang, Record<string, string>> = {
     // --- 그래프 ---
     chartsTitle: "그래프로 실감하기",
     chartsDesc: "되돌아본 사건을 그래프로 돌아봅니다.",
-    chartEmotion: "감정의 변화",
+    chartEmotion: "인생 곡선(기분의 오르내림)",
     chartEmotionNote:
-      "사건별 「당시의 기분」을 시간순으로. 오르내림의 리듬이 보입니다.",
+      "지금 돌아보며 그 무렵 어떤 기분이었는지로 OK(나중에 고칠 수 있습니다). 위일수록 긍정적·아래일수록 힘들었던 시기. 오르내림의 리듬이 보입니다.",
+    chartEmotionAxisUp: "↑ 긍정적·충만했던",
+    chartEmotionAxisDown: "↓ 괴롭고·힘들었던",
+    chartEmotionNeutral: "보통(기준)",
     chartDecade: "연대별 사건 수",
     chartDecadeNote: "어느 연대에 움직임이 많았는지 알 수 있습니다.",
     chartCategory: "카테고리별 건수",
@@ -2569,17 +2584,33 @@ function ChartsSection({
       labels,
       datasets: [
         {
+          // 気持ちの折れ線（点は5段階で色分け：つらい＝青〜最高＝オレンジ）
           data: sorted.map((e) => e.emotion),
           borderColor: "#f97316",
           backgroundColor: "rgba(249, 165, 80, 0.14)",
           borderWidth: 3,
           pointRadius: 5,
           pointHoverRadius: 7,
-          pointBackgroundColor: "#f59e0b",
+          pointBackgroundColor: sorted.map(
+            (e) => EMOTION_COLORS[e.emotion] ?? "#f59e0b"
+          ),
           pointBorderColor: "#ffffff",
           pointBorderWidth: 2,
           fill: true,
           tension: 0.35,
+          order: 0,
+        },
+        {
+          // 「ふつう（3）」の基準線。上＝前向き／下＝つらい が一目で分かるように。
+          data: sorted.map(() => 3),
+          borderColor: "rgba(160, 145, 123, 0.5)",
+          borderWidth: 1.5,
+          borderDash: [4, 4],
+          pointRadius: 0,
+          pointHoverRadius: 0,
+          fill: false,
+          tension: 0,
+          order: 1,
         },
       ],
     };
@@ -2654,6 +2685,7 @@ function ChartsSection({
       legend: { display: false },
       tooltip: {
         backgroundColor: "rgba(45, 35, 25, 0.9)",
+        filter: (ctx: TooltipItem<"line">) => ctx.datasetIndex === 0,
         callbacks: {
           label: (ctx: TooltipItem<"line">) => {
             const v = ctx.parsed.y ?? 0;
@@ -2707,13 +2739,25 @@ function ChartsSection({
         <p className="text-[11px] text-muted leading-relaxed">{L[lang].chartsDesc}</p>
       </div>
 
-      {/* (1) 感情の推移 */}
+      {/* (1) 感情の推移＝人生曲線 */}
       {sorted.length >= 2 && (
         <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
           <p className="text-sm font-bold text-accent-orange">💗 {L[lang].chartEmotion}</p>
           <p className="text-[11px] text-muted leading-relaxed">{L[lang].chartEmotionNote}</p>
+          <p className="text-[10px] text-accent-gold/90 font-medium">
+            {L[lang].chartEmotionAxisUp}
+          </p>
           <div style={{ height: "220px" }}>
             <Line data={emotionData} options={emotionOptions} />
+          </div>
+          <div className="flex items-center justify-between">
+            <p className="text-[10px] text-muted/80 font-medium">
+              {L[lang].chartEmotionAxisDown}
+            </p>
+            <span className="text-[10px] text-muted/70 flex items-center gap-1">
+              <span className="inline-block w-5 border-t-2 border-dashed border-muted/50 align-middle" />
+              {L[lang].chartEmotionNeutral}
+            </span>
           </div>
         </div>
       )}
