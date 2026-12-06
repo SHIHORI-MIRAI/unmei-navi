@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>運命ナビ｜6つの占術で、あなただけの運命を読み解く</title>
+<meta name="description" content="四柱推命・算命学・九星気学・マヤ暦・数秘術・西洋占星術。6つの占術を統合して、あなたの強み・運気の流れ・今日の過ごし方をやさしい言葉で。今日の運勢から人生の棚卸し・星よみ・相性まで。無料で使える、スマホ対応の占いアプリ「運命ナビ」。" />
+<meta property="og:title" content="運命ナビ｜6つの占術で、あなただけの運命を読み解く" />
+<meta property="og:description" content="6つの占術を統合して、あなたの強み・運気の流れ・今日の過ごし方をやさしい言葉で。無料で始められる占いアプリ。" />
+<meta property="og:type" content="website" />
+<meta name="theme-color" content="#2b2142" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Shippori+Mincho:wght@500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --cream:#fdf8ef; --cream2:#f8edda; --card:#fffdf9;
+    --ink:#493d31; --ink-soft:#6c5d4c; --muted:#9a8b77;
+    --orange:#e8820c; --orange-deep:#cf710a; --gold:#c6a03c; --gold-soft:#e6cd83;
+    --violet:#8b6fcf; --rose:#d98bb0;
+    --night1:#241a3a; --night2:#3a2a52; --night3:#4c3760;
+    --line:rgba(198,160,60,.24); --shadow:0 18px 40px -22px rgba(74,53,40,.45);
+    --maxw:1120px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    color:var(--ink);background:var(--cream);line-height:1.78;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3,.mincho{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+  img{max-width:100%;display:block}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+  .eyebrow{display:inline-flex;align-items:center;gap:.5em;font-size:.8rem;letter-spacing:.14em;color:var(--gold);font-weight:700}
+  .btn{display:inline-flex;align-items:center;gap:.6em;font-weight:700;font-size:1.02rem;padding:.95em 2.1em;border-radius:999px;color:#fff;text-decoration:none;
+    background:linear-gradient(135deg,var(--orange),var(--gold));box-shadow:0 14px 30px -10px rgba(232,130,12,.6);transition:transform .2s,box-shadow .2s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 18px 36px -10px rgba(232,130,12,.7)}
+  .btn--lg{font-size:1.1rem;padding:1.05em 2.6em}
+  .note{font-size:.82rem;color:var(--muted)}
+  section.block{padding:76px 0}
+  .center{text-align:center}
+  .kicker{color:var(--orange);font-weight:700;letter-spacing:.1em;font-size:.82rem}
+  h2.title{font-size:clamp(1.7rem,5vw,2.45rem);font-weight:700;line-height:1.42;margin:.25em 0 .5em}
+  .sectlead{color:var(--ink-soft);max-width:35em;margin:0 auto}
+
+  /* top bar */
+  header.bar{position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);background:rgba(253,248,239,.85);border-bottom:1px solid var(--line)}
+  .bar .wrap{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:.45em;font-family:"Shippori Mincho",serif;font-weight:800;font-size:1.22rem;color:var(--ink);text-decoration:none}
+  .brand .moon{color:var(--gold)}
+  .bar .btn{padding:.6em 1.4em;font-size:.9rem}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;color:#f6efe2;
+    background:radial-gradient(1200px 520px at 70% -10%,rgba(230,205,131,.22),transparent 60%),linear-gradient(160deg,var(--night1),var(--night2) 55%,var(--night3));
+    padding:70px 0 96px}
+  .stars{position:absolute;inset:0;pointer-events:none}
+  .stars i{position:absolute;background:#fff;border-radius:50%;opacity:0;animation:tw 4s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.9;transform:scale(1.15)}}
+  .hero .glyph{position:absolute;color:rgba(230,205,131,.5);font-size:1.4rem;animation:float 7s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.05fr .95fr;gap:36px;align-items:center}
+  .hero .eyebrow{color:var(--gold-soft)}
+  .hero h1{font-size:clamp(2.8rem,7vw,4.3rem);font-weight:800;letter-spacing:.04em;margin:.28em 0 .18em;
+    background:linear-gradient(120deg,#fff6e6,#e6cd83 60%,#f0b35a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero .lead{font-family:"Shippori Mincho",serif;font-size:clamp(1.2rem,3vw,1.6rem);font-weight:600;color:#f3e9d6;margin-bottom:.6em;line-height:1.6}
+  .hero p.sub{color:#cbbfe0;max-width:34em;margin:0 0 1.8em;font-size:.98rem}
+  .hero .cta-row{display:flex;align-items:center;gap:1em;flex-wrap:wrap}
+  .orbs{margin-top:26px;display:flex;flex-wrap:wrap;gap:.5em}
+  .orb{font-size:.76rem;padding:.38em .95em;border-radius:999px;border:1px solid rgba(230,205,131,.3);background:rgba(255,255,255,.05);color:#e9dfc8;white-space:nowrap}
+  .hero-art{position:relative;display:flex;justify-content:center}
+  .hero-art .moonbig{position:absolute;top:-6px;right:4%;width:76px;height:76px;border-radius:50%;
+    background:radial-gradient(circle at 35% 32%,#fff6dc,#e6cd83 58%,#c6a03c);box-shadow:0 0 60px 8px rgba(230,205,131,.35);z-index:0}
+  .wave{display:block;width:100%;height:56px;margin-top:-1px}
+
+  /* phone device */
+  .phone{position:relative;width:230px;border-radius:34px;padding:9px;background:linear-gradient(160deg,#120d20,#2a1f3f);
+    box-shadow:0 36px 70px -26px rgba(0,0,0,.6),inset 0 0 0 1px rgba(230,205,131,.22);z-index:1}
+  .phone .scr{position:relative;border-radius:26px;overflow:hidden;background:#fdf8ef;aspect-ratio:518/690}
+  .phone .scr img{width:100%;height:100%;object-fit:cover;object-position:top center}
+  .phone::before{content:"";position:absolute;top:16px;left:50%;transform:translateX(-50%);width:42px;height:5px;border-radius:5px;background:rgba(255,255,255,.22);z-index:3}
+  .hero .phone{transform:rotate(3deg)}
+
+  /* pains */
+  .pains{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+  .pain{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 22px;box-shadow:var(--shadow);position:relative}
+  .pain::before{content:"“";position:absolute;top:6px;right:18px;font-family:"Cormorant Garamond",serif;font-size:3rem;color:var(--gold-soft);opacity:.6}
+  .pain .q{font-family:"Shippori Mincho",serif;font-weight:700;color:var(--ink);font-size:1.08rem}
+  .pain p.d{margin-top:.4em;color:var(--ink-soft);font-size:.92rem}
+
+  /* integration */
+  .integrate{background:linear-gradient(180deg,var(--cream),#fbf2e2)}
+  .sixgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;max-width:820px;margin:34px auto 0}
+  .six{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 8px;box-shadow:0 10px 24px -18px rgba(74,53,40,.5)}
+  .six .med{width:46px;height:46px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+  .six b{font-family:"Shippori Mincho",serif;font-size:.92rem;display:block;color:var(--ink);line-height:1.3}
+  .six small{color:var(--muted);font-size:.68rem}
+  .arrowdown{text-align:center;font-size:1.5rem;color:var(--gold);margin:16px 0 4px}
+  .core{max-width:600px;margin:0 auto;text-align:center;background:linear-gradient(135deg,rgba(232,130,12,.12),rgba(198,160,60,.14));border:1.5px solid var(--line);border-radius:24px;padding:26px}
+  .core .mincho{font-size:1.22rem;font-weight:700;color:var(--orange-deep);margin-top:.3em}
+
+  /* screens gallery */
+  .gallery{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 26px;margin-top:48px}
+  .screen{width:230px;text-align:center}
+  .screen .phone{margin:0 auto}
+  .screen:nth-child(even) .phone{transform:rotate(-2.5deg)}
+  .screen:nth-child(odd) .phone{transform:rotate(2deg)}
+  .screen .cap{margin-top:18px}
+  .screen .cap b{font-family:"Shippori Mincho",serif;font-size:1.02rem;display:block;color:var(--ink)}
+  .screen .cap small{color:var(--ink-soft);font-size:.82rem;display:block;margin-top:.15em}
+
+  /* features by category */
+  .catblock{margin-top:44px}
+  .cathead{display:flex;align-items:center;gap:14px;margin:0 0 18px}
+  .cathead .cn{font-family:"Cormorant Garamond",serif;font-size:1.5rem;color:var(--gold);font-weight:600;letter-spacing:.04em}
+  .cathead h3{font-size:1.25rem;font-weight:700;white-space:nowrap}
+  .cathead .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+  .fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .fcard{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px;
+    box-shadow:0 12px 28px -22px rgba(74,53,40,.55);transition:transform .22s,box-shadow .22s}
+  .fcard:hover{transform:translateY(-3px);box-shadow:0 20px 34px -20px rgba(74,53,40,.5)}
+  .fcard .ic{width:54px;height:54px;flex:0 0 54px;border-radius:15px;object-fit:cover;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 6px 14px -8px rgba(74,53,40,.5)}
+  .fcard .ic.glyph{display:grid;place-items:center;font-size:1.5rem;color:#fff}
+  .fcard b{font-family:"Shippori Mincho",serif;font-size:1.02rem;display:block;margin-bottom:.1em}
+  .fcard .tagx{font-size:.6rem;font-weight:700;color:#fff;background:var(--orange);padding:.12em .5em;border-radius:999px;margin-left:.4em;vertical-align:middle;letter-spacing:.04em}
+  .fcard small{color:var(--ink-soft);font-size:.84rem;line-height:1.6;display:block}
+
+  /* daily band */
+  .daily{position:relative;overflow:hidden;color:#f4ecdd;
+    background:radial-gradient(900px 400px at 85% 20%,rgba(230,205,131,.2),transparent 60%),linear-gradient(150deg,var(--night2),var(--night3))}
+  .daily .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+  .daily h2{font-size:clamp(1.6rem,4.5vw,2.2rem);color:#fff;line-height:1.45;margin-bottom:.5em}
+  .daily p{color:#d9cdeb}
+  .daily .chips{margin-top:22px;display:flex;flex-direction:column;gap:12px}
+  .dchip{display:flex;gap:.8em;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(230,205,131,.22);border-radius:16px;padding:14px 16px}
+  .dchip .e{font-size:1.35rem;line-height:1}
+  .dchip b{color:#fff;font-family:"Shippori Mincho",serif}
+  .dchip small{color:#cdbfe4;display:block;font-size:.82rem}
+  .cardfan{position:relative;justify-self:center;width:260px;height:300px}
+  .cardfan img{position:absolute;width:150px;border-radius:16px;box-shadow:0 20px 44px -18px rgba(0,0,0,.6);border:2px solid rgba(230,205,131,.5);top:40px;left:50%;margin-left:-75px}
+  .cardfan img:nth-child(1){transform:rotate(-16deg) translateX(-46px)}
+  .cardfan img:nth-child(2){transform:rotate(0deg);z-index:2}
+  .cardfan img:nth-child(3){transform:rotate(16deg) translateX(46px)}
+
+  /* trust */
+  .trust{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+  .tcard{text-align:center;padding:26px 16px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+  .tcard img{width:46px;height:46px;margin:0 auto .5em;border-radius:12px;object-fit:cover}
+  .tcard .ti{font-size:1.8rem}
+  .tcard b{display:block;font-family:"Shippori Mincho",serif;margin:.2em 0 .2em;font-size:1.02rem}
+  .tcard small{color:var(--muted);font-size:.82rem}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:44px;counter-reset:s}
+  .step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px 24px 26px}
+  .step::before{counter-increment:s;content:counter(s);position:absolute;top:-18px;left:24px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+    font-family:"Cormorant Garamond",serif;font-weight:600;font-size:1.3rem;color:#fff;background:linear-gradient(135deg,var(--orange),var(--gold));box-shadow:0 8px 18px -8px rgba(232,130,12,.6)}
+  .step h3{font-size:1.1rem;margin:.2em 0 .3em}
+  .step p{font-size:.9rem;color:var(--ink-soft)}
+
+  /* final cta */
+  .final{position:relative;overflow:hidden;text-align:center;color:#f6efe2;
+    background:radial-gradient(900px 420px at 50% 120%,rgba(232,130,12,.3),transparent 60%),linear-gradient(160deg,var(--night1),var(--night3))}
+  .final h2{font-size:clamp(1.9rem,6vw,2.8rem);color:#fff;line-height:1.4;margin-bottom:.4em}
+  .final p{color:#d6cae8;margin-bottom:1.8em}
+  .final .glyph{position:absolute;color:rgba(230,205,131,.4);font-size:1.3rem}
+
+  /* footer */
+  footer{background:#f3e9d8;color:var(--ink-soft);padding:40px 0;font-size:.85rem}
+  footer .wrap{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+  footer a{color:var(--orange-deep);text-decoration:none}
+  footer .links{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+  .disc{max-width:40em;color:var(--muted);font-size:.78rem;line-height:1.7}
+
+  /* JSが有効なときだけ隠す（JS無効・失敗時は常に表示＝内容が消えない） */
+  .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+  .js .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+
+  @media(max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;text-align:center}
+    .hero .eyebrow,.hero .cta-row,.orbs{justify-content:center}
+    .hero p.sub{margin-left:auto;margin-right:auto}
+    .hero-art{margin-top:30px}
+    .daily .wrap{grid-template-columns:1fr;gap:30px}
+    .cardfan{order:-1}
+    .fgrid{grid-template-columns:repeat(2,1fr)}
+    .sixgrid{grid-template-columns:repeat(3,1fr)}
+    .pains,.trust,.steps{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:560px){
+    section.block{padding:56px 0}
+    .fgrid,.pains,.trust,.steps{grid-template-columns:1fr}
+    .sixgrid{grid-template-columns:repeat(2,1fr)}
+    .cathead h3{white-space:normal;font-size:1.12rem}
+  }
+</style>
+<script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="moon">☾</span> 運命ナビ</a>
+    <a class="btn" href="https://unmei-navi.vercel.app" target="_blank" rel="noopener">無料で始める</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="stars" id="stars"></div>
+  <span class="glyph" style="top:90px;left:8%">✦</span>
+  <span class="glyph" style="bottom:70px;left:14%;animation-delay:1s">✧</span>
+  <span class="glyph" style="top:160px;right:46%;animation-delay:.6s">☆</span>
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">✦ 東洋と西洋、6つの占術をひとつに</span>
+      <h1>運命ナビ</h1>
+      <p class="lead">あなただけの「運命の地図」を、<br />毎日ひらこう。</p>
+      <p class="sub">四柱推命・算命学・九星気学・マヤ暦・数秘術・西洋占星術。<br />
+        バラバラの占いを統合して、あなたの<strong>強み</strong>・<strong>運気の流れ</strong>・<strong>今日の過ごし方</strong>を、やさしい言葉でお届けします。</p>
+      <div class="cta-row">
+        <a class="btn btn--lg" href="https://unmei-navi.vercel.app" target="_blank" rel="noopener">無料で始める ✦</a>
+        <span class="note" style="color:#bcb0d4">スマホ対応・ブラウザで完結</span>
+      </div>
+      <div class="orbs">
+        <span class="orb">🔮 四柱推命</span><span class="orb">❀ 算命学</span><span class="orb">✦ 九星気学</span>
+        <span class="orb">✺ マヤ暦</span><span class="orb">❉ 数秘術</span><span class="orb">☉ 西洋占星術</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="moonbig"></div>
+      <div class="phone"><div class="scr"><img src="shots/home-today.png" alt="運命ナビ ホーム画面：今日のメッセージ" /></div></div>
+    </div>
+  </div>
+</section>
+<svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0,40 C360,70 1080,10 1440,40 L1440,60 L0,60 Z" fill="#fdf8ef"></path></svg>
+
+<!-- PAINS -->
+<section class="block">
+  <div class="wrap center">
+    <span class="kicker">こんな気持ち、ありませんか？</span>
+    <h2 class="title">占いは好き。でも「で、どうすれば？」</h2>
+    <p class="sectlead">当たっても、その先の一歩が見えない。運命ナビは、占いを「今日の行動」に変えます。</p>
+    <div class="pains">
+      <div class="pain reveal"><p class="q">自分の強みが、<br />よくわからない</p><p class="d">得意も使命も、言葉にできないままモヤモヤ。</p></div>
+      <div class="pain reveal"><p class="q">毎日がなんとなく<br />過ぎていく</p><p class="d">今日がどんな日か、意識するきっかけがない。</p></div>
+      <div class="pain reveal"><p class="q">当たっても、<br />次の一歩が見えない</p><p class="d">「結局どう動けば？」の答えがほしい。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- INTEGRATION -->
+<section class="block integrate">
+  <div class="wrap center">
+    <span class="kicker">運命ナビの、いちばんの特長</span>
+    <h2 class="title">6つの占術を束ねて、<br />“共通して出てくる、あなたの軸”を見せる</h2>
+    <p class="sectlead">ひとつの占いだけだと、見える景色は一面だけ。6つを重ねると、どの占術でも繰り返し現れる「本当のあなた」が浮かび上がります。</p>
+    <div class="sixgrid">
+      <div class="six reveal"><div class="med" style="background:linear-gradient(135deg,#e0b84e,#c88f2e)">🔮</div><b>四柱推命</b><small>運気の設計図</small></div>
+      <div class="six reveal"><div class="med" style="background:linear-gradient(135deg,#e39bbb,#cf6f9a)">❀</div><b>算命学</b><small>宿命と才能</small></div>
+      <div class="six reveal"><div class="med" style="background:linear-gradient(135deg,#e0b84e,#caa23f)">✦</div><b>九星気学</b><small>運命の流れ</small></div>
+      <div class="six reveal"><div class="med" style="background:linear-gradient(135deg,#6ec6a2,#44a07f)">✺</div><b>マヤ暦</b><small>宇宙のリズム</small></div>
+      <div class="six reveal"><div class="med" style="background:linear-gradient(135deg,#7fb0e0,#5886c6)">❉</div><b>数秘術</b><small>数字が語る本質</small></div>
+      <div class="six reveal"><div class="med" style="background:linear-gradient(135deg,#a897d6,#8268b8)">☉</div><b>西洋占星術</b><small>星の配置</small></div>
+    </div>
+    <div class="arrowdown">⤋</div>
+    <div class="core reveal">
+      <span class="eyebrow" style="color:var(--gold)">✦ あなたの核</span>
+      <p class="mincho">バラバラの鑑定が、ひとつの“あなたの取扱説明書”に。</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCREENS GALLERY -->
+<section class="block">
+  <div class="wrap center">
+    <span class="kicker">実際の画面で見る</span>
+    <h2 class="title">毎日ひらく、ほんものの運命ナビ</h2>
+    <p class="sectlead">むずかしい命式も、あなた向けの言葉とグラフに。すべて実際のアプリ画面です。</p>
+    <div class="gallery">
+      <div class="screen reveal"><div class="phone"><div class="scr"><img loading="lazy" src="shots/home-today.png" alt="今日の運勢" /></div></div>
+        <div class="cap"><b>今日の運勢</b><small>メッセージ＋注意点を毎朝やさしく</small></div></div>
+      <div class="screen reveal"><div class="phone"><div class="scr"><img loading="lazy" src="shots/home-moon.png" alt="月相・開運日" /></div></div>
+        <div class="cap"><b>月相・開運日</b><small>新月/満月カウントダウン・天赦日も</small></div></div>
+      <div class="screen reveal"><div class="phone"><div class="scr"><img loading="lazy" src="shots/graph.png" alt="運勢グラフ" /></div></div>
+        <div class="cap"><b>運勢グラフ</b><small>過去から10年先までの運気の波</small></div></div>
+      <div class="screen reveal"><div class="phone"><div class="scr"><img loading="lazy" src="shots/life.png" alt="人生の棚卸し" /></div></div>
+        <div class="cap"><b>人生の棚卸し</b><small>出来事を人生曲線に。AIが言葉に</small></div></div>
+      <div class="screen reveal"><div class="phone"><div class="scr"><img loading="lazy" src="shots/now.png" alt="星よみ・今のあなた" /></div></div>
+        <div class="cap"><b>星よみ・今のあなた</b><small>運行中の星で「今」を物語に</small></div></div>
+      <div class="screen reveal"><div class="phone"><div class="scr"><img loading="lazy" src="shots/astro.png" alt="アストロマップ" /></div></div>
+        <div class="cap"><b>アストロマップ</b><small>星が輝く土地を世界地図で</small></div></div>
+      <div class="screen reveal"><div class="phone"><div class="scr"><img loading="lazy" src="shots/analysis.png" alt="強み・性格分析" /></div></div>
+        <div class="cap"><b>強み・性格分析</b><small>6占術を1つに束ねた総合プロフィール</small></div></div>
+      <div class="screen reveal"><div class="phone"><div class="scr"><img loading="lazy" src="shots/compat.png" alt="相性診断" /></div></div>
+        <div class="cap"><b>相性診断</b><small>大切な人との相性を点数と言葉で</small></div></div>
+      <div class="screen reveal"><div class="phone"><div class="scr"><img loading="lazy" src="shots/manual.png" alt="わたしの取扱説明書" /></div></div>
+        <div class="cap"><b>わたしの取扱説明書</b><small>強み・充電法・取扱注意を1冊に</small></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES BY CATEGORY -->
+<section class="block integrate">
+  <div class="wrap center">
+    <span class="kicker">できること</span>
+    <h2 class="title">生年月日ひとつで、こんなに。</h2>
+    <p class="sectlead">毎日の運勢から、人生の棚卸し・相性・目標づくりまで。ぜんぶ無料で使えます。</p>
+  </div>
+  <div class="wrap" style="margin-top:8px">
+
+    <div class="catblock">
+      <div class="cathead"><span class="cn">Ⅰ</span><h3>毎日の相棒に</h3><span class="rule"></span></div>
+      <div class="fgrid">
+        <div class="fcard reveal"><img class="ic" src="assets/home/msg.png" alt=""><div><b>今日の運勢</b><small>今日のメッセージと注意点を、毎朝ひとこと。</small></div></div>
+        <div class="fcard reveal"><img class="ic" src="assets/menu/oracle.png" alt=""><div><b>今日の一枚<span class="tagx">毎日</span></b><small>その日のためのオラクルを1枚めくる楽しみ。</small></div></div>
+        <div class="fcard reveal"><img class="ic" src="assets/welcome/benefit-moon.png" alt=""><div><b>月相・開運日<span class="tagx">毎日</span></b><small>新月・満月のカウントダウン、天赦日や一粒万倍日も。</small></div></div>
+        <div class="fcard reveal"><img class="ic" src="assets/welcome/benefit-star.png" alt=""><div><b>ラッキー情報</b><small>今日のカラー・ナンバー・吉方位・月齢。</small></div></div>
+      </div>
+    </div>
+
+    <div class="catblock">
+      <div class="cathead"><span class="cn">Ⅱ</span><h3>あなたを深く知る</h3><span class="rule"></span></div>
+      <div class="fgrid">
+        <div class="fcard reveal"><img class="ic" src="assets/nav/strength.png" alt=""><div><b>強み・性格分析</b><small>6占術を総合した、あなたの核となる強み。</small></div></div>
+        <div class="fcard reveal"><img class="ic" src="assets/welcome/benefit-book.png" alt=""><div><b>わたしの取扱説明書</b><small>強み・充電法・取扱注意・他己紹介を1冊に。</small></div></div>
+        <div class="fcard reveal"><img class="ic" src="assets/home/candle.png" alt=""><div><b>今日の詳細</b><small>占術レイヤー別に、今日の運勢をくわしく。</small></div></div>
+      </div>
+    </div>
+
+    <div class="catblock">
+      <div class="cathead"><span class="cn">Ⅲ</span><h3>運気の流れをつかむ</h3><span class="rule"></span></div>
+      <div class="fgrid">
+        <div class="fcard reveal"><img class="ic" src="assets/nav/fortune.png" alt=""><div><b>運勢グラフ</b><small>過去から約10年先まで、運気の波をひと目で。</small></div></div>
+        <div class="fcard reveal"><img class="ic" src="assets/menu/year.png" alt=""><div><b>年運詳細</b><small>今年・来年の流れを、くわしく読み解く。</small></div></div>
+        <div class="fcard reveal"><img class="ic" src="assets/menu/month.png" alt=""><div><b>月の運勢</b><small>毎月のテーマと、過ごし方のヒント。</small></div></div>
+        <div class="fcard reveal"><img class="ic" src="assets/welcome/benefit-book.png" alt=""><div><b>来年のあなたの運勢</b><small>6占術を統合して、来年を細かく読む記事。</small></div></div>
+      </div>
+    </div>
+
+    <div class="catblock">
+      <div class="cathead"><span class="cn">Ⅳ</span><h3>じっくり掘り下げる</h3><span class="rule"></span></div>
+      <div class="fgrid">
+        <div class="fcard reveal"><img class="ic" src="assets/welcome/benefit-book.png" alt=""><div><b>人生の棚卸し<span class="tagx">AI</span></b><small>出来事を年表に。AIが強みと使命を言葉に。話すだけでもOK。</small></div></div>
+        <div class="fcard reveal"><img class="ic" src="assets/welcome/benefit-star.png" alt=""><div><b>星よみ・今のあなた</b><small>運行中の星や逆行から、「今」を物語として。</small></div></div>
+        <div class="fcard reveal"><img class="ic" src="assets/welcome/benefit-crystal.png" alt=""><div><b>アストロマップ</b><small>星が輝く土地を世界地図で。目的別ランキングも。</small></div></div>
+      </div>
+    </div>
+
+    <div class="catblock">
+      <div class="cathead"><span class="cn">Ⅴ</span><h3>人とのご縁を見る</h3><span class="rule"></span></div>
+      <div class="fgrid">
+        <div class="fcard reveal"><img class="ic" src="assets/menu/compat.png" alt=""><div><b>相性診断</b><small>大切な2人を選んで、相性をくわしく。</small></div></div>
+        <div class="fcard reveal"><img class="ic" src="assets/menu/matrix.png" alt=""><div><b>相性マトリックス</b><small>関わる人みんなをクロスで、相性ランキング。</small></div></div>
+        <div class="fcard reveal"><img class="ic glyph" style="background:linear-gradient(135deg,#a897d6,#8268b8)" alt="">✦<div><b>人物帳</b><small>家族・知人・見てあげた人を登録して照らし合わせ。</small></div></div>
+      </div>
+    </div>
+
+    <div class="catblock">
+      <div class="cathead"><span class="cn">Ⅵ</span><h3>続ける・記録する</h3><span class="rule"></span></div>
+      <div class="fgrid">
+        <div class="fcard reveal"><img class="ic" src="assets/nav/goal.png" alt=""><div><b>ゴール＋ロードマップ</b><small>目標と運気を掛け合わせて、動くタイミングを。</small></div></div>
+        <div class="fcard reveal"><img class="ic" src="assets/nav/diary.png" alt=""><div><b>振り返り日記</b><small>一言メモ＋その日の運勢を照らし合わせ。</small></div></div>
+        <div class="fcard reveal"><img class="ic glyph" style="background:linear-gradient(135deg,#e0b84e,#c88f2e)" alt="">❖<div><b>鑑定結果の保存</b><small>プロ鑑定や命式を、構造化して手元に。</small></div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DAILY BAND -->
+<section class="block daily">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow" style="color:var(--gold-soft)">✦ 毎日ひらきたくなる</span>
+      <h2>「今日は何の日だろう？」が、<br />小さな楽しみになる。</h2>
+      <p>今日の一枚をめくって、開運日のカウントダウンをのぞく。たった10秒の習慣が、毎日をちょっと特別にします。</p>
+      <div class="chips">
+        <div class="dchip reveal"><span class="e">🎊</span><div><b>天赦日・一粒万倍日</b><small>年に数回の最強開運日を、見逃さない。</small></div></div>
+        <div class="dchip reveal"><span class="e">🌑🌕</span><div><b>新月・満月カウントダウン</b><small>「次の満月まであと◯日」。願いや手放しのタイミングに。</small></div></div>
+        <div class="dchip reveal"><span class="e">🃏</span><div><b>今日の一枚</b><small>その日のあなたへ、運命からの1枚。</small></div></div>
+      </div>
+    </div>
+    <div class="cardfan reveal">
+      <img loading="lazy" src="assets/cards/05.jpg" alt="オラクルカード" />
+      <img loading="lazy" src="assets/cards/12.jpg" alt="オラクルカード" />
+      <img loading="lazy" src="assets/cards/28.jpg" alt="オラクルカード" />
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section class="block">
+  <div class="wrap center">
+    <span class="kicker">安心して使えます</span>
+    <h2 class="title">無料で、気軽に。</h2>
+    <div class="trust">
+      <div class="tcard reveal"><div class="ti">🆓</div><b>無料で始められる</b><small>まずはぜんぶ無料でお試し。</small></div>
+      <div class="tcard reveal"><div class="ti">🌸</div><b>むずかしくない</b><small>命式や専門用語もやさしく翻訳。</small></div>
+      <div class="tcard reveal"><div class="ti">🔒</div><b>データは端末内に保存</b><small>あなたのスマホの中だけ。</small></div>
+      <div class="tcard reveal"><div class="ti">📱</div><b>スマホに最適化</b><small>アプリ不要、ブラウザで完結。</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- STEPS -->
+<section class="block integrate">
+  <div class="wrap center">
+    <span class="kicker">はじめ方</span>
+    <h2 class="title">たった3ステップ</h2>
+    <div class="steps">
+      <div class="step reveal"><h3>生年月日を入力</h3><p>分かれば出生時間・場所も。精度が上がります。</p></div>
+      <div class="step reveal"><h3>6占術を自動で計算</h3><p>難しい命式も、あなた向けの言葉に翻訳。</p></div>
+      <div class="step reveal"><h3>毎日ひらくだけ</h3><p>今日の運勢・今日の一枚・開運日が待っています。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="block final">
+  <span class="glyph" style="top:30px;left:12%">✦</span>
+  <span class="glyph" style="bottom:40px;right:14%">✧</span>
+  <div class="wrap">
+    <h2>今すぐ、あなたの運命をひらく。</h2>
+    <p>生年月日ひとつで、6つの占術があなたの地図を描きます。</p>
+    <a class="btn btn--lg" href="https://unmei-navi.vercel.app" target="_blank" rel="noopener">無料で運命ナビを始める ✦</a>
+    <div class="note" style="color:#bcb0d4;margin-top:1em">スマホ対応</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="https://unmei-navi.vercel.app" target="_blank" rel="noopener" style="font-size:1.1rem"><span class="moon" style="color:var(--gold)">☾</span> 運命ナビ</a>
+    <p class="disc">占いは、人生をより豊かにするための参考情報です。大切な判断は、ご自身の意思で行ってください。「運気が低い時期」も、悪い時ではなく“整える時期”としてポジティブにご案内します。</p>
+    <div class="links">
+      <a href="https://unmei-navi.vercel.app" target="_blank" rel="noopener">アプリを開く</a>
+      <a href="https://unmei-navi.vercel.app/terms" target="_blank" rel="noopener">利用規約</a>
+      <a href="https://unmei-navi.vercel.app/privacy" target="_blank" rel="noopener">プライバシー</a>
+    </div>
+    <small>© <span id="yr">2026</span> 運命ナビ</small>
+  </div>
+</footer>
+
+<script>
+  (function(){var box=document.getElementById('stars');if(!box)return;
+    for(var i=0;i<42;i++){var s=document.createElement('i');var sz=Math.random()*2+1;
+      s.style.width=s.style.height=sz+'px';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*88+'%';
+      s.style.animationDelay=(Math.random()*4)+'s';box.appendChild(s);}})();
+  (function(){var els=document.querySelectorAll('.reveal');
+    function showAll(){els.forEach(function(e){e.classList.add('in')});}
+    if(!('IntersectionObserver'in window)){showAll();return;}
+    try{
+      var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.12});
+      els.forEach(function(e){io.observe(e)});
+      // 保険：万一観測が効かなくても3秒で必ず表示
+      setTimeout(function(){els.forEach(function(e){var r=e.getBoundingClientRect();if(r.top<innerHeight)e.classList.add('in');})},3000);
+    }catch(err){showAll();}
+  })();
+  document.getElementById('yr').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
