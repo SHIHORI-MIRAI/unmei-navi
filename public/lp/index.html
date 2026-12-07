@@ -3,10 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<base href="/lp/" />
 <title>運命ナビ｜6つの占術で、あなただけの運命を読み解く</title>
-<meta name="description" content="四柱推命・算命学・九星気学・マヤ暦・数秘術・西洋占星術。6つの占術を統合して、あなたの強み・運気の流れ・今日の過ごし方をやさしい言葉で。今日の運勢から人生の棚卸し・星よみ・相性まで。無料で使える、スマホ対応の占いアプリ「運命ナビ」。" />
+<meta name="description" content="四柱推命・算命学・九星気学・マヤ暦・数秘術・西洋占星術。6つの占術を統合して、あなたの強み・運気の流れ・今日の過ごし方をやさしい言葉で。今日の運勢から人生の棚卸し・星よみ・相性まで。スマホ対応の占いアプリ「運命ナビ」。" />
 <meta property="og:title" content="運命ナビ｜6つの占術で、あなただけの運命を読み解く" />
-<meta property="og:description" content="6つの占術を統合して、あなたの強み・運気の流れ・今日の過ごし方をやさしい言葉で。無料で始められる占いアプリ。" />
+<meta property="og:description" content="6つの占術を統合して、あなたの強み・運気の流れ・今日の過ごし方をやさしい言葉で。スマホで使える占いアプリ。" />
 <meta property="og:type" content="website" />
 <meta name="theme-color" content="#2b2142" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -156,6 +157,18 @@
   .step h3{font-size:1.1rem;margin:.2em 0 .3em}
   .step p{font-size:.9rem;color:var(--ink-soft)}
 
+  /* 5-day free trial band */
+  .trialband{background:linear-gradient(180deg,#fbf2e2,var(--cream))}
+  .trialcard{position:relative;overflow:hidden;max-width:650px;margin:0 auto;text-align:center;background:var(--card);
+    border:1.5px solid var(--gold-soft);border-radius:28px;padding:42px 30px;box-shadow:0 26px 60px -30px rgba(139,111,207,.5)}
+  .trialcard::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(520px 230px at 50% -18%,rgba(217,139,176,.16),transparent 62%)}
+  .trialcard>*{position:relative;z-index:1}
+  .trial-badge{display:inline-block;font-family:"Shippori Mincho",serif;font-weight:700;font-size:.9rem;letter-spacing:.08em;color:#fff;
+    background:linear-gradient(135deg,var(--violet),var(--rose));padding:.42em 1.3em;border-radius:999px;margin-bottom:1em;box-shadow:0 10px 22px -10px rgba(139,111,207,.6)}
+  .trialcard h2{font-size:clamp(1.5rem,4.5vw,2.1rem);font-weight:700;line-height:1.5;margin-bottom:.4em}
+  .trialcard p{color:var(--ink-soft);max-width:30em;margin:0 auto 1.6em}
+
   /* final cta */
   .final{position:relative;overflow:hidden;text-align:center;color:#f6efe2;
     background:radial-gradient(900px 420px at 50% 120%,rgba(232,130,12,.3),transparent 60%),linear-gradient(160deg,var(--night1),var(--night3))}
@@ -200,7 +213,7 @@
 <header class="bar">
   <div class="wrap">
     <a class="brand" href="#top"><span class="moon">☾</span> 運命ナビ</a>
-    <a class="btn" href="https://unmei-navi.vercel.app" target="_blank" rel="noopener">無料で始める</a>
+    <a class="btn" href="https://www.worldofhapia.com/p/Qs5bqAwGZdPy?ftid=sA9xSDnLvDD3" target="_blank" rel="noopener">5日間無料体験はこちら</a>
   </div>
 </header>
 
@@ -218,9 +231,9 @@
       <p class="sub">四柱推命・算命学・九星気学・マヤ暦・数秘術・西洋占星術。<br />
         バラバラの占いを統合して、あなたの<strong>強み</strong>・<strong>運気の流れ</strong>・<strong>今日の過ごし方</strong>を、やさしい言葉でお届けします。</p>
       <div class="cta-row">
-        <a class="btn btn--lg" href="https://unmei-navi.vercel.app" target="_blank" rel="noopener">無料で始める ✦</a>
-        <span class="note" style="color:#bcb0d4">スマホ対応・ブラウザで完結</span>
+        <a class="btn btn--lg" href="https://www.worldofhapia.com/p/Qs5bqAwGZdPy?ftid=sA9xSDnLvDD3" target="_blank" rel="noopener">5日間無料体験はこちら！ ✦</a>
       </div>
+      <div class="note" style="color:#bcb0d4;margin-top:1.1em">スマホ対応・ブラウザで完結</div>
       <div class="orbs">
         <span class="orb">🔮 四柱推命</span><span class="orb">❀ 算命学</span><span class="orb">✦ 九星気学</span>
         <span class="orb">✺ マヤ暦</span><span class="orb">❉ 数秘術</span><span class="orb">☉ 西洋占星術</span>
@@ -304,7 +317,7 @@
   <div class="wrap center">
     <span class="kicker">できること</span>
     <h2 class="title">生年月日ひとつで、こんなに。</h2>
-    <p class="sectlead">毎日の運勢から、人生の棚卸し・相性・目標づくりまで。ぜんぶ無料で使えます。</p>
+    <p class="sectlead">毎日の運勢から、人生の棚卸し・相性・目標づくりまで、これひとつで。</p>
   </div>
   <div class="wrap" style="margin-top:8px">
 
@@ -392,9 +405,9 @@
 <section class="block">
   <div class="wrap center">
     <span class="kicker">安心して使えます</span>
-    <h2 class="title">無料で、気軽に。</h2>
+    <h2 class="title">はじめやすくて、やさしい。</h2>
     <div class="trust">
-      <div class="tcard reveal"><div class="ti">🆓</div><b>無料で始められる</b><small>まずはぜんぶ無料でお試し。</small></div>
+      <div class="tcard reveal"><div class="ti">🌈</div><b>前向きに寄りそう</b><small>低運期も“整える時期”としてポジティブに。</small></div>
       <div class="tcard reveal"><div class="ti">🌸</div><b>むずかしくない</b><small>命式や専門用語もやさしく翻訳。</small></div>
       <div class="tcard reveal"><div class="ti">🔒</div><b>データは端末内に保存</b><small>あなたのスマホの中だけ。</small></div>
       <div class="tcard reveal"><div class="ti">📱</div><b>スマホに最適化</b><small>アプリ不要、ブラウザで完結。</small></div>
@@ -415,6 +428,18 @@
   </div>
 </section>
 
+<!-- 5-DAY FREE TRIAL -->
+<section class="block trialband" id="trial">
+  <div class="wrap">
+    <div class="trialcard reveal">
+      <span class="trial-badge">★ 5日間 無料体験 ★</span>
+      <h2>まずは5日間、<br />無料で体験してみませんか？</h2>
+      <p>運命ナビをきっかけに、もっと深く自分と向き合いたいあなたへ。特別な5日間の無料体験をご用意しました。まずは気軽に、お試しください。</p>
+      <a class="btn btn--lg" href="https://www.worldofhapia.com/p/Qs5bqAwGZdPy?ftid=sA9xSDnLvDD3" target="_blank" rel="noopener">5日間無料体験はこちら！ ✦</a>
+    </div>
+  </div>
+</section>
+
 <!-- FINAL CTA -->
 <section class="block final">
   <span class="glyph" style="top:30px;left:12%">✦</span>
@@ -422,7 +447,7 @@
   <div class="wrap">
     <h2>今すぐ、あなたの運命をひらく。</h2>
     <p>生年月日ひとつで、6つの占術があなたの地図を描きます。</p>
-    <a class="btn btn--lg" href="https://unmei-navi.vercel.app" target="_blank" rel="noopener">無料で運命ナビを始める ✦</a>
+    <a class="btn btn--lg" href="https://www.worldofhapia.com/p/Qs5bqAwGZdPy?ftid=sA9xSDnLvDD3" target="_blank" rel="noopener">5日間無料体験はこちら！ ✦</a>
     <div class="note" style="color:#bcb0d4;margin-top:1em">スマホ対応</div>
   </div>
 </section>
