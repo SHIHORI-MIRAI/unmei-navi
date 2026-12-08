@@ -1,0 +1,82 @@
+.page {
+  color: #34243b;
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: .5rem .25rem 1rem;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.hero {
+  position: relative;
+  text-align: center;
+  overflow: hidden;
+  padding: 1.9rem .8rem 4rem;
+  border-radius: 1.65rem;
+  color: #fff9f0;
+  border: 1px solid #704c71;
+  box-shadow: 0 12px 36px #37213e33;
+  background:
+    radial-gradient(circle at 7% 18%, #ebcd9a 0 1.2px, transparent 2px),
+    radial-gradient(circle at 85% 28%, #ebcd9a 0 1.5px, transparent 2px),
+    radial-gradient(circle at 90% 65%, #ecd3b4 0 1px, transparent 2px),
+    radial-gradient(circle at 18% 61%, #ecd3b4 0 1px, transparent 2px),
+    radial-gradient(ellipse at 50% 96%, #603f63 0%, transparent 68%),
+    linear-gradient(145deg, #412b4b, #241d3b 68%);
+}
+.crest { font-size: 3.1rem; line-height: 1.1; color: #ffdb9e; letter-spacing: .02em; }
+.crest span { font-size: 1.3rem; vertical-align: top; }
+.brand { margin: .4rem 0 .9rem; font-weight: 700; font-size: 1rem; letter-spacing: .12em; }
+.brand span { display: block; font-size: .875rem; color: #f3d9ab; letter-spacing: .2em; }
+.tag { color: #fae2ba; font-size: .875rem; font-weight: 700; }
+.hero h1 {
+  margin: .55rem auto .9rem;
+  font: 700 clamp(1.85rem, 8vw, 2.55rem)/1.38 "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+  letter-spacing: .04em;
+}
+.lead { margin: 0; color: #fff4e7; }
+.panel {
+  position: relative;
+  margin: -2.5rem .65rem 0;
+  background: #fffdf9;
+  border: 1px solid #efddc7;
+  box-shadow: 0 10px 26px #5434211a;
+  border-radius: 1.25rem;
+  padding: clamp(1rem, 5vw, 1.7rem);
+}
+.intro { margin: 0; }
+.features { list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; margin: 1rem 0; }
+.features li { padding: .3rem .65rem; border-radius: .75rem; font-size: .875rem; background: #f6eef8; }
+.features span { color: #85518b; }
+.dates { border-top: 1px solid #efddc7; border-bottom: 1px solid #efddc7; padding: .8rem 0; margin: 0 0 1.05rem; }
+.form { display: grid; gap: .55rem; }
+.form label { font-weight: bold; }
+.form input {
+  width: 100%;
+  min-height: 3rem;
+  background: white;
+  border: 1px solid #a995a9;
+  color: #34243b;
+  border-radius: .6rem;
+  font-size: 1rem;
+  padding: .65rem .75rem;
+}
+.form small, .help { color: #615166; font-size: .875rem; }
+.button {
+  display: block;
+  width: 100%;
+  background: #573665;
+  color: #fff;
+  padding: .75rem .45rem;
+  min-height: 3.1rem;
+  border-radius: .75rem;
+  font-weight: 700;
+  text-align: center;
+  font-size: 1rem;
+}
+.button:not(:disabled):hover { background: #40264b; }
+.button:disabled { background: #776281; cursor: not-allowed; }
+.button:focus-visible, .form input:focus-visible, .footer a:focus-visible { outline: 3px solid #90619d; outline-offset: 3px; }
+.notice { background: #f7edf7; border-radius: .55rem; color: #573665; padding: .6rem .75rem; margin: 0 0 .65rem; }
+.help { margin: .7rem 0 0; }
+.footer { display: flex; flex-wrap: wrap; gap: 1.25rem; justify-content: center; padding-top: 1rem; }
+.footer a { text-decoration: underline; color: #604069; font-size: .875rem; }

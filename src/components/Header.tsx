@@ -39,7 +39,7 @@ export default function Header() {
     };
   }, [pathname]);
 
-  if (pathname === "/unlock") return null;
+  if (pathname === "/unlock" || pathname === "/trial") return null;
 
   return (
     <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-sm border-b border-card-border shadow-sm">
