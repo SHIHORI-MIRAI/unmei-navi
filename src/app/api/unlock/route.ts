@@ -1,6 +1,10 @@
+import { isTrialOnly } from "@/lib/trial-access";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(req: NextRequest) {
+  if (isTrialOnly()) {
+    return NextResponse.json({ ok: false, message: "体験の利用状況を確認してください。" }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
   const password = process.env.APP_PASSWORD;
   if (!password) {
     return NextResponse.json({ ok: true, message: "認証は無効化されています" });

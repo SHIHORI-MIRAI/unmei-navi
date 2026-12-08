@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { isTrialOnly } from "@/lib/trial-access";
 
 export const metadata = {
   title: "プライバシーポリシー - 運命ナビ",
 };
 
 export default function PrivacyPage() {
+  const trial = isTrialOnly();
   return (
     <div className="space-y-6">
       <div>
@@ -38,7 +40,7 @@ export default function PrivacyPage() {
 
         <h2 className="text-base font-medium text-accent-gold pt-2">2. データの保管場所</h2>
         <p className="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs">
-          ⚠ 重要：本アプリで入力されたデータは、<strong>すべて利用者のブラウザのローカルストレージ内に保存</strong>されます。運営者のサーバーには送信・保存されません。
+          {trial ? "プロフィールや記録は通常お使いのブラウザに保存されます。AI機能を選んで使うと、読み解きや要約に必要な入力がサーバーを経由してAnthropicのAIサービスに送信されます。" : <>⚠ 重要：本アプリで入力されたデータは、<strong>すべて利用者のブラウザのローカルストレージ内に保存</strong>されます。運営者のサーバーには送信・保存されません。</>}
         </p>
         <ul className="list-disc pl-5 space-y-1">
           <li>同じ端末・同じブラウザでのみデータを参照できます。</li>
@@ -55,17 +57,17 @@ export default function PrivacyPage() {
 
         <h2 className="text-base font-medium text-accent-gold pt-2">4. 第三者提供について</h2>
         <p>
-          本アプリは、入力された個人情報を第三者に提供することはありません（運営者のサーバーに送信していないため、技術的にも提供は不可能です）。
+          {trial ? "AIの読み解き・音声入力の要約を使うと、氏名（入力した場合）、生年月日・出生時間、出来事の記録や入力した文章・音声の書き起こしなど、機能に必要な情報がAnthropicに送られます。AI機能に、第三者の個人情報や機密情報は入力しないでください。" : "本アプリは、入力された個人情報を第三者に提供することはありません（運営者のサーバーに送信していないため、技術的にも提供は不可能です）。"}
         </p>
 
         <h2 className="text-base font-medium text-accent-gold pt-2">5. クッキーの使用</h2>
         <p>
-          本アプリでは、簡易アクセス制限のためにクッキー（Cookie）を1種類使用する場合があります。
+          {trial ? "残り時間を管理するため、招待コードの照合用の値と、最初に体験を始めた時刻を運営側で記録します。招待コード自体やプロフィールをこの体験管理用のデータベースに保存することはありません。体験中は有効期限を管理するCookieを使用します。" : "本アプリでは、簡易アクセス制限のためにクッキー（Cookie）を1種類使用する場合があります。"}
         </p>
         <ul className="list-disc pl-5 space-y-1">
-          <li>名称: <code className="text-xs bg-card-bg px-1 rounded">unmei-unlock</code></li>
-          <li>用途: 共通パスワードによるアクセス制限の認証情報を一時保存</li>
-          <li>有効期限: 30日間</li>
+          <li>名称: <code className="text-xs bg-card-bg px-1 rounded">{trial ? "unmei-seminar-v1" : "unmei-unlock"}</code></li>
+          <li>用途: {trial ? "無料体験の有効期限を確認" : "共通パスワードによるアクセス制限の認証情報を一時保存"}</li>
+          <li>有効期限: {trial ? "初回の開始から5日後まで" : "30日間"}</li>
           <li>属性: HttpOnly / Secure / SameSite=Lax</li>
         </ul>
 

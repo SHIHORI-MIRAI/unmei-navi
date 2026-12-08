@@ -1,3 +1,4 @@
+import { isTrialOnly } from "@/lib/trial-access";
 import { NextRequest, NextResponse } from "next/server";
 import {
   PRO_COOKIE,
@@ -25,6 +26,9 @@ interface Body {
  * - 単品購入者は unmei-ny で解放される
  */
 export async function GET(req: NextRequest) {
+  if (isTrialOnly()) {
+    return NextResponse.json({ ok: false, message: "体験の利用状況を確認してください。" }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
   const bundled = verifyProToken(req.cookies.get(PRO_COOKIE)?.value);
   const standalone = verifyNextYearToken(req.cookies.get(NEXT_YEAR_COOKIE)?.value);
   return NextResponse.json({
@@ -37,6 +41,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (isTrialOnly()) {
+    return NextResponse.json({ ok: false, message: "体験の利用状況を確認してください。" }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
   let body: Body;
   try {
     body = await req.json();
