@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { hashCode, isTrialOnly, makeTrialCookie, normalizeCode, TRIAL_COOKIE, trialSigningConfigured } from "@/lib/trial-access";
+import { hashCode, isTrialOnly, makeTrialCookie, normalizeCode, readTrialExpiry, TRIAL_MS, TRIAL_COOKIE, trialSigningConfigured } from "@/lib/trial-access";
+
+import { SHARED_TRIAL_RECEIPT, sharedStartDecision } from "@/lib/seminar-shared-start";
 
 const headers = { "Cache-Control": "private, no-store" };
 
@@ -14,19 +16,34 @@ export async function POST(req: NextRequest) {
       req.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
     return fail(403, "体験ページを開き直してお試しください。");
   }
+  const temporarilyUnavailable = () => fail(503, "ただいま体験を開始できません。少し時間をおいてお試しください。");
+  let body: unknown;
+  try { body = await req.json(); }
+  catch { return fail(400, "体験ページを開き直してお試しください。"); }
+
+  if (body && typeof body === "object" && "seminar" in body) {
+    const saved = req.cookies.get(SHARED_TRIAL_RECEIPT)?.value;
+    const now = Date.now();
+    const existingExpiry = readTrialExpiry(req.cookies.get(TRIAL_COOKIE)?.value, now) ??
+      readTrialExpiry(saved, now);
+    const decision = sharedStartDecision(body.seminar, saved, existingExpiry, now);
+    if (decision === "invalid") return fail(401, "しほりINFOから届いた体験リンクを開き直してください。");
+    if (decision === "closed") return fail(410, "新しく体験を始められる期間は終了しました。");
+    const expiry = existingExpiry ?? now + TRIAL_MS;
+    const cookie = makeTrialCookie(expiry, now);
+    if (!cookie) return temporarilyUnavailable();
+    const response = NextResponse.json({ ok: true }, { headers });
+    const settings = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/" };
+    response.cookies.set(TRIAL_COOKIE, cookie, { ...settings, expires: new Date(expiry) });
+    if (!saved) response.cookies.set(SHARED_TRIAL_RECEIPT, cookie, { ...settings, maxAge: 30 * 24 * 60 * 60 });
+    return response;
+  }
+
+  const code = normalizeCode(body && typeof body === "object" && "code" in body ? body.code : null);
+  if (!code) return fail(400, "招待コードを確認してください。");
   const base = process.env.UNMEI_TRIAL_DB_URL;
   const key = process.env.UNMEI_TRIAL_DB_SERVER_KEY;
-  const temporarilyUnavailable = () => fail(503, "ただいま体験を開始できません。少し時間をおいてお試しください。");
   if (!base || !key || !trialSigningConfigured()) return temporarilyUnavailable();
-
-  let code: string | null;
-  try {
-    const body: unknown = JSON.parse(await req.text());
-    code = normalizeCode(body && typeof body === "object" && "code" in body ? body.code : null);
-  } catch {
-    return fail(400, "招待コードを確認してください。");
-  }
-  if (!code) return fail(400, "招待コードを確認してください。");
 
   try {
     const endpoint = new URL("/rest/v1/rpc/unmei_claim_seminar_trial", base);

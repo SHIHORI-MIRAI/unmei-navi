@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
@@ -34,11 +35,11 @@ export default async function TrialPage({ searchParams }: { searchParams: Promis
           <li><span aria-hidden="true">✦</span> アストロマップ</li>
           <li><span aria-hidden="true">✦</span> わたしの取扱説明書（基本版）</li>
         </ul>
-        <p className={styles.dates}>最初に「始める」を押してコードが確認できた時点から120時間。残り時間はアプリの上部に表示され、期間が終わると体験は自動で終了します。お支払いの登録・自動課金はありません。</p>
+        <p className={styles.dates}>「始める」を押して体験が始まった時点から120時間。残り時間はアプリの上部に表示され、期間が終わると体験は自動で終了します。お支払いの登録・自動課金はありません。</p>
         {!active && (ended || entry) && (
           <p className={styles.notice}>{ended ? "5日間の無料体験は終了しました。ご参加ありがとうございました。" : "運命ナビを使うには有効な招待コードが必要です。"}</p>
         )}
-        {active ? <a href="/" className={styles.button}>運命ナビをひらく</a> : <TrialForm />}
+        {active ? <Link href="/" prefetch={false} className={styles.button}>運命ナビをひらく</Link> : <TrialForm />}
         <p className={styles.help}>LINEから開いたときは、最初にSafariやChromeで開き直すと同じブラウザで続けやすくなります。</p>
         <p className={styles.help}>招待コードはご本人用です。ほかの方には共有しないでください。<br />AI機能を使うと、入力の一部がAIサービスに送信されます。</p>
       </section>
