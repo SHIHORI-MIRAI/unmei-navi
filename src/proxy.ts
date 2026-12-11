@@ -18,7 +18,7 @@ const trialBillingPaths = new Set([
 export function proxy(req: NextRequest) {
   const path = req.nextUrl.pathname;
   if (isTrialOnly()) {
-    if (publicTrialPages.has(path) || path === "/api/trial/activate" ||
+    if (publicTrialPages.has(path) || (path === "/api/trial/activate" || path === "/api/trial/line-invite") ||
         /^\/(cards|decorations|home|menu|nav|welcome)\/[a-z0-9_.-]+\.(png|jpe?g|webp|svg)$/i.test(path)) {
       return NextResponse.next();
     }
