@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
@@ -38,7 +39,7 @@ export default async function TrialPage({ searchParams }: { searchParams: Promis
         {!active && (ended || entry) && (
           <p className={styles.notice}>{ended ? "5日間の無料体験は終了しました。ご参加ありがとうございました。" : "運命ナビを使うには有効な招待コードが必要です。"}</p>
         )}
-        {active ? <a href="/" className={styles.button}>運命ナビをひらく</a> : <TrialForm />}
+        {active ? <Link href="/" prefetch={false} className={styles.button}>運命ナビをひらく</Link> : <TrialForm />}
         <p className={styles.help}>LINEから開いたときは、最初にSafariやChromeで開き直すと同じブラウザで続けやすくなります。</p>
         <p className={styles.help}>招待コードはご本人用です。ほかの方には共有しないでください。<br />AI機能を使うと、入力の一部がAIサービスに送信されます。</p>
       </section>
