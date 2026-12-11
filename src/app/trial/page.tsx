@@ -34,7 +34,7 @@ export default async function TrialPage({ searchParams }: { searchParams: Promis
           <li><span aria-hidden="true">✦</span> アストロマップ</li>
           <li><span aria-hidden="true">✦</span> わたしの取扱説明書（基本版）</li>
         </ul>
-        <p className={styles.dates}>最初に「始める」を押してコードが確認できた時点から120時間。残り時間はアプリの上部に表示され、期間が終わると体験は自動で終了します。お支払いの登録・自動課金はありません。</p>
+        <p className={styles.dates}>「始める」を押して体験が始まった時点から120時間。残り時間はアプリの上部に表示され、期間が終わると体験は自動で終了します。お支払いの登録・自動課金はありません。</p>
         {!active && (ended || entry) && (
           <p className={styles.notice}>{ended ? "5日間の無料体験は終了しました。ご参加ありがとうございました。" : "運命ナビを使うには有効な招待コードが必要です。"}</p>
         )}
