@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { readTrialInviteFragment } from "@/lib/trial-invite-fragment";
 import styles from "./trial.module.css";
 
 export default function TrialForm() {
@@ -10,17 +11,12 @@ export default function TrialForm() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.hash.slice(1));
-    const invite = params.get("invite");
+    const invite = readTrialInviteFragment(window.location.hash);
     if (invite === null) return;
     const frame = window.requestAnimationFrame(() => {
-      params.delete("invite");
-      const rest = params.toString();
-      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search + (rest ? "#" + rest : ""));
-      if (/^[a-f0-9]{20}$/.test(invite)) {
-        setCode(invite);
-        setFromLink(true);
-      }
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      setCode(invite);
+      setFromLink(true);
     });
     return () => window.cancelAnimationFrame(frame);
   }, []);

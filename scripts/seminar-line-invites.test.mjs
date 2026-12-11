@@ -3,6 +3,8 @@ import { registerHooks } from "node:module";
 import { test } from "node:test";
 import { lineInviteCode, lineTrialLink } from "../src/lib/seminar-line-invites.ts";
 
+import { readTrialInviteFragment } from "../src/lib/trial-invite-fragment.ts";
+
 const here = import.meta.url;
 const bindings = new Map([
   ["@/lib/trial-access", new URL("../src/lib/trial-access.ts", here).href],
@@ -54,6 +56,9 @@ test("different LINE people receive different links; re-entry belongs to the sam
   assert.equal(url.pathname, "/trial");
   assert.equal(url.search, "");
   assert.equal(url.hash, "#invite=" + code);
+  assert.equal(readTrialInviteFragment(url.hash), code);
+  assert.equal(readTrialInviteFragment("#invite=" + code + "&invite=" + code), null);
+  assert.equal(readTrialInviteFragment("#invite=invalid"), null);
 });
 
 test("UTAGE webhook registers an unstarted code before sending one private LINE reply", async (t) => {
