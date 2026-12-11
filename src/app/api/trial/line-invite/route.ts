@@ -34,6 +34,27 @@ async function readFields(req: NextRequest): Promise<Record<string, unknown> | n
   } catch { return null; }
 }
 
+let cachedToken: { token: string; expiresAt: number; clientId: string } | undefined;
+
+async function lineChannelToken() {
+  const fixed = process.env.UNMEI_LINE_CHANNEL_ACCESS_TOKEN;
+  if (fixed) return fixed;
+  const id = process.env.UNMEI_LINE_CHANNEL_ID;
+  const secret = process.env.UNMEI_LINE_CHANNEL_SECRET;
+  if (!id || !/^\d{8,16}$/.test(id) || !secret || !/^[0-9a-f]{32}$/i.test(secret)) return null;
+  if (cachedToken?.clientId === id && cachedToken.expiresAt > Date.now() + 30_000) return cachedToken.token;
+  const response = await fetch("https://api.line.me/oauth2/v3/token", {
+    method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(4000),
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: id, client_secret: secret }),
+  });
+  if (!response.ok) return null;
+  const result = await response.json();
+  if (typeof result?.access_token !== "string" || !result.access_token ||
+      typeof result.expires_in !== "number" || result.expires_in <= 0) return null;
+  cachedToken = { token: result.access_token, expiresAt: Date.now() + Math.min(result.expires_in, 900) * 1000, clientId: id };
+  return cachedToken.token;
+}
+
 export async function POST(req: NextRequest) {
   const mode = process.env.UNMEI_LINE_INVITE_MODE;
   if (!isTrialOnly() || (mode !== "test" && mode !== "live")) return result(404);
@@ -50,10 +71,9 @@ export async function POST(req: NextRequest) {
   const base = process.env.UNMEI_TRIAL_DB_URL;
   const dbKey = process.env.UNMEI_TRIAL_DB_SERVER_KEY;
   const originText = process.env.UNMEI_TRIAL_ORIGIN;
-  const lineToken = process.env.UNMEI_LINE_CHANNEL_ACCESS_TOKEN;
   if (!key || !SECRET_HEX.test(key) || key === secret || !campaign || !CAMPAIGN_ID.test(campaign) ||
       !cutoff || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(cutoff) ||
-      !base || !dbKey || !originText || !lineToken) return result(503);
+      !base || !dbKey || !originText) return result(503);
   const end = Date.parse(cutoff);
   if (!Number.isFinite(end)) return result(503);
   if (Date.now() >= end) return result(410);
@@ -63,6 +83,8 @@ export async function POST(req: NextRequest) {
     const dbUrl = new URL("/rest/v1/rpc/unmei_register_seminar_line_invite", base);
     if (origin.protocol !== "https:" || origin.origin !== originText || origin.username || origin.password ||
         dbUrl.protocol !== "https:" || dbUrl.username || dbUrl.password) return result(503);
+    const lineToken = await lineChannelToken();
+    if (!lineToken) return result(503);
     const code = lineInviteCode(key, campaign, mode, userId);
     const db = await fetch(dbUrl, {
       method: "POST", redirect: "error", cache: "no-store", signal: AbortSignal.timeout(4000),
