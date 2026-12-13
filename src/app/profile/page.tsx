@@ -39,6 +39,8 @@ const L: Record<Lang, Record<string, string>> = {
     memoNote:
       "家族・知人・受講生・顧客など、どの人にも残せます（自分のメモにも使えます）。",
     categoryNoteExtra: "「知人・友人」は、見てあげた人や友人の記録に便利です。",
+    clearTime: "クリア（わからないに戻す）",
+    timeUnset: "現在：わからない（未設定）。このまま保存すれば時間なしで計算します。",
   },
   ko: {
     memoLabel: "메모·감정 기록",
@@ -47,6 +49,8 @@ const L: Record<Lang, Record<string, string>> = {
     memoNote:
       "가족·지인·수강생·고객 등 누구에게나 남길 수 있습니다(본인 메모로도 사용 가능).",
     categoryNoteExtra: "'지인·친구'는 봐준 사람이나 친구의 기록에 편리합니다.",
+    clearTime: "지우기(모름으로 되돌리기)",
+    timeUnset: "현재: 모름(미설정). 이대로 저장하면 시간 없이 계산합니다.",
   },
 };
 
@@ -614,9 +618,23 @@ export default function ProfilePage() {
 
             {/* 出生時間 */}
             <div className="space-y-2">
-              <label className="block text-sm text-accent-gold">
-                {t("profile.form.birthTimeLabel")}
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-sm text-accent-gold">
+                  {t("profile.form.birthTimeLabel")}
+                </label>
+                {form.birthTime && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setForm((prev) => ({ ...prev, birthTime: "" }));
+                      setSaved(false);
+                    }}
+                    className="flex-shrink-0 text-[11px] text-muted underline underline-offset-2 hover:text-accent-orange transition-colors"
+                  >
+                    {tx.clearTime}
+                  </button>
+                )}
+              </div>
               <input
                 type="time"
                 name="birthTime"
@@ -624,9 +642,15 @@ export default function ProfilePage() {
                 onChange={handleChange}
                 className="w-full bg-card-bg border border-card-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:border-accent-orange transition-colors"
               />
-              <p className="text-xs text-muted leading-relaxed">
-                {t("profile.form.birthTimeNote")}
-              </p>
+              {form.birthTime ? (
+                <p className="text-xs text-muted leading-relaxed">
+                  {t("profile.form.birthTimeNote")}
+                </p>
+              ) : (
+                <p className="text-xs text-accent-gold leading-relaxed">
+                  {tx.timeUnset}
+                </p>
+              )}
             </div>
 
             {/* 出生地 */}
