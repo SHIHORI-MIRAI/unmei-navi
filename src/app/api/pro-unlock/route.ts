@@ -1,3 +1,4 @@
+import { isTrialOnly } from "@/lib/trial-access";
 import { NextRequest, NextResponse } from "next/server";
 import {
   PRO_COOKIE,
@@ -19,6 +20,9 @@ interface Body {
 
 /** 現在の購入状態と、利用できる決済手段をブラウザに伝える */
 export async function GET(req: NextRequest) {
+  if (isTrialOnly()) {
+    return NextResponse.json({ ok: false, message: "体験の利用状況を確認してください。" }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
   return NextResponse.json({
     unlocked: verifyProToken(req.cookies.get(PRO_COOKIE)?.value),
     paypal: paypalConfigured(),
@@ -29,6 +33,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (isTrialOnly()) {
+    return NextResponse.json({ ok: false, message: "体験の利用状況を確認してください。" }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
   let body: Body;
   try {
     body = await req.json();

@@ -1,3 +1,4 @@
+import { isTrialOnly, readTrialExpiry, TRIAL_COOKIE } from "@/lib/trial-access";
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import {
@@ -37,6 +38,9 @@ const EMOTION_LABEL = ["", "つらい", "モヤモヤ", "ふつう", "良い", "
 const MAG_LABEL = ["", "小さな気づき", "できごと", "人生の節目"];
 
 export async function POST(req: NextRequest) {
+  if (isTrialOnly() && !readTrialExpiry(req.cookies.get(TRIAL_COOKIE)?.value)) {
+    return NextResponse.json({ ok: false, message: "体験の利用状況を確認してください。" }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) {
     return NextResponse.json(

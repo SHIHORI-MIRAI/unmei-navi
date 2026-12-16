@@ -1,3 +1,4 @@
+import { isTrialOnly } from "@/lib/trial-access";
 import { NextRequest, NextResponse } from "next/server";
 import Anthropic from "@anthropic-ai/sdk";
 import {
@@ -58,6 +59,9 @@ const LANG_LABEL: Record<Lang, string> = {
 };
 
 export async function POST(req: NextRequest) {
+  if (isTrialOnly()) {
+    return NextResponse.json({ ok: false, message: "体験の利用状況を確認してください。" }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
   // 購入していないブラウザからのAI呼び出しを止める（API費用の流出を防ぐ）
   if (!verifyProToken(req.cookies.get(PRO_COOKIE)?.value)) {
     return NextResponse.json(
