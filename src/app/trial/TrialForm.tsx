@@ -42,7 +42,7 @@ export default function TrialForm() {
 
   return (
     <form onSubmit={activate} className={styles.form}>
-      {seminar ? <p>招待コードは不要です。「始める」を押すと、このブラウザで5日間使えます。新規開始は12月16日いっぱいまで（日本・韓国時間）です。</p> : <>
+      {seminar ? <p>招待コードは不要です。「始める」を押すと、このブラウザで5日間使えます。新規開始は12月17日いっぱいまで（日本・韓国時間）です。</p> : <>
       <label htmlFor="trial-code">参加者専用の招待コード</label>
       <input id="trial-code" name="code" value={code} maxLength={48} required
         onChange={(e) => setCode(e.target.value)} autoCapitalize="none" autoCorrect="off"

@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 
-const END = Date.parse("2026-12-17T00:00:00+09:00");
+const END = Date.parse("2026-12-18T00:00:00+09:00");
 const KEY_DIGEST = Buffer.from("201d3f32170070dd88a833280ac20ba45721f435deb5db2e97ae06ac637dabcc", "hex");
 export const SHARED_TRIAL_RECEIPT = "unmei-seminar-shared-dec26";
 
