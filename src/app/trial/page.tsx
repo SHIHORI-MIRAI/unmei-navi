@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { isTrialOnly, readTrialExpiry, TRIAL_COOKIE } from "@/lib/trial-access";
+import { DEC21_RECEIPT } from "@/lib/seminar-shared-start";
 import TrialForm from "./TrialForm";
 import styles from "./trial.module.css";
 
@@ -13,10 +14,11 @@ export const metadata: Metadata = {
   referrer: "no-referrer",
 };
 
-export default async function TrialPage({ searchParams }: { searchParams: Promise<{ entry?: string; ended?: string }> }) {
+export default async function TrialPage({ searchParams }: { searchParams: Promise<{ entry?: string; ended?: string; event?: string }> }) {
   if (!isTrialOnly()) notFound();
-  const [{ entry, ended }, jar] = await Promise.all([searchParams, cookies()]);
-  const active = readTrialExpiry(jar.get(TRIAL_COOKIE)?.value);
+  const [{ entry, ended, event }, jar] = await Promise.all([searchParams, cookies()]);
+  const dec21 = event === "1221";
+  const active = dec21 ? readTrialExpiry(jar.get(DEC21_RECEIPT)?.value) && readTrialExpiry(jar.get(TRIAL_COOKIE)?.value) : readTrialExpiry(jar.get(TRIAL_COOKIE)?.value);
 
   return (
     <div className={styles.page}>
@@ -39,7 +41,7 @@ export default async function TrialPage({ searchParams }: { searchParams: Promis
         {!active && (ended || entry) && (
           <p className={styles.notice}>{ended ? "5日間の無料体験は終了しました。ご参加ありがとうございました。" : "運命ナビを使うには有効な招待コードが必要です。"}</p>
         )}
-        {active ? <Link href="/" prefetch={false} className={styles.button}>運命ナビをひらく</Link> : <TrialForm />}
+        {active ? <Link href="/" prefetch={false} className={styles.button}>運命ナビをひらく</Link> : <TrialForm dec21={dec21} />}
         <p className={styles.help}>LINEから開いたときは、最初にSafariやChromeで開き直すと同じブラウザで続けやすくなります。</p>
         <p className={styles.help}>招待コードはご本人用です。ほかの方には共有しないでください。<br />AI機能を使うと、入力の一部がAIサービスに送信されます。</p>
       </section>
