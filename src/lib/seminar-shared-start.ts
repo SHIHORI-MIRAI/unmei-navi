@@ -11,3 +11,15 @@ export function sharedStartDecision(value: unknown, receipt: string | undefined,
   if (receipt !== undefined || now >= END) return "closed";
   return "start";
 }
+
+const DEC21_END = Date.parse("2026-12-23T00:00:00+09:00");
+const DEC21_DIGEST = Buffer.from("b2921b5bc2087fb98b819ead15ceb77888dbfe7ec66e7cccfae2111573d2d9c7", "hex");
+export const DEC21_RECEIPT = "unmei-seminar-shared-dec21-v1";
+
+export function dec21SharedStartDecision(value: unknown, saved: string | undefined, expiry: number | null, now: number) {
+  if (typeof value !== "string" || !/^[a-f0-9]{48}$/.test(value) ||
+      !timingSafeEqual(DEC21_DIGEST, createHash("sha256").update(value).digest())) return "invalid";
+  if (expiry !== null) return "resume";
+  if (saved !== undefined || now >= DEC21_END) return "closed";
+  return "start";
+}
