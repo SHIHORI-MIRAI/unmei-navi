@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import styles from "./trial.module.css";
 
-export default function TrialForm() {
+export default function TrialForm({ dec21 = false }: { dec21?: boolean }) {
   const [code, setCode] = useState("");
   const [seminar, setSeminar] = useState("");
   const [working, setWorking] = useState(false);
@@ -26,7 +26,7 @@ export default function TrialForm() {
       const response = await fetch("/api/trial/activate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(seminar ? { seminar } : { code }),
+        body: JSON.stringify(seminar ? (dec21 ? { seminar, event: "1221" } : { seminar }) : { code }),
       });
       const result = await response.json();
       if (response.ok && result.ok) {
@@ -42,7 +42,7 @@ export default function TrialForm() {
 
   return (
     <form onSubmit={activate} className={styles.form}>
-      {seminar ? <p>招待コードは不要です。「始める」を押すと、このブラウザで5日間使えます。新規開始は12月17日いっぱいまで（日本・韓国時間）です。</p> : <>
+      {seminar ? <p>招待コードは不要です。開始ボタンを押すと、このブラウザで5日間使えます。新規開始は12月{dec21 ? "22" : "17"}日いっぱいまで（日本・韓国時間）です。</p> : <>
       <label htmlFor="trial-code">参加者専用の招待コード</label>
       <input id="trial-code" name="code" value={code} maxLength={48} required
         onChange={(e) => setCode(e.target.value)} autoCapitalize="none" autoCorrect="off"
@@ -51,7 +51,7 @@ export default function TrialForm() {
       <small id="trial-code-hint">同じコードで入り直しても、終了日時は変わりません。</small>
       </>}
       <button type="submit" className={styles.button} disabled={working || !(seminar || code.trim())}>
-        {working ? "確認しています…" : "5日間の無料体験を始める"}
+        {working ? "確認しています…" : dec21 && seminar ? "運命ナビをひらく" : "5日間の無料体験を始める"}
       </button>
       {message && <p role="alert" className={styles.notice}>{message}</p>}
     </form>
