@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hashCode, isTrialOnly, makeTrialCookie, normalizeCode, readTrialExpiry, TRIAL_MS, TRIAL_COOKIE, trialSigningConfigured } from "@/lib/trial-access";
 
-import { SHARED_TRIAL_RECEIPT, sharedStartDecision, DEC21_RECEIPT, dec21SharedStartDecision } from "@/lib/seminar-shared-start";
+import { SHARED_TRIAL_RECEIPT, sharedStartDecision, DEC21_RECEIPT, dec21SharedStartDecision, RETRY_RECEIPT, retrySharedStartDecision } from "@/lib/seminar-shared-start";
 
 const headers = { "Cache-Control": "private, no-store" };
 
@@ -23,20 +23,25 @@ export async function POST(req: NextRequest) {
 
   if (body && typeof body === "object" && "seminar" in body) {
     const dec21 = "event" in body && body.event === "1221";
-    const receiptName = dec21 ? DEC21_RECEIPT : SHARED_TRIAL_RECEIPT;
+    const retry = "event" in body && body.event === "1224-retry";
+    const receiptName = retry ? RETRY_RECEIPT : dec21 ? DEC21_RECEIPT : SHARED_TRIAL_RECEIPT;
     const saved = req.cookies.get(receiptName)?.value;
     const now = Date.now();
-    const existingExpiry = dec21 ? readTrialExpiry(saved, now) :
+    const existingExpiry = (dec21 || retry) ? readTrialExpiry(saved, now) :
       (readTrialExpiry(req.cookies.get(TRIAL_COOKIE)?.value, now) ?? readTrialExpiry(saved, now));
-    const decision = (dec21 ? dec21SharedStartDecision : sharedStartDecision)(body.seminar, saved, existingExpiry, now);
+    const decision = (retry ? retrySharedStartDecision : dec21 ? dec21SharedStartDecision : sharedStartDecision)(body.seminar, saved, existingExpiry, now);
     if (decision === "invalid") return fail(401, "しほりINFOから届いた体験リンクを開き直してください。");
     if (decision === "closed") return fail(410, "新しく体験を始められる期間は終了しました。");
     const expiry = existingExpiry ?? now + TRIAL_MS;
     const cookie = makeTrialCookie(expiry, now);
-    if (!cookie) return temporarilyUnavailable();
+    // Reopening another still-valid seminar link must not shorten the active trial.
+    const activeExpiry = readTrialExpiry(req.cookies.get(TRIAL_COOKIE)?.value, now);
+    const accessExpiry = Math.max(expiry, activeExpiry ?? 0);
+    const accessCookie = makeTrialCookie(accessExpiry, now);
+    if (!cookie || !accessCookie) return temporarilyUnavailable();
     const response = NextResponse.json({ ok: true }, { headers });
     const settings = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" as const, path: "/" };
-    response.cookies.set(TRIAL_COOKIE, cookie, { ...settings, expires: new Date(expiry) });
+    response.cookies.set(TRIAL_COOKIE, accessCookie, { ...settings, expires: new Date(accessExpiry) });
     if (!saved) response.cookies.set(receiptName, cookie, { ...settings, maxAge: 30 * 24 * 60 * 60 });
     return response;
   }
