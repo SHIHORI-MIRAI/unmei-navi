@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { isTrialOnly, readTrialExpiry, TRIAL_COOKIE } from "@/lib/trial-access";
-import { DEC21_RECEIPT } from "@/lib/seminar-shared-start";
+import { DEC21_RECEIPT, RETRY_RECEIPT } from "@/lib/seminar-shared-start";
 import TrialForm from "./TrialForm";
 import styles from "./trial.module.css";
 
@@ -18,14 +18,16 @@ export default async function TrialPage({ searchParams }: { searchParams: Promis
   if (!isTrialOnly()) notFound();
   const [{ entry, ended, event }, jar] = await Promise.all([searchParams, cookies()]);
   const dec21 = event === "1221";
-  const active = dec21 ? readTrialExpiry(jar.get(DEC21_RECEIPT)?.value) && readTrialExpiry(jar.get(TRIAL_COOKIE)?.value) : readTrialExpiry(jar.get(TRIAL_COOKIE)?.value);
+  const retry = event === "1224-retry";
+  const receipt = retry ? RETRY_RECEIPT : dec21 ? DEC21_RECEIPT : null;
+  const active = receipt ? readTrialExpiry(jar.get(receipt)?.value) && readTrialExpiry(jar.get(TRIAL_COOKIE)?.value) : readTrialExpiry(jar.get(TRIAL_COOKIE)?.value);
 
   return (
     <div className={styles.page}>
       <section className={styles.hero} aria-labelledby="trial-title">
         <div className={styles.crest} aria-hidden="true">☽ <span>✦</span></div>
         <p className={styles.brand}>運命ナビ <span lang="en">UNMEI NAVI</span></p>
-        <p className={styles.tag}>年末特別企画｜セミナー参加者限定</p>
+        <p className={styles.tag}>{retry ? "セミナー参加者限定｜再体験のご案内" : "年末特別企画｜セミナー参加者限定"}</p>
         <h1 id="trial-title">自分を知る、<br />5日間の無料体験</h1>
         <p className={styles.lead}>これまでを振り返りながら、<br />2027年の自分の可能性を見つける時間。</p>
       </section>
@@ -41,7 +43,7 @@ export default async function TrialPage({ searchParams }: { searchParams: Promis
         {!active && (ended || entry) && (
           <p className={styles.notice}>{ended ? "5日間の無料体験は終了しました。ご参加ありがとうございました。" : "運命ナビを使うには有効な招待コードが必要です。"}</p>
         )}
-        {active ? <Link href="/" prefetch={false} className={styles.button}>運命ナビをひらく</Link> : <TrialForm dec21={dec21} />}
+        {active ? <Link href="/" prefetch={false} className={styles.button}>運命ナビをひらく</Link> : <TrialForm dec21={dec21} retry={retry} />}
         <p className={styles.help}>LINEから開いたときは、最初にSafariやChromeで開き直すと同じブラウザで続けやすくなります。</p>
         <p className={styles.help}>招待コードはご本人用です。ほかの方には共有しないでください。<br />AI機能を使うと、入力の一部がAIサービスに送信されます。</p>
       </section>
