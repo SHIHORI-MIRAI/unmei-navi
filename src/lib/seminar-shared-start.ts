@@ -23,3 +23,16 @@ export function dec21SharedStartDecision(value: unknown, saved: string | undefin
   if (saved !== undefined || now >= DEC21_END) return "closed";
   return "start";
 }
+
+// A separate make-up window; earlier receipts and their expiry are unchanged.
+const RETRY_END = Date.parse("2026-12-27T00:00:00+09:00");
+const RETRY_DIGEST = Buffer.from("56682051173b85f431e8737a1f2b476dd5130091ad370bde7f02c494b9ba8a8f", "hex");
+export const RETRY_RECEIPT = "unmei-seminar-retry-dec24-v1";
+
+export function retrySharedStartDecision(value: unknown, saved: string | undefined, expiry: number | null, now: number) {
+  if (typeof value !== "string" || !/^[a-f0-9]{48}$/.test(value) ||
+      !timingSafeEqual(RETRY_DIGEST, createHash("sha256").update(value).digest())) return "invalid";
+  if (expiry !== null) return "resume";
+  if (saved !== undefined || now >= RETRY_END) return "closed";
+  return "start";
+}
