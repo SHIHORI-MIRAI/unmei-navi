@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
   loadProfile,
   loadOracleDraws,
@@ -102,6 +102,83 @@ const LEFT_FADE: CSSProperties = {
   WebkitMaskImage: "linear-gradient(to right, transparent, #000 42%)",
   maskImage: "linear-gradient(to right, transparent, #000 42%)",
 };
+
+/** ラッキー情報の1枚（水彩イラスト背景＋ゴールドの額縁＋明朝の値）。見本のラッキーカード風。 */
+function LuckyCard({
+  img,
+  label,
+  delay,
+  children,
+}: {
+  img: string;
+  label: string;
+  delay?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className="animate-fade-up relative overflow-hidden rounded-[20px] border border-accent-gold/40 shadow-sm aspect-square"
+      style={{ animationDelay: delay }}
+    >
+      <img
+        src={img}
+        alt=""
+        aria-hidden
+        className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover"
+      />
+      {/* 下部の文字を読みやすくする淡いスクリム */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-3/5 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(to top, rgba(255,251,245,0.72), rgba(255,251,245,0.12) 55%, rgba(255,251,245,0))",
+        }}
+      />
+      {/* 内側のゴールド額縁 */}
+      <div
+        className="absolute inset-[6px] rounded-[14px] pointer-events-none"
+        style={{
+          border: "1px solid rgba(255,255,255,0.6)",
+          boxShadow: "inset 0 0 0 1px rgba(196,148,42,0.2)",
+        }}
+      />
+      <div
+        className="absolute top-3 left-3.5 z-10 flex items-center gap-1.5 text-[12.5px] font-bold"
+        style={{ color: "#5a3f26", textShadow: "0 1px 2px rgba(255,255,255,0.7)" }}
+      >
+        <span className="text-accent-gold text-[11px]">✦</span>
+        {label}
+      </div>
+      <div className="absolute inset-x-0 bottom-4 z-10 flex flex-col items-center">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** 月齢から、ポジティブな過ごし方の一言を返す（開運日の説明文とは別の、やわらかな気分の一言）。 */
+function moonTagline(age: number, isKo: boolean): string {
+  if (age < 1.8) return isKo ? "새로운 소원을 그릴 때." : "新しい願いを描くとき。";
+  if (age < 13) return isKo ? "조금씩 키워 갈 때." : "少しずつ育てていくとき。";
+  if (age < 16.6) return isKo ? "가득 찬 결실을 느낄 때." : "満ちた実りを味わうとき。";
+  if (age < 23.9) return isKo ? "어깨의 힘을 빼고 가다듬을 때." : "肩の力を抜いて整えるとき。";
+  return isKo ? "고요히 쉬며 다음을 기다릴 때." : "静かに休み、次を待つとき。";
+}
+
+/** 「次の新月まで あと{n}日」の {n} を大きく表示する。{n} が無ければそのまま返す。 */
+function renderCountdown(tmpl: string, n: number): ReactNode {
+  if (!tmpl.includes("{n}")) return tmpl;
+  const [before, after] = tmpl.split("{n}");
+  return (
+    <>
+      {before}
+      <span className="font-mincho text-xl font-bold text-[#f6e6b4] mx-0.5 align-baseline">
+        {n}
+      </span>
+      {after}
+    </>
+  );
+}
 
 export default function Home() {
   const { t, lang } = useI18n();
@@ -418,130 +495,221 @@ export default function Home() {
         ) : null}
       </section>
 
-      {/* ラッキー情報 */}
+      {/* ラッキー情報（水彩イラストの4カード） */}
       {lucky && (
-        <section className="animate-fade-up bg-card-bg border border-card-border rounded-3xl p-5 shadow-sm" style={{ animationDelay: "0.19s" }}>
-          <div className="grid grid-cols-2 text-sm">
-            {/* ラッキーカラー */}
-            <div className="space-y-1.5 pb-3.5 pr-3.5">
-              <span className="flex items-center gap-1 text-xs text-muted">
-                <span className="text-accent-gold">✦</span> {t("home.lucky.color")}
-              </span>
-              <div className="flex items-center gap-2">
-                <span
-                  className="inline-block w-5 h-5 rounded-full border border-card-border shadow-inner"
-                  style={{ backgroundColor: lucky.color.hex }}
-                />
-                <span className="text-foreground font-bold text-lg">{lucky.color.name}</span>
-              </div>
-            </div>
-            {/* ラッキーナンバー */}
-            <div className="space-y-1.5 pb-3.5 pl-3.5 border-l border-card-border">
-              <span className="flex items-center gap-1 text-xs text-muted">
-                <span className="text-accent-gold">✦</span> {t("home.lucky.number")}
-              </span>
-              <p className="text-foreground font-bold text-xl">{lucky.number}</p>
-            </div>
-            {/* 吉方位 */}
-            <div className="space-y-1.5 pt-3.5 pr-3.5 border-t border-card-border">
-              <span className="flex items-center gap-1 text-xs text-muted">
-                <span className="text-accent-gold">✦</span> {t("home.lucky.direction")}
-              </span>
-              <div className="flex items-center gap-2">
-                <span className="text-accent-gold text-lg leading-none">✸</span>
-                <span className="text-foreground font-bold text-lg">{lucky.direction}</span>
-              </div>
-            </div>
-            {/* 月齢 */}
-            <div className="space-y-1.5 pt-3.5 pl-3.5 border-t border-l border-card-border">
-              <span className="flex items-center gap-1 text-xs text-muted">
-                <span className="text-accent-gold">✦</span> {t("home.lucky.moon")}
-              </span>
-              <div className="flex items-center gap-2">
-                <span className="text-lg leading-none">{lucky.moonEmoji}</span>
-                <span className="text-foreground font-bold text-lg">{lucky.moonPhase}</span>
-              </div>
-            </div>
-          </div>
-        </section>
+        <div
+          className="animate-fade-up grid grid-cols-2 gap-3"
+          style={{ animationDelay: "0.19s" }}
+        >
+          {/* ラッキーカラー */}
+          <LuckyCard img="/home/lucky-color.webp" label={t("home.lucky.color")}>
+            <span
+              className="mb-1.5 inline-block w-3.5 h-3.5 rounded-full border border-white/80 shadow"
+              style={{ backgroundColor: lucky.color.hex }}
+            />
+            <span
+              className="font-mincho font-bold leading-none text-foreground whitespace-nowrap"
+              style={{
+                fontSize: lucky.color.name.length >= 3 ? "26px" : "36px",
+                textShadow: "0 1px 3px rgba(255,255,255,0.9)",
+              }}
+            >
+              {lucky.color.name}
+            </span>
+          </LuckyCard>
+
+          {/* ラッキーナンバー */}
+          <LuckyCard img="/home/lucky-number.webp" label={t("home.lucky.number")}>
+            <span
+              className="font-mincho font-bold leading-none"
+              style={{
+                fontSize: "48px",
+                backgroundImage: "linear-gradient(160deg, #f0c357, #b9801e)",
+                WebkitBackgroundClip: "text",
+                backgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                color: "transparent",
+                filter: "drop-shadow(0 1px 1px rgba(90,50,10,0.35))",
+              }}
+            >
+              {lucky.number}
+            </span>
+          </LuckyCard>
+
+          {/* 吉方位 */}
+          <LuckyCard img="/home/lucky-direction.webp" label={t("home.lucky.direction")}>
+            <span
+              className="font-mincho font-bold leading-none text-foreground whitespace-nowrap"
+              style={{
+                fontSize: lucky.direction.length >= 2 ? "30px" : "38px",
+                textShadow: "0 1px 3px rgba(255,255,255,0.9)",
+              }}
+            >
+              {lucky.direction}
+            </span>
+          </LuckyCard>
+
+          {/* 月齢 */}
+          <LuckyCard img="/home/lucky-moon.webp" label={t("home.lucky.moon")}>
+            <span
+              className="leading-none mb-1"
+              style={{
+                fontSize: "34px",
+                filter: "drop-shadow(0 0 9px rgba(255,241,205,0.85))",
+              }}
+            >
+              {lucky.moonEmoji}
+            </span>
+            <span
+              className="font-mincho font-bold leading-tight text-foreground text-center px-1"
+              style={{ fontSize: "15px", textShadow: "0 1px 3px rgba(255,255,255,0.9)" }}
+            >
+              {lucky.moonPhase.split("（")[0]}
+            </span>
+          </LuckyCard>
+        </div>
       )}
 
-      {/* 月の満ち欠け・開運日 */}
+      {/* 月の満ち欠け・開運日（夜空のカード） */}
       {moon && (
         <section
-          className="animate-fade-up bg-card-bg border border-card-border rounded-3xl p-5 shadow-sm space-y-3.5"
+          className="animate-fade-up relative overflow-hidden rounded-3xl shadow-md border border-[#2b2f57]"
           style={{ animationDelay: "0.22s" }}
         >
-          <div className="flex items-center gap-2 text-accent-gold text-sm">
-            <span className="float-slow text-base">{moon.phaseEmoji}</span>
-            <span>{t("home.moon.title")}</span>
-          </div>
-
-          {/* 次の新月・満月までのカウントダウン */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-gradient-to-br from-[#eef2ff] to-card-bg border border-card-border p-3 text-center">
-              <div className="text-2xl leading-none">🌑</div>
-              <p className="text-[11px] text-foreground/80 font-medium mt-1.5 leading-snug">
-                {moon.toNewMoon === 0
-                  ? t("home.moon.todayNew")
-                  : t("home.moon.toNew").replace("{n}", String(moon.toNewMoon))}
-              </p>
+          <img
+            src="/home/moon-sky.webp"
+            alt=""
+            aria-hidden
+            className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover"
+          />
+          {/* 読みやすさの暗レイヤー */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(18,20,46,0.30) 0%, rgba(18,20,46,0.05) 38%, rgba(18,20,46,0.48) 100%)",
+            }}
+          />
+          <div className="relative z-10 p-5 space-y-4 text-[#f3f1ff]">
+            {/* タイトル */}
+            <div className="flex items-center justify-center gap-2 text-[#f4e3b2]">
+              <span className="sparkle text-sm">✦</span>
+              <span
+                className="font-mincho text-base font-bold tracking-wide"
+                style={{ textShadow: "0 1px 6px rgba(0,0,0,0.45)" }}
+              >
+                {t("home.moon.title")}
+              </span>
+              <span className="sparkle text-sm">✦</span>
             </div>
-            <div className="rounded-2xl bg-gradient-to-br from-[#fff7e6] to-card-bg border border-card-border p-3 text-center">
-              <div className="text-2xl leading-none">🌕</div>
-              <p className="text-[11px] text-foreground/80 font-medium mt-1.5 leading-snug">
-                {moon.toFullMoon === 0
-                  ? t("home.moon.todayFull")
-                  : t("home.moon.toFull").replace("{n}", String(moon.toFullMoon))}
-              </p>
-            </div>
-          </div>
 
-          {/* 今日の特別な日 */}
-          {specialDays.length > 0 && (
-            <div className="space-y-2 pt-0.5">
-              <p className="text-xs text-muted flex items-center gap-1">
-                <span className="text-accent-gold">✦</span>
-                {t("home.special.today")}
-              </p>
-              {specialDays.map((s) => {
-                const isKaiun = s.key === "tensha" || s.key === "ichiryu";
-                return (
-                  <div
-                    key={s.key}
-                    className="flex items-start gap-2.5 rounded-2xl p-3 border"
-                    style={{
-                      background: isKaiun
-                        ? "linear-gradient(135deg, rgba(232,130,12,0.12), rgba(255,255,255,0.6))"
-                        : "rgba(238,242,255,0.5)",
-                      borderColor: isKaiun
-                        ? "rgba(232,130,12,0.3)"
-                        : "rgba(217,180,74,0.25)",
-                    }}
-                  >
-                    <span className="text-xl flex-shrink-0 leading-none mt-0.5">
-                      {s.emoji}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-foreground">
-                        {s.label}
-                      </p>
-                      <p className="text-[11px] text-muted leading-relaxed mt-0.5">
-                        {s.desc}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-              {specialDays.some(
-                (s) => s.key === "ichiryu" || s.key === "tensha"
-              ) && (
-                <p className="text-[10px] text-muted/60 leading-relaxed">
-                  {t("home.special.note")}
+            {/* 次の新月・満月までのカウントダウン */}
+            <div className="grid grid-cols-2 gap-3">
+              {/* 新月（暗い月） */}
+              <div className="flex flex-col items-center gap-2 text-center">
+                <span
+                  className="w-12 h-12 rounded-full"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 38% 34%, #3c4170, #171a38 72%)",
+                    boxShadow:
+                      "inset -3px -4px 7px rgba(0,0,0,0.55), 0 0 12px rgba(130,140,210,0.3)",
+                  }}
+                />
+                <p
+                  className="text-[12px] leading-snug text-[#e7e4ff]"
+                  style={{ textShadow: "0 1px 5px rgba(0,0,0,0.5)" }}
+                >
+                  {renderCountdown(
+                    moon.toNewMoon === 0
+                      ? t("home.moon.todayNew")
+                      : t("home.moon.toNew"),
+                    moon.toNewMoon
+                  )}
                 </p>
-              )}
+              </div>
+              {/* 満月（明るい月） */}
+              <div className="flex flex-col items-center gap-2 text-center">
+                <span
+                  className="w-12 h-12 rounded-full"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 38% 34%, #fffbe9, #f4e0a6 68%, #d9b968 100%)",
+                    boxShadow:
+                      "0 0 16px 3px rgba(255,240,190,0.55), inset -2px -3px 6px rgba(150,110,40,0.35)",
+                  }}
+                />
+                <p
+                  className="text-[12px] leading-snug text-[#e7e4ff]"
+                  style={{ textShadow: "0 1px 5px rgba(0,0,0,0.5)" }}
+                >
+                  {renderCountdown(
+                    moon.toFullMoon === 0
+                      ? t("home.moon.todayFull")
+                      : t("home.moon.toFull"),
+                    moon.toFullMoon
+                  )}
+                </p>
+              </div>
             </div>
-          )}
+
+            {/* 今日の月と過ごし方の一言 */}
+            <p
+              className="text-center font-mincho text-sm leading-relaxed text-[#efe9ff]"
+              style={{ textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}
+            >
+              {lang === "ko"
+                ? `오늘은 ${moon.phaseName}. ${moonTagline(moon.moonAge, true)}`
+                : `今日は${moon.phaseName.split("（")[0]}　${moonTagline(
+                    moon.moonAge,
+                    false
+                  )}`}
+            </p>
+
+            {/* 今日の特別な日（開運日） */}
+            {specialDays.length > 0 && (
+              <div className="space-y-2 pt-1 border-t border-white/15">
+                <p className="text-xs text-[#e7e4ff]/85 flex items-center gap-1 pt-1">
+                  <span className="text-[#f4e3b2]">✦</span>
+                  {t("home.special.today")}
+                </p>
+                {specialDays.map((s) => {
+                  const isKaiun = s.key === "tensha" || s.key === "ichiryu";
+                  return (
+                    <div
+                      key={s.key}
+                      className="flex items-start gap-2.5 rounded-2xl p-3 border"
+                      style={{
+                        background: isKaiun
+                          ? "rgba(244,227,178,0.16)"
+                          : "rgba(255,255,255,0.08)",
+                        borderColor: isKaiun
+                          ? "rgba(244,227,178,0.4)"
+                          : "rgba(255,255,255,0.16)",
+                      }}
+                    >
+                      <span className="text-xl flex-shrink-0 leading-none mt-0.5">
+                        {s.emoji}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-[#fbf6e9]">{s.label}</p>
+                        <p className="text-[11px] text-[#d8d4f0] leading-relaxed mt-0.5">
+                          {s.desc}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+                {specialDays.some(
+                  (s) => s.key === "ichiryu" || s.key === "tensha"
+                ) && (
+                  <p className="text-[10px] text-[#cfccea]/70 leading-relaxed">
+                    {t("home.special.note")}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
         </section>
       )}
 
