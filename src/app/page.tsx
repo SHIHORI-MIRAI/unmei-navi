@@ -103,6 +103,20 @@ const LEFT_FADE: CSSProperties = {
   maskImage: "linear-gradient(to right, transparent, #000 42%)",
 };
 
+/** 今日のメッセージから「吉方位」の一文を切り出す（本文と分けて強調表示するため）。 */
+function splitLuckyDirection(
+  message: string,
+  isKo: boolean
+): { body: string; direction: string | null } {
+  const marker = isKo ? " 길방위는" : "。吉方位は";
+  const idx = message.indexOf(marker);
+  if (idx === -1) return { body: message, direction: null };
+  const body = isKo ? message.slice(0, idx) : message.slice(0, idx) + "。";
+  const rest = message.slice(idx + marker.length).trim();
+  const direction = isKo ? `길방위는 ${rest}` : `吉方位は${rest}`;
+  return { body, direction };
+}
+
 /** ラッキー情報の1枚（水彩イラスト背景＋ゴールドの額縁＋明朝の値）。見本のラッキーカード風。 */
 function LuckyCard({
   img,
@@ -385,25 +399,63 @@ export default function Home() {
         </section>
       )}
 
-      {/* 今日のメッセージ */}
-      <section className="animate-fade-up relative overflow-hidden rounded-3xl border border-card-border shadow-sm bg-gradient-to-r from-card-bg via-card-bg to-[#ece4f7] p-5 min-h-[190px]" style={{ animationDelay: "0.05s" }}>
-        {/* 水彩イラスト（コンパス・羽・月） */}
+      {/* 今日のメッセージ（紺の夜空カード） */}
+      <section
+        className="animate-fade-up relative overflow-hidden rounded-3xl border border-[#2b2a55] shadow-md min-h-[200px]"
+        style={{
+          background:
+            "linear-gradient(120deg, #191634 0%, #221a46 52%, #2a1f52 100%)",
+          animationDelay: "0.05s",
+        }}
+      >
+        {/* 水彩イラスト（コンパス・羽・月・アメジスト） */}
         <img
-          src="/home/msg.png"
+          src="/home/msg-dark.webp"
           alt=""
           aria-hidden
-          className="pointer-events-none select-none absolute top-0 right-0 h-full w-[44%] object-cover object-center"
+          className="pointer-events-none select-none absolute top-0 right-0 h-full w-[46%] object-cover object-center"
           style={LEFT_FADE}
         />
-        <div className="relative z-10 space-y-3 pr-[40%]">
-          <div className="flex items-center gap-2 text-accent-gold text-sm">
-            <span className="sparkle">✦</span>
-            <span>{t("home.todayMessage")}</span>
+        {/* 金の内枠 */}
+        <div className="absolute inset-2 rounded-[1.4rem] border border-accent-gold/25 pointer-events-none" />
+
+        <div className="relative z-10 space-y-2.5 p-5 pr-[42%]">
+          <div className="flex items-center gap-2 text-sm">
+            <span className="text-accent-gold sparkle">✦</span>
+            <span className="text-[#f0e6c8] font-medium tracking-wide">
+              {t("home.todayMessage")}
+            </span>
+            <span className="h-px flex-1 bg-gradient-to-r from-accent-gold/50 to-transparent" />
           </div>
-          <p className="font-mincho text-xl font-medium text-foreground leading-relaxed">
-            {daily?.message ?? t("common.calculating")}
-          </p>
-          {daily && <p className="text-xs text-muted mt-1">{daily.source}</p>}
+          {daily ? (
+            (() => {
+              const { body, direction } = splitLuckyDirection(
+                daily.message,
+                lang === "ko"
+              );
+              return (
+                <>
+                  <p
+                    className="font-mincho text-xl font-medium text-white leading-relaxed"
+                    style={{ textShadow: "0 1px 8px rgba(0,0,0,0.35)" }}
+                  >
+                    {body}
+                  </p>
+                  {direction && (
+                    <p className="flex items-center gap-1.5 font-mincho text-base font-bold text-accent-gold">
+                      <span className="text-lg leading-none">✴</span>
+                      {direction}
+                    </p>
+                  )}
+                  <p className="text-xs text-white/55 pt-0.5">{daily.source}</p>
+                </>
+              );
+            })()
+          ) : (
+            <p className="font-mincho text-xl text-white/90">
+              {t("common.calculating")}
+            </p>
+          )}
         </div>
       </section>
 
