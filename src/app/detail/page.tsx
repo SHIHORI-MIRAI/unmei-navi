@@ -32,6 +32,32 @@ import {
   elementName,
 } from "@/lib/i18n/fortune-terms";
 
+/** 各レイヤーの見出し（金の飾り罫＋テーマ色のアイコンチップ）。 */
+function LayerHeader({
+  icon,
+  color,
+  title,
+}: {
+  icon: string;
+  color: string;
+  title: string;
+}) {
+  return (
+    <div className="flex items-center gap-2.5 pt-1">
+      <span
+        className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-white text-xs shadow-sm ring-2 ring-white/70"
+        style={{ background: color }}
+      >
+        {icon}
+      </span>
+      <h3 className="font-mincho text-lg font-bold text-foreground tracking-wide">
+        {title}
+      </h3>
+      <span className="h-px flex-1 bg-gradient-to-r from-accent-gold/45 to-transparent" />
+    </div>
+  );
+}
+
 /** この画面固有の二言語文言 */
 const L: Record<Lang, Record<string, string>> = {
   ja: {
@@ -40,6 +66,7 @@ const L: Record<Lang, Record<string, string>> = {
     layerSoul: "魂・本質の層",
     layerFortune: "運気・時期の層",
     layerTalent: "性格・才能の層",
+    layerStar: "星の配置の層",
     numerology: "数秘術",
     mayanSelf: "マヤ暦（あなたの本質）",
     mayanToday: "マヤ暦（今日のエネルギー）",
@@ -95,6 +122,7 @@ const L: Record<Lang, Record<string, string>> = {
     layerSoul: "영혼·본질의 층",
     layerFortune: "운기·시기의 층",
     layerTalent: "성격·재능의 층",
+    layerStar: "별의 배치의 층",
     numerology: "수비학",
     mayanSelf: "마야력（당신의 본질）",
     mayanToday: "마야력（오늘의 에너지）",
@@ -232,16 +260,19 @@ export default function DetailPage() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-bold text-accent-orange flex items-center gap-2">
-        <span className="text-accent-gold">☽</span>
-        {s.title}
-      </h2>
+      <div className="flex items-center justify-center gap-3 pb-0.5">
+        <span className="h-px w-8 bg-gradient-to-r from-transparent to-accent-gold/60" />
+        <span className="text-accent-gold text-sm">✦</span>
+        <h2 className="font-mincho text-2xl font-bold text-accent-orange tracking-wide">
+          {s.title}
+        </h2>
+        <span className="text-accent-gold text-sm">✦</span>
+        <span className="h-px w-8 bg-gradient-to-l from-transparent to-accent-gold/60" />
+      </div>
 
       {/* 魂・本質の層 */}
       <section className="space-y-3">
-        <h3 className="text-sm font-medium text-accent-gold flex items-center gap-1.5">
-          <span>◈</span> {s.layerSoul}
-        </h3>
+        <LayerHeader icon="✦" color="#8b5cf6" title={s.layerSoul} />
 
         {/* 数秘術 */}
         <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
@@ -330,9 +361,7 @@ export default function DetailPage() {
 
       {/* 運気・時期の層 */}
       <section className="space-y-3">
-        <h3 className="text-sm font-medium text-accent-gold flex items-center gap-1.5">
-          <span>◈</span> {s.layerFortune}
-        </h3>
+        <LayerHeader icon="☾" color="#e0962a" title={s.layerFortune} />
 
         {/* 四柱推命 */}
         <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
@@ -469,9 +498,7 @@ export default function DetailPage() {
 
       {/* 性格・才能の層 */}
       <section className="space-y-3">
-        <h3 className="text-sm font-medium text-accent-gold flex items-center gap-1.5">
-          <span>◈</span> {s.layerTalent}
-        </h3>
+        <LayerHeader icon="✿" color="#ec6a9c" title={s.layerTalent} />
 
         {/* 算命学 */}
         <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
@@ -571,9 +598,7 @@ export default function DetailPage() {
 
       {/* 星の配置の層（西洋占星術） */}
       <section className="space-y-3">
-        <h3 className="text-sm font-medium text-accent-gold flex items-center gap-1.5">
-          <span>◈</span> 星の配置の層
-        </h3>
+        <LayerHeader icon="✴" color="#6d6af0" title={s.layerStar} />
 
         {/* 西洋占星術 */}
         <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
