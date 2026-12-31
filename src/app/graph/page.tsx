@@ -187,13 +187,13 @@ export default function GraphPage() {
       {
         label: t("graph.series.overall"),
         data: yearDetails.map((d) => d.average),
-        borderColor: "#f97316",
-        backgroundColor: "rgba(249, 165, 80, 0.14)",
+        borderColor: "#f4d58a",
+        backgroundColor: "rgba(246, 213, 138, 0.16)",
         borderWidth: 3.5,
         pointRadius: yearDetails.map((d) => (d.year === selectedYear ? 9 : d.year === currentYear ? 8 : 5)),
         pointHoverRadius: 10,
         pointBackgroundColor: yearDetails.map((d) =>
-          d.year === currentYear ? "#f59e0b" : "#f97316"
+          d.year === currentYear ? "#ffe6a3" : "#f4d58a"
         ),
         pointBorderColor: "#ffffff",
         pointBorderWidth: 2.5,
@@ -219,14 +219,14 @@ export default function GraphPage() {
         max: 100,
         ticks: {
           stepSize: 25,
-          color: "#a0917b",
+          color: "#cbc8ee",
           font: { size: 10 },
         },
-        grid: { color: "rgba(160, 145, 123, 0.15)" },
+        grid: { color: "rgba(255, 255, 255, 0.14)" },
       },
       x: {
         ticks: {
-          color: "#a0917b",
+          color: "#cbc8ee",
           font: {
             size: 10,
             weight: "bold" as const,
@@ -285,19 +285,26 @@ export default function GraphPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xl font-bold text-accent-orange flex items-center gap-2">
-          <span className="text-accent-gold">☽</span>
-          {t("graph.title")}
-        </h2>
-        <div className="flex items-center gap-2 text-xs rounded-full border border-accent-gold/40 bg-card-bg px-3.5 py-1.5 shadow-sm">
-          <Link href="/yearly" className="text-accent-gold font-medium hover:text-accent-orange transition-colors">
-            {t("graph.yearlyLink")}
-          </Link>
-          <span className="text-accent-gold/40">/</span>
-          <Link href="/monthly" className="text-accent-gold font-medium hover:text-accent-orange transition-colors">
-            {t("graph.monthlyLink")}
-          </Link>
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-center gap-3">
+          <span className="h-px w-8 bg-gradient-to-r from-transparent to-accent-gold/60" />
+          <span className="text-accent-gold text-sm">✦</span>
+          <h2 className="font-mincho text-2xl font-bold text-accent-orange tracking-wide">
+            {t("graph.title")}
+          </h2>
+          <span className="text-accent-gold text-sm">✦</span>
+          <span className="h-px w-8 bg-gradient-to-l from-transparent to-accent-gold/60" />
+        </div>
+        <div className="flex justify-center">
+          <div className="flex items-center gap-2 text-xs rounded-full border border-accent-gold/40 bg-card-bg/80 px-3.5 py-1.5 shadow-sm">
+            <Link href="/yearly" className="text-accent-gold font-medium hover:text-accent-orange transition-colors">
+              {t("graph.yearlyLink")}
+            </Link>
+            <span className="text-accent-gold/40">/</span>
+            <Link href="/monthly" className="text-accent-gold font-medium hover:text-accent-orange transition-colors">
+              {t("graph.monthlyLink")}
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -312,75 +319,78 @@ export default function GraphPage() {
         ]}
       />
 
-      {/* グラフ */}
-      <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
-        <p className="text-xs text-muted flex items-center gap-1.5">
-          <span className="text-accent-gold">✦</span>
-          {t("graph.tapHint")}
-        </p>
-        <p className="text-[10px] text-accent-gold/90 font-medium">{t("graph.axisHigh")}</p>
-        <div style={{ height: "260px" }}>
-          <Line data={chartData} options={chartOptions} plugins={[glowPlugin]} />
+      {/* グラフ（夜空のカード） */}
+      <div className="relative overflow-hidden rounded-3xl border border-[#2b2f57] shadow-md">
+        <img
+          src="/home/moon-sky.webp"
+          alt=""
+          aria-hidden
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover"
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(18,20,46,0.42) 0%, rgba(18,20,46,0.22) 45%, rgba(18,20,46,0.5) 100%)",
+          }}
+        />
+        <div className="relative z-10 p-4">
+          <div className="flex items-center justify-between mb-1.5">
+            <span
+              className="font-mincho text-lg font-bold text-[#f4f1ff]"
+              style={{ textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}
+            >
+              {lang === "ko" ? "종합운" : "総合運"}
+            </span>
+            <span
+              className="text-sm font-bold text-[#f4e3b2] flex items-center gap-1"
+              style={{ textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}
+            >
+              <span className="text-xs">★</span>
+              {lang === "ko" ? `올해 ${currentYear}년` : `今年 ${currentYear}年`}
+            </span>
+          </div>
+          <div style={{ height: "248px" }}>
+            <Line data={chartData} options={chartOptions} plugins={[glowPlugin]} />
+          </div>
+          <p
+            className="text-center text-xs text-[#e7e4ff] mt-2.5 flex items-center justify-center gap-1.5"
+            style={{ textShadow: "0 1px 5px rgba(0,0,0,0.5)" }}
+          >
+            <span className="text-[#f4e3b2]">✦</span>
+            {lang === "ko" ? "연도를 탭하여 자세히 보기" : "年をタップして詳細を見る"}
+            <span className="text-[#f4e3b2]">✦</span>
+          </p>
         </div>
+      </div>
 
-        {/* 凡例（タップで各占術の線を重ねる。overall は常に表示） */}
-        <p className="text-[11px] text-muted leading-relaxed pt-1">{t("graph.legendToggleHint")}</p>
-        <div className="grid grid-cols-1 gap-1.5">
-          {SERIES_LEGEND.map((s) => {
-            const badge = (on: boolean) => (
-              <span
-                className="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs shadow-sm ring-2 ring-white"
-                style={
-                  on
-                    ? { backgroundColor: s.color, color: "#ffffff" }
-                    : { backgroundColor: "transparent", color: s.color, boxShadow: `inset 0 0 0 2px ${s.color}` }
-                }
-              >
-                {s.icon}
-              </span>
-            );
-            if (s.key === "overall") {
-              return (
-                <div key={s.key} className="flex items-center gap-2.5 px-2 py-1.5">
-                  {badge(true)}
-                  <span className="text-sm font-bold" style={{ color: s.color }}>
-                    {t(s.nameKey)}
-                  </span>
-                  <span className="flex-1 border-b border-dotted border-muted/30 mx-1" />
-                  <span className="text-xs text-muted whitespace-nowrap">{t(s.descKey)}</span>
-                </div>
-              );
-            }
-            const on = !!shownSeries[s.key];
+      {/* 占術を重ねて見る（水彩のトグル） */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-center gap-3 pt-1">
+          <span className="h-px w-8 bg-gradient-to-r from-transparent to-accent-gold/60" />
+          <span className="text-accent-gold text-sm">✦</span>
+          <h3 className="font-mincho text-base font-bold text-foreground tracking-wide">
+            {lang === "ko" ? "점술을 겹쳐 보기" : "占術を重ねて見る"}
+          </h3>
+          <span className="text-accent-gold text-sm">✦</span>
+          <span className="h-px w-8 bg-gradient-to-l from-transparent to-accent-gold/60" />
+        </div>
+        <p className="text-center text-[11px] text-muted leading-relaxed px-4">
+          {t("graph.legendToggleHint")}
+        </p>
+        <div className="space-y-2">
+          {SERIES_LEGEND.map((s, i) => {
+            const isOverall = s.key === "overall";
             return (
-              <button
+              <SeriesToggleRow
                 key={s.key}
-                type="button"
-                onClick={() => toggleSeries(s.key)}
-                aria-pressed={on}
-                className={`flex items-center gap-2.5 w-full text-left rounded-xl px-2 py-1.5 transition-colors ${
-                  on ? "bg-accent-gold/5" : "opacity-55 hover:opacity-90"
-                }`}
-              >
-                {badge(on)}
-                <span className="text-sm font-bold" style={{ color: s.color }}>
-                  {t(s.nameKey)}
-                </span>
-                <span className="flex-1 border-b border-dotted border-muted/30 mx-1" />
-                <span
-                  className={`text-[10px] font-bold whitespace-nowrap px-1.5 py-0.5 rounded-full ${
-                    on ? "text-accent-orange bg-accent-orange/10" : "text-muted/70 bg-background"
-                  }`}
-                >
-                  {on
-                    ? lang === "ko"
-                      ? "표시 중"
-                      : "表示中"
-                    : lang === "ko"
-                    ? "탭하여 표시"
-                    : "タップで表示"}
-                </span>
-              </button>
+                img={`/graph/${s.key}.webp`}
+                name={t(s.nameKey)}
+                on={isOverall ? true : !!shownSeries[s.key]}
+                interactive={!isOverall}
+                onToggle={() => !isOverall && toggleSeries(s.key)}
+                delay={`${0.04 * i}s`}
+              />
             );
           })}
         </div>
@@ -503,6 +513,72 @@ export default function GraphPage() {
         {t("common.disclaimer")}
       </p>
     </div>
+  );
+}
+
+/** 占術ごとの水彩バナー＋トグル。見本の「占術を重ねて見る」の行。 */
+function SeriesToggleRow({
+  img,
+  name,
+  on,
+  interactive,
+  onToggle,
+  delay,
+}: {
+  img: string;
+  name: string;
+  on: boolean;
+  interactive: boolean;
+  onToggle: () => void;
+  delay?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-pressed={on}
+      disabled={!interactive}
+      className="animate-fade-up relative w-full h-[74px] rounded-2xl overflow-hidden border border-accent-gold/35 shadow-sm text-left transition-transform active:scale-[0.99] disabled:active:scale-100"
+      style={{ animationDelay: delay }}
+    >
+      <img
+        src={img}
+        alt=""
+        aria-hidden
+        className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover"
+      />
+      {/* 右側を明るくして文字・トグルを読みやすく */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(255,251,245,0) 32%, rgba(255,251,245,0.62) 58%, rgba(255,251,245,0.35) 100%)",
+        }}
+      />
+      <span
+        className="absolute left-[39%] top-1/2 -translate-y-1/2 font-mincho text-xl font-bold text-foreground"
+        style={{ textShadow: "0 1px 4px rgba(255,255,255,0.9)" }}
+      >
+        {name}
+      </span>
+      {/* iOS風トグル */}
+      <span
+        className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-7 rounded-full transition-colors"
+        style={{
+          background: on
+            ? "linear-gradient(135deg, #f5a623, #e8820c)"
+            : "rgba(120,110,95,0.35)",
+          boxShadow: on
+            ? "0 1px 4px rgba(232,130,12,0.45)"
+            : "inset 0 1px 2px rgba(0,0,0,0.15)",
+        }}
+      >
+        <span
+          className="absolute top-1 w-5 h-5 rounded-full bg-white shadow transition-all"
+          style={{ left: on ? "24px" : "4px" }}
+        />
+      </span>
+    </button>
   );
 }
 
