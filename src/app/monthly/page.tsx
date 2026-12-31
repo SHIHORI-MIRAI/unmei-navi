@@ -50,6 +50,7 @@ const SERIES_LEGEND = [
 const L: Record<Lang, Record<string, string>> = {
   ja: {
     title: "月ごとの運勢",
+    biorhythm: "運気のバイオリズム",
     yearlyLink: "年運詳細",
     graphLink: "年グラフ",
     thisYear: "今年",
@@ -76,6 +77,7 @@ const L: Record<Lang, Record<string, string>> = {
   },
   ko: {
     title: "월별 운세",
+    biorhythm: "운기 바이오리듬",
     yearlyLink: "연운 상세",
     graphLink: "연간 그래프",
     thisYear: "올해",
@@ -109,6 +111,55 @@ interface MonthDetail {
   fourPillars: { wave: number; kanshi: string; stem: string; branch: string; element: string };
   astrology: { wave: number; sunSign: string };
   average: number;
+}
+
+/** 占術ごとの水彩バナー＋名前＋説明（月ごとの運勢の凡例）。 */
+function SeriesInfoRow({
+  img,
+  name,
+  desc,
+  delay,
+}: {
+  img: string;
+  name: string;
+  desc: string;
+  delay?: string;
+}) {
+  return (
+    <div
+      className="animate-fade-up relative w-full h-[70px] rounded-2xl overflow-hidden border border-accent-gold/35 shadow-sm"
+      style={{ animationDelay: delay }}
+    >
+      <img
+        src={img}
+        alt=""
+        aria-hidden
+        className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover"
+      />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(255,251,245,0) 30%, rgba(255,251,245,0.66) 52%, rgba(255,251,245,0.5) 100%)",
+        }}
+      />
+      <div className="absolute inset-0 z-10 flex items-center pl-[37%] pr-4">
+        <span
+          className="font-mincho text-lg font-bold text-foreground whitespace-nowrap"
+          style={{ textShadow: "0 1px 4px rgba(255,255,255,0.9)" }}
+        >
+          {name}
+        </span>
+        <span className="mx-2.5 h-5 w-px bg-foreground/25 flex-shrink-0" />
+        <span
+          className="text-[11px] text-foreground/75 leading-snug"
+          style={{ textShadow: "0 1px 3px rgba(255,255,255,0.9)" }}
+        >
+          {desc}
+        </span>
+      </div>
+    </div>
+  );
 }
 
 export default function MonthlyPage() {
@@ -220,15 +271,15 @@ export default function MonthlyPage() {
       {
         label: L[lang]["series.overall"],
         data: details.map((d) => d.average),
-        borderColor: "#f97316",
-        backgroundColor: "rgba(249, 165, 80, 0.14)",
+        borderColor: "#f4d58a",
+        backgroundColor: "rgba(246, 213, 138, 0.16)",
         borderWidth: 3.5,
         pointRadius: details.map((d) =>
           d.month === selectedMonth ? 9 : isCurrentYear && d.month === currentMonth ? 8 : 5
         ),
         pointHoverRadius: 10,
         pointBackgroundColor: details.map((d) =>
-          isCurrentYear && d.month === currentMonth ? "#f59e0b" : "#f97316"
+          isCurrentYear && d.month === currentMonth ? "#ffe6a3" : "#f4d58a"
         ),
         pointBorderColor: "#ffffff",
         pointBorderWidth: 2.5,
@@ -251,12 +302,12 @@ export default function MonthlyPage() {
       y: {
         min: 0,
         max: 100,
-        ticks: { stepSize: 25, color: "#a0917b", font: { size: 10 } },
-        grid: { color: "rgba(160, 145, 123, 0.15)" },
+        ticks: { stepSize: 25, color: "#cbc8ee", font: { size: 10 } },
+        grid: { color: "rgba(255, 255, 255, 0.14)" },
       },
       x: {
         ticks: {
-          color: "#a0917b",
+          color: "#cbc8ee",
           font: { size: 10, weight: "bold" as const },
           callback: function (_v: unknown, index: number) {
             const m = details[index]?.month;
@@ -330,56 +381,83 @@ export default function MonthlyPage() {
         </div>
       </div>
 
-      {/* 年切替 */}
-      <div className="flex items-center justify-center gap-3 bg-card-bg border border-card-border rounded-2xl p-3 shadow-sm">
-        <button
-          onClick={() => setYear(year - 1)}
-          className="px-3 py-1 text-sm rounded-lg bg-background text-accent-orange hover:bg-accent-orange/10 transition"
-        >
-          ◀ {year - 1}
-        </button>
-        <div className="flex flex-col items-center">
-          <span className="text-lg font-bold text-foreground">{yLabel(year)}</span>
-          {isCurrentYear && (
-            <span className="text-[10px] text-accent-orange">{L[lang].thisYear}</span>
-          )}
+      {/* 年切替（ピル） */}
+      <div className="flex justify-center">
+        <div className="flex items-center gap-1 rounded-full border border-accent-gold/40 bg-card-bg/80 px-2 py-1.5 shadow-sm">
+          <button
+            onClick={() => setYear(year - 1)}
+            className="px-3 py-1 text-sm rounded-full text-accent-orange hover:bg-accent-orange/10 transition"
+          >
+            ◀ {year - 1}
+          </button>
+          <span className="w-px h-5 bg-accent-gold/30" />
+          <div className="flex flex-col items-center px-2 leading-none">
+            <span className="text-base font-bold text-foreground">{yLabel(year)}</span>
+            {isCurrentYear && (
+              <span className="text-[9px] text-accent-orange mt-0.5">{L[lang].thisYear}</span>
+            )}
+          </div>
+          <span className="w-px h-5 bg-accent-gold/30" />
+          <button
+            onClick={() => setYear(year + 1)}
+            className="px-3 py-1 text-sm rounded-full text-accent-orange hover:bg-accent-orange/10 transition"
+          >
+            {year + 1} ▶
+          </button>
         </div>
-        <button
-          onClick={() => setYear(year + 1)}
-          className="px-3 py-1 text-sm rounded-lg bg-background text-accent-orange hover:bg-accent-orange/10 transition"
-        >
-          {year + 1} ▶
-        </button>
       </div>
 
-      {/* グラフ */}
-      <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-3">
-        <p className="text-xs text-muted flex items-center gap-1.5">
-          <span className="text-accent-gold">✦</span>
-          {L[lang].tapHint} {isCurrentYear && `/ ${L[lang].thisMonthHint}`}
-        </p>
-        <div style={{ height: "260px" }}>
-          <Line data={chartData} options={chartOptions} plugins={[glowPlugin]} />
-        </div>
+      {/* タイトル */}
+      <div className="flex items-center justify-center gap-3">
+        <span className="h-px w-8 bg-gradient-to-r from-transparent to-accent-gold/60" />
+        <span className="text-accent-gold text-sm">✦</span>
+        <h3 className="font-mincho text-2xl font-bold text-accent-orange tracking-wide">
+          {L[lang].biorhythm}
+        </h3>
+        <span className="text-accent-gold text-sm">✦</span>
+        <span className="h-px w-8 bg-gradient-to-l from-transparent to-accent-gold/60" />
+      </div>
 
-        {/* 凡例（色付きバッジ＋説明） */}
-        <div className="grid grid-cols-1 gap-2 pt-1">
-          {SERIES_LEGEND.map((s) => (
-            <div key={s.key} className="flex items-center gap-2.5">
-              <span
-                className="flex-shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-white text-xs shadow-sm ring-2 ring-white"
-                style={{ backgroundColor: s.color }}
-              >
-                {s.icon}
-              </span>
-              <span className="text-sm font-bold" style={{ color: s.color }}>
-                {L[lang][`series.${s.key}`]}
-              </span>
-              <span className="flex-1 border-b border-dotted border-muted/30 mx-1" />
-              <span className="text-xs text-muted whitespace-nowrap">{L[lang][`desc.${s.key}`]}</span>
-            </div>
-          ))}
+      {/* グラフ（夜空のカード） */}
+      <div className="relative overflow-hidden rounded-3xl border border-[#2b2f57] shadow-md">
+        <img
+          src="/home/moon-sky.webp"
+          alt=""
+          aria-hidden
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover"
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(18,20,46,0.42) 0%, rgba(18,20,46,0.22) 45%, rgba(18,20,46,0.5) 100%)",
+          }}
+        />
+        <div className="relative z-10 p-4">
+          <p
+            className="text-center text-xs text-[#e7e4ff] mb-1.5 flex items-center justify-center gap-1.5"
+            style={{ textShadow: "0 1px 5px rgba(0,0,0,0.5)" }}
+          >
+            <span className="text-[#f4e3b2]">✦</span>
+            {L[lang].tapHint} {isCurrentYear && `/ ${L[lang].thisMonthHint}`}
+          </p>
+          <div style={{ height: "252px" }}>
+            <Line data={chartData} options={chartOptions} plugins={[glowPlugin]} />
+          </div>
         </div>
+      </div>
+
+      {/* 占術の内訳（水彩バナー＋説明） */}
+      <div className="space-y-2">
+        {SERIES_LEGEND.map((s, i) => (
+          <SeriesInfoRow
+            key={s.key}
+            img={`/graph/${s.key}.webp`}
+            name={L[lang][`series.${s.key}`]}
+            desc={L[lang][`desc.${s.key}`]}
+            delay={`${0.04 * i}s`}
+          />
+        ))}
       </div>
 
       {/* 月セレクター（横スクロール） */}
