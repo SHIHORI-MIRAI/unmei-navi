@@ -122,17 +122,20 @@ function LuckyCard({
   img,
   label,
   delay,
+  tint,
   children,
 }: {
   img: string;
   label: string;
   delay?: string;
+  /** 指定すると、カード背景をその日の色に染める（ラッキーカラー用）。 */
+  tint?: string;
   children: ReactNode;
 }) {
   return (
     <div
       className="animate-fade-up relative overflow-hidden rounded-[20px] border border-accent-gold/40 shadow-sm aspect-square"
-      style={{ animationDelay: delay }}
+      style={{ animationDelay: delay, isolation: "isolate" }}
     >
       <img
         src={img}
@@ -140,6 +143,14 @@ function LuckyCard({
         aria-hidden
         className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover"
       />
+      {/* ラッキーカラー：背景をその日の色に寄せて、宝石・色名と統一する */}
+      {tint && (
+        <span
+          aria-hidden
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: tint, mixBlendMode: "color", opacity: 0.6 }}
+        />
+      )}
       {/* 下部の文字を読みやすくする淡いスクリム */}
       <div
         className="absolute inset-x-0 bottom-0 h-3/5 pointer-events-none"
@@ -167,6 +178,48 @@ function LuckyCard({
         {children}
       </div>
     </div>
+  );
+}
+
+/** 見本の宝石画像（切り出し・グレースケール）を、その日のラッキーカラーの色で染めて表示する。
+ *  画像のファセット/輝きはそのまま、色だけ lucky.color.hex に追従（mix-blend-mode: luminosity）。 */
+function LuckyGem({ hex, size = 52 }: { hex: string; size?: number }) {
+  const gem = "/home/lucky-gem.webp";
+  const maskStyle = {
+    WebkitMaskImage: `url(${gem})`,
+    maskImage: `url(${gem})`,
+    WebkitMaskSize: "contain",
+    maskSize: "contain",
+    WebkitMaskRepeat: "no-repeat",
+    maskRepeat: "no-repeat",
+    WebkitMaskPosition: "center",
+    maskPosition: "center",
+  } as const;
+  return (
+    <span
+      className="relative inline-block pointer-events-none"
+      style={{
+        width: size,
+        height: size,
+        isolation: "isolate",
+        filter: `drop-shadow(0 2px 5px ${hex}66)`,
+      }}
+      aria-hidden
+    >
+      {/* その日の色の宝石シルエット（画像のアルファでマスク） */}
+      <span
+        className="absolute inset-0"
+        style={{ background: hex, ...maskStyle }}
+      />
+      {/* 宝石のファセット・輝きを重ねて着色（luminosity合成） */}
+      <img
+        src={gem}
+        alt=""
+        aria-hidden
+        className="absolute inset-0 w-full h-full select-none"
+        style={{ mixBlendMode: "luminosity" }}
+      />
+    </span>
   );
 }
 
@@ -626,15 +679,21 @@ export default function Home() {
           style={{ animationDelay: "0.19s" }}
         >
           {/* ラッキーカラー */}
-          <LuckyCard img="/home/lucky-color.webp" label={t("home.lucky.color")}>
-            <span
-              className="mb-1.5 inline-block w-3.5 h-3.5 rounded-full border border-white/80 shadow"
-              style={{ backgroundColor: lucky.color.hex }}
-            />
+          <LuckyCard img="/home/lucky-color.webp" label={t("home.lucky.color")} tint={lucky.color.hex}>
+            <span className="mb-1.5 inline-block">
+              <LuckyGem hex={lucky.color.hex} size={46} />
+            </span>
             <span
               className="font-mincho font-bold leading-none text-foreground whitespace-nowrap"
               style={{
-                fontSize: lucky.color.name.length >= 3 ? "26px" : "36px",
+                fontSize:
+                  lucky.color.name.length >= 5
+                    ? "28px"
+                    : lucky.color.name.length >= 4
+                      ? "34px"
+                      : lucky.color.name.length >= 3
+                        ? "42px"
+                        : "54px",
                 textShadow: "0 1px 3px rgba(255,255,255,0.9)",
               }}
             >
@@ -647,13 +706,13 @@ export default function Home() {
             <span
               className="font-mincho font-bold leading-none"
               style={{
-                fontSize: "48px",
-                backgroundImage: "linear-gradient(160deg, #f0c357, #b9801e)",
+                fontSize: String(lucky.number).length >= 2 ? "54px" : "74px",
+                backgroundImage: "linear-gradient(160deg, #f6cf6a, #c4902a 60%, #a9721c)",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 color: "transparent",
-                filter: "drop-shadow(0 1px 1px rgba(90,50,10,0.35))",
+                filter: "drop-shadow(0 2px 3px rgba(120,70,15,0.4))",
               }}
             >
               {lucky.number}
@@ -665,7 +724,12 @@ export default function Home() {
             <span
               className="font-mincho font-bold leading-none text-foreground whitespace-nowrap"
               style={{
-                fontSize: lucky.direction.length >= 2 ? "30px" : "38px",
+                fontSize:
+                  lucky.direction.length >= 3
+                    ? "30px"
+                    : lucky.direction.length >= 2
+                      ? "44px"
+                      : "62px",
                 textShadow: "0 1px 3px rgba(255,255,255,0.9)",
               }}
             >
@@ -678,15 +742,15 @@ export default function Home() {
             <span
               className="leading-none mb-1"
               style={{
-                fontSize: "34px",
-                filter: "drop-shadow(0 0 9px rgba(255,241,205,0.85))",
+                fontSize: "50px",
+                filter: "drop-shadow(0 0 10px rgba(255,241,205,0.9))",
               }}
             >
               {lucky.moonEmoji}
             </span>
             <span
               className="font-mincho font-bold leading-tight text-foreground text-center px-1"
-              style={{ fontSize: "15px", textShadow: "0 1px 3px rgba(255,255,255,0.9)" }}
+              style={{ fontSize: "14px", textShadow: "0 1px 3px rgba(255,255,255,0.9)" }}
             >
               {lucky.moonPhase.split("（")[0]}
             </span>

@@ -8,15 +8,15 @@
 import type { Lang } from "@/lib/i18n/dict";
 
 const COLORS = [
-  { name: "赤", hex: "#e74c3c" },
-  { name: "青", hex: "#3498db" },
-  { name: "緑", hex: "#2ecc71" },
-  { name: "黄", hex: "#f1c40f" },
-  { name: "紫", hex: "#9b59b6" },
+  { name: "レッド", hex: "#e74c3c" },
+  { name: "ブルー", hex: "#3498db" },
+  { name: "グリーン", hex: "#2ecc71" },
+  { name: "イエロー", hex: "#f1c40f" },
+  { name: "パープル", hex: "#9b59b6" },
   { name: "オレンジ", hex: "#e67e22" },
   { name: "ピンク", hex: "#e91e8e" },
-  { name: "白", hex: "#ecf0f1" },
-  { name: "金", hex: "#d4a843" },
+  { name: "ホワイト", hex: "#ecf0f1" },
+  { name: "ゴールド", hex: "#d4a843" },
 ];
 
 const DIRECTIONS = [
@@ -84,8 +84,8 @@ export function getMoonPhaseEmoji(moonAge: number): string {
 
 // --- 韓国語表記（日本語をキーに変換） ---
 const colorNameKo: Record<string, string> = {
-  赤: "빨강", 青: "파랑", 緑: "초록", 黄: "노랑", 紫: "보라",
-  オレンジ: "주황", ピンク: "분홍", 白: "하양", 金: "금색",
+  レッド: "빨강", ブルー: "파랑", グリーン: "초록", イエロー: "노랑", パープル: "보라",
+  オレンジ: "주황", ピンク: "분홍", ホワイト: "하양", ゴールド: "금색",
 };
 
 const directionKo: Record<string, string> = {
