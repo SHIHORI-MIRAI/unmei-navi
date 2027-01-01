@@ -252,10 +252,15 @@ export default function DiaryPage() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-xl font-bold text-accent-orange flex items-center gap-2">
-        <span className="text-accent-gold">📖</span>
-        {t("diary.title")}
-      </h2>
+      <div className="flex items-center justify-center gap-3 pb-0.5">
+        <span className="h-px w-8 bg-gradient-to-r from-transparent to-accent-gold/60" />
+        <span className="text-accent-gold text-sm">✦</span>
+        <h2 className="font-mincho text-2xl font-bold text-accent-orange tracking-wide">
+          {t("diary.title")}
+        </h2>
+        <span className="text-accent-gold text-sm">✦</span>
+        <span className="h-px w-8 bg-gradient-to-l from-transparent to-accent-gold/60" />
+      </div>
 
       <UsageHelp
         storageKey="usage-help-diary"
@@ -396,7 +401,7 @@ export default function DiaryPage() {
           >
             ←
           </button>
-          <h3 className="text-sm font-medium text-foreground">{monthLabel}</h3>
+          <h3 className="font-mincho text-base font-bold text-foreground tracking-wide">{monthLabel}</h3>
           <button
             onClick={() => changeMonth(1)}
             className="text-muted hover:text-accent-orange text-sm px-2 py-1"
@@ -451,8 +456,9 @@ function FortunePreview({ birthDate, date }: { birthDate: string; date: string }
 
   return (
     <div className="bg-accent-orange/5 border border-accent-orange/20 rounded-xl p-3 space-y-2">
-      <p className="text-xs font-medium text-accent-gold flex items-center gap-1">
-        <span>✦</span> {t("diary.thisDayFortune")}
+      <p className="font-mincho text-xs font-bold text-accent-gold flex items-center gap-1.5">
+        <span>✦</span>{t("diary.thisDayFortune")}
+        <span className="h-px flex-1 bg-gradient-to-r from-accent-gold/40 to-transparent" />
       </p>
       <div className="grid grid-cols-2 gap-2 text-xs">
         <div>
@@ -603,6 +609,10 @@ function FortuneComparison({
 
   return (
     <div className="bg-accent-orange/5 border border-accent-orange/15 rounded-xl p-3 space-y-2">
+      <p className="font-mincho text-xs font-bold text-accent-gold flex items-center gap-1.5">
+        <span>✦</span>{t("diary.thisDayFortune")}
+        <span className="h-px flex-1 bg-gradient-to-r from-accent-gold/40 to-transparent" />
+      </p>
       <div className="grid grid-cols-2 gap-2 text-xs">
         <div>
           <span className="text-muted">{t("diary.label.personalDay")}</span>
@@ -630,8 +640,8 @@ function FortuneComparison({
 
       {/* 照合コメント */}
       <div className="bg-white/50 rounded-lg p-2.5 mt-2">
-        <p className="text-[10px] text-accent-gold font-medium mb-1">
-          {t("diary.moodVsFortune")}
+        <p className="font-mincho text-[11px] text-accent-gold font-bold mb-1 flex items-center gap-1">
+          <span>✴</span>{t("diary.moodVsFortune")}
         </p>
         <p className="text-xs text-foreground/80 leading-relaxed">{comparison}</p>
       </div>
