@@ -428,71 +428,137 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 今日の一枚（毎日ひける） */}
+      {/* 今日の一枚（豪華な水彩ヒーロー＋金の二重額縁） */}
       <section
-        className="animate-fade-up relative overflow-hidden rounded-3xl border border-accent-gold/30 shadow-sm p-5"
-        style={{
-          background:
-            "linear-gradient(135deg, rgba(217,180,74,0.14), rgba(255,255,255,0.6))",
-          animationDelay: "0.15s",
-        }}
+        className="animate-fade-up relative overflow-hidden rounded-[28px] shadow-lg"
+        style={{ animationDelay: "0.15s" }}
       >
-        <div className="flex items-center gap-2 text-accent-gold text-sm mb-3">
-          <span className="sparkle">✦</span>
-          <span>{t("home.todayCard.title")}</span>
-        </div>
-
-        {!cardRevealed ? (
-          <button
-            type="button"
-            onClick={drawTodayOne}
-            className="w-full flex flex-col items-center gap-3 py-1 group"
+        {/* 水彩のヒーロー背景（牡丹・金色の湖・朝日） */}
+        <img
+          src="/home/today-hero.webp"
+          alt=""
+          aria-hidden
+          className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover"
+        />
+        {/* 文字を読みやすくする淡いクリームのヴェール（上下） */}
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(255,251,244,0.60), rgba(255,251,244,0.04) 20%, rgba(255,251,244,0.04) 60%, rgba(255,251,244,0.80))",
+          }}
+        />
+        {/* ゴールドの二重額縁 */}
+        <div
+          className="pointer-events-none absolute inset-0 rounded-[28px]"
+          style={{ boxShadow: "inset 0 0 0 2px rgba(196,148,42,0.75)" }}
+        />
+        <div
+          className="pointer-events-none absolute inset-[7px] rounded-[21px]"
+          style={{ border: "1px solid rgba(214,176,92,0.6)" }}
+        />
+        {/* 四隅の金の飾り */}
+        {[
+          { pos: "top-2.5 left-2.5", tf: "none" },
+          { pos: "top-2.5 right-2.5", tf: "scaleX(-1)" },
+          { pos: "bottom-2.5 left-2.5", tf: "scaleY(-1)" },
+          { pos: "bottom-2.5 right-2.5", tf: "scale(-1,-1)" },
+        ].map((c, i) => (
+          <svg
+            key={i}
+            viewBox="0 0 30 30"
+            fill="none"
+            aria-hidden
+            className={`pointer-events-none absolute ${c.pos} h-6 w-6 text-accent-gold/70 z-20`}
+            style={{ transform: c.tf }}
           >
-            {/* 伏せたカード */}
-            <span
-              className="relative w-28 h-40 rounded-2xl border-2 border-accent-gold/40 shadow-md flex items-center justify-center transition-transform group-active:scale-95 group-hover:-translate-y-0.5"
-              style={{ background: "linear-gradient(160deg, #fffaf3, #f0e3c6)" }}
+            <path d="M3 3 C 13 3 19 8 19 18" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M3 3 C 3 13 8 19 18 19" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+            <circle cx="5.5" cy="5.5" r="1.3" fill="currentColor" />
+          </svg>
+        ))}
+
+        <div className="relative z-10 px-5 pt-4 pb-6 flex flex-col items-center">
+          {/* タイトル */}
+          <div className="flex items-center justify-center gap-3 pb-1">
+            <span className="h-px w-8 bg-gradient-to-r from-transparent to-accent-gold/70" />
+            <span className="text-accent-gold text-sm">✦</span>
+            <h2 className="font-mincho text-2xl font-bold tracking-wide" style={{ color: "#4a3520" }}>
+              {t("home.todayCard.title")}
+            </h2>
+            <span className="text-accent-gold text-sm">✦</span>
+            <span className="h-px w-8 bg-gradient-to-l from-transparent to-accent-gold/70" />
+          </div>
+
+          {!cardRevealed ? (
+            <button
+              type="button"
+              onClick={drawTodayOne}
+              className="mt-3 w-full flex flex-col items-center gap-3 group"
             >
-              <span className="text-4xl text-accent-gold/70 sparkle">✦</span>
-              <span className="absolute inset-2 rounded-xl border border-accent-gold/25" />
-            </span>
-            <span className="text-xs text-muted text-center px-2">
-              {t("home.todayCard.hint")}
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full text-white text-sm font-bold shadow-md bg-gradient-to-r from-accent-orange to-accent-gold">
-              {t("home.todayCard.draw")} <span className="sparkle">✦</span>
-            </span>
-          </button>
-        ) : todayCard ? (
-          <div className="animate-[fadeIn_0.5s_ease] flex flex-col items-center gap-3">
-            <div
-              className="relative w-36 rounded-2xl px-4 py-5 text-center shadow-md"
-              style={{
-                background: "linear-gradient(160deg, #fffdf8, #fdf4ea)",
-                border: "2px solid rgba(217,180,74,0.45)",
-              }}
-            >
-              <div className="text-4xl mb-2">{todayCard.emoji}</div>
-              <p className="font-mincho text-base font-bold text-foreground leading-snug">
-                {todayCard.name}
-              </p>
-            </div>
-            <p className="text-sm text-foreground/80 text-center leading-relaxed px-1">
-              {todayCard.message}
-            </p>
-            <div className="flex items-center gap-3 pt-0.5">
-              <span className="text-[11px] text-muted">
-                {t("home.todayCard.again")}
+              {/* 伏せたカード（金の額縁） */}
+              <span
+                className="relative w-[150px] h-[206px] rounded-2xl flex items-center justify-center transition-transform group-active:scale-95 group-hover:-translate-y-0.5"
+                style={{
+                  background: "linear-gradient(160deg, #fffdf8, #f3e6c9)",
+                  boxShadow: "0 10px 26px rgba(120,86,20,0.22)",
+                }}
+              >
+                <span className="absolute inset-[6px] rounded-xl" style={{ border: "1.5px solid rgba(196,148,42,0.55)" }} />
+                <span className="absolute inset-[11px] rounded-lg" style={{ border: "1px solid rgba(196,148,42,0.3)" }} />
+                <span className="text-4xl text-accent-gold/70 sparkle">✦</span>
               </span>
+              <span className="font-mincho text-xs text-foreground/75 text-center px-2">
+                {t("home.todayCard.hint")}
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-full text-white text-sm font-bold shadow-md bg-gradient-to-r from-accent-orange to-accent-gold">
+                {t("home.todayCard.draw")} <span className="sparkle">✦</span>
+              </span>
+            </button>
+          ) : todayCard ? (
+            <div className="mt-3 animate-[fadeIn_0.5s_ease] flex flex-col items-center">
+              {/* オラクルカード（白＋金の額縁＋放射光） */}
+              <div
+                className="relative w-[156px] rounded-2xl px-4 pt-4 pb-5 text-center overflow-hidden"
+                style={{
+                  background: "linear-gradient(170deg, #ffffff, #fdf5e9)",
+                  boxShadow: "0 12px 28px rgba(120,86,20,0.24)",
+                }}
+              >
+                {/* 放射光 */}
+                <div
+                  className="pointer-events-none absolute inset-x-0 top-0 h-2/3"
+                  style={{ background: "radial-gradient(ellipse at 50% 28%, rgba(246,226,160,0.55), rgba(246,226,160,0) 70%)" }}
+                />
+                {/* 金の内額縁 */}
+                <span className="pointer-events-none absolute inset-[5px] rounded-xl" style={{ border: "1.5px solid rgba(196,148,42,0.55)" }} />
+                <div className="relative z-10 flex flex-col items-center">
+                  <span className="text-accent-gold text-base leading-none mb-1">✴</span>
+                  <div
+                    className="text-5xl mb-2 leading-none"
+                    style={{ filter: "drop-shadow(0 2px 6px rgba(120,86,20,0.18))" }}
+                  >
+                    {todayCard.emoji}
+                  </div>
+                  <p className="font-mincho text-[15px] font-bold leading-tight" style={{ color: "#4a3520" }}>
+                    {todayCard.name}
+                  </p>
+                </div>
+              </div>
+              {/* メッセージ */}
+              <p className="mt-4 font-mincho text-[15px] text-foreground/85 text-center leading-relaxed px-1 max-w-[20rem]">
+                {todayCard.message}
+              </p>
+              {/* もっと引く */}
               <Link
                 href="/oracle"
-                className="text-xs text-accent-orange font-medium"
+                className="mt-3 font-mincho text-sm font-bold text-accent-gold hover:text-accent-orange"
               >
                 {t("home.todayCard.more")}
               </Link>
             </div>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </section>
 
       {/* ラッキー情報（水彩イラストの4カード） */}
