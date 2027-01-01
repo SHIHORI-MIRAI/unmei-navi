@@ -699,13 +699,13 @@ export default function Home() {
             <span
               className="font-mincho font-bold leading-none"
               style={{
-                fontSize: "48px",
-                backgroundImage: "linear-gradient(160deg, #f0c357, #b9801e)",
+                fontSize: String(lucky.number).length >= 2 ? "64px" : "92px",
+                backgroundImage: "linear-gradient(160deg, #f6cf6a, #c4902a 60%, #a9721c)",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
                 WebkitTextFillColor: "transparent",
                 color: "transparent",
-                filter: "drop-shadow(0 1px 1px rgba(90,50,10,0.35))",
+                filter: "drop-shadow(0 2px 3px rgba(120,70,15,0.4))",
               }}
             >
               {lucky.number}
