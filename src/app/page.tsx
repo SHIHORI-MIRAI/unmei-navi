@@ -687,11 +687,13 @@ export default function Home() {
               className="font-mincho font-bold leading-none text-foreground whitespace-nowrap"
               style={{
                 fontSize:
-                  lucky.color.name.length >= 4
-                    ? "30px"
-                    : lucky.color.name.length >= 3
-                      ? "40px"
-                      : "54px",
+                  lucky.color.name.length >= 5
+                    ? "28px"
+                    : lucky.color.name.length >= 4
+                      ? "34px"
+                      : lucky.color.name.length >= 3
+                        ? "42px"
+                        : "54px",
                 textShadow: "0 1px 3px rgba(255,255,255,0.9)",
               }}
             >
