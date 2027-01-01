@@ -284,7 +284,19 @@ export default function GraphPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <>
+      {/* シルクの背景（運勢ページ全体に敷く） */}
+      <div aria-hidden className="fixed inset-0 z-0 pointer-events-none">
+        <img src="/graph/silk-bg.webp" alt="" className="w-full h-full object-cover" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(253,246,238,0.60) 0%, rgba(253,246,238,0.46) 42%, rgba(253,246,238,0.66) 100%)",
+          }}
+        />
+      </div>
+      <div className="relative z-10 space-y-4">
       <div className="space-y-2.5">
         <div className="flex items-center justify-center gap-3">
           <span className="h-px w-8 bg-gradient-to-r from-transparent to-accent-gold/60" />
@@ -407,17 +419,18 @@ export default function GraphPage() {
           </h3>
 
           {/* 総合エネルギー */}
-          <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm font-medium text-foreground">{t("graph.totalEnergy")}</span>
-              <span className="text-2xl font-bold text-accent-orange">{selected.average}<span className="text-xs text-muted ml-0.5">/100</span></span>
+          <div className="bg-white/95 border border-[#ead9b0] rounded-[20px] p-5 shadow-[0_3px_14px_rgba(180,150,70,0.12)]">
+            <div className="flex items-center justify-between mb-2.5">
+              <span className="text-base font-bold text-foreground">{t("graph.totalEnergy")}</span>
+              <span className="text-3xl font-bold text-[#c4942a] leading-none">{selected.average}<span className="text-sm text-muted font-medium ml-0.5">/100</span></span>
             </div>
-            <div className="w-full bg-background rounded-full h-2.5">
+            <div className="w-full rounded-full h-2.5" style={{ backgroundColor: "#f0e6d2" }}>
               <div
                 className="h-2.5 rounded-full transition-all duration-500"
                 style={{
                   width: `${selected.average}%`,
-                  backgroundColor: selected.average >= 75 ? "#f97316" : selected.average >= 50 ? "#eab308" : "#a0917b",
+                  background: "linear-gradient(90deg, #e6c56a 0%, #c4942a 55%, #b9832a 100%)",
+                  boxShadow: "0 1px 3px rgba(196,148,42,0.45)",
                 }}
               />
             </div>
@@ -444,13 +457,13 @@ export default function GraphPage() {
           />
 
           {/* マヤ暦 */}
-          <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
+          <div className="bg-white/95 border border-[#ead9b0] rounded-[20px] p-4 shadow-[0_3px_14px_rgba(180,150,70,0.12)] space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: "#e11d48" }} />
-                <span className="text-sm font-medium text-foreground">{t("graph.series.mayan")}</span>
+                <GemDot color="#e11d48" />
+                <span className="text-base font-bold text-foreground">{t("graph.series.mayan")}</span>
               </div>
-              <span className="text-sm font-bold" style={{ color: "#e11d48" }}>{selected.mayan.wave}<span className="text-xs text-muted">/100</span></span>
+              <span className="text-2xl font-bold leading-none" style={{ color: "#e11d48" }}>{selected.mayan.wave}<span className="text-xs text-muted font-medium">/100</span></span>
             </div>
             <p className="text-xs text-muted">{selected.mayan.label}</p>
             <p className="text-sm text-foreground/80">
@@ -473,15 +486,15 @@ export default function GraphPage() {
           />
 
           {/* 西洋占星術 */}
-          <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
+          <div className="bg-white/95 border border-[#ead9b0] rounded-[20px] p-4 shadow-[0_3px_14px_rgba(180,150,70,0.12)] space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: "#f59e0b" }} />
-                <span className="text-sm font-medium text-foreground">西洋占星術</span>
+                <GemDot color="#f59e0b" />
+                <span className="text-base font-bold text-foreground">西洋占星術</span>
               </div>
-              <span className="text-sm font-bold" style={{ color: "#f59e0b" }}>
+              <span className="text-2xl font-bold leading-none" style={{ color: "#f59e0b" }}>
                 {selected.astrology.wave}
-                <span className="text-xs text-muted">/100</span>
+                <span className="text-xs text-muted font-medium">/100</span>
               </span>
             </div>
             <p className="text-xs text-muted">木星が{selected.astrology.jupiterSign}を運行</p>
@@ -512,7 +525,8 @@ export default function GraphPage() {
       <p className="text-center text-xs text-muted/60 px-4">
         {t("common.disclaimer")}
       </p>
-    </div>
+      </div>
+    </>
   );
 }
 
@@ -582,6 +596,20 @@ function SeriesToggleRow({
   );
 }
 
+/** つやのある宝石ドット（占術の色を宝石風に表示） */
+function GemDot({ color }: { color: string }) {
+  return (
+    <span
+      aria-hidden
+      className="inline-block w-3.5 h-3.5 rounded-full shrink-0"
+      style={{
+        background: `radial-gradient(circle at 34% 28%, #ffffff 0%, ${color} 46%, ${color} 70%, rgba(0,0,0,0.30) 100%)`,
+        boxShadow: `0 1px 3px ${color}66, inset 0 -1px 2px rgba(0,0,0,0.22)`,
+      }}
+    />
+  );
+}
+
 function GuideCard({
   title,
   subtitle,
@@ -600,13 +628,13 @@ function GuideCard({
   caution: string;
 }) {
   return (
-    <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
+    <div className="bg-white/95 border border-[#ead9b0] rounded-[20px] p-4 shadow-[0_3px_14px_rgba(180,150,70,0.12)] space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
-          <span className="text-sm font-medium text-foreground">{title}</span>
+          <GemDot color={color} />
+          <span className="text-base font-bold text-foreground">{title}</span>
         </div>
-        <span className="text-sm font-bold" style={{ color }}>{wave}<span className="text-xs text-muted">/100</span></span>
+        <span className="text-2xl font-bold leading-none" style={{ color }}>{wave}<span className="text-xs text-muted font-medium">/100</span></span>
       </div>
       <p className="text-xs text-muted">{subtitle}</p>
       <p className="text-sm text-foreground/80">{theme}</p>
