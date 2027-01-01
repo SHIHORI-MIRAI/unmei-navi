@@ -396,7 +396,7 @@ export default function GraphPage() {
             return (
               <SeriesToggleRow
                 key={s.key}
-                img={`/graph/${s.key}.webp`}
+                icon={`/graph/sys-${s.key}.webp`}
                 name={t(s.nameKey)}
                 on={isOverall ? true : !!shownSeries[s.key]}
                 interactive={!isOverall}
@@ -530,16 +530,16 @@ export default function GraphPage() {
   );
 }
 
-/** 占術ごとの水彩バナー＋トグル。見本の「占術を重ねて見る」の行。 */
+/** 占術ごとの宝飾アイコン＋金トグルの行（見本「占術を重ねて見る」に忠実）。 */
 function SeriesToggleRow({
-  img,
+  icon,
   name,
   on,
   interactive,
   onToggle,
   delay,
 }: {
-  img: string;
+  icon: string;
   name: string;
   on: boolean;
   interactive: boolean;
@@ -552,38 +552,27 @@ function SeriesToggleRow({
       onClick={onToggle}
       aria-pressed={on}
       disabled={!interactive}
-      className="animate-fade-up relative w-full h-[74px] rounded-2xl overflow-hidden border border-accent-gold/35 shadow-sm text-left transition-transform active:scale-[0.99] disabled:active:scale-100"
-      style={{ animationDelay: delay }}
+      className="animate-fade-up w-full flex items-center gap-3 h-[70px] pl-2.5 pr-4 rounded-2xl border border-[#e3cf9b] text-left transition-transform active:scale-[0.99] disabled:active:scale-100 shadow-[0_2px_10px_rgba(180,150,70,0.12)]"
+      style={{ animationDelay: delay, background: "#fdf8ef" }}
     >
       <img
-        src={img}
+        src={icon}
         alt=""
         aria-hidden
-        className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover"
+        className="pointer-events-none select-none h-[52px] w-auto object-contain shrink-0"
       />
-      {/* 右側を明るくして文字・トグルを読みやすく */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(90deg, rgba(255,251,245,0) 32%, rgba(255,251,245,0.62) 58%, rgba(255,251,245,0.35) 100%)",
-        }}
-      />
-      <span
-        className="absolute left-[39%] top-1/2 -translate-y-1/2 font-mincho text-xl font-bold text-foreground"
-        style={{ textShadow: "0 1px 4px rgba(255,255,255,0.9)" }}
-      >
+      <span className="flex-1 font-mincho text-xl font-bold text-foreground">
         {name}
       </span>
-      {/* iOS風トグル */}
+      {/* 金のトグル */}
       <span
-        className="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-7 rounded-full transition-colors"
+        className="relative w-12 h-7 rounded-full transition-colors shrink-0"
         style={{
           background: on
-            ? "linear-gradient(135deg, #f5a623, #e8820c)"
-            : "rgba(120,110,95,0.35)",
+            ? "linear-gradient(135deg, #e6c56a, #c4942a)"
+            : "rgba(120,110,95,0.30)",
           boxShadow: on
-            ? "0 1px 4px rgba(232,130,12,0.45)"
+            ? "0 1px 4px rgba(196,148,42,0.5)"
             : "inset 0 1px 2px rgba(0,0,0,0.15)",
         }}
       >
