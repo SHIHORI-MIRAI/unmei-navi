@@ -43,7 +43,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-50 backdrop-blur-sm border-b border-[#caa24a]/45 shadow-md bg-gradient-to-r from-[#0a0f2b] via-[#0e1536] to-[#0a0f2b]">
-      <div className="relative max-w-md mx-auto flex items-center justify-between h-14 px-4 text-[#e9e2d2] overflow-hidden">
+      <div className="relative max-w-md md:max-w-2xl lg:max-w-3xl mx-auto flex items-center justify-between h-14 px-4 md:px-6 text-[#e9e2d2] overflow-hidden">
         {/* 背景の星座装飾 */}
         <svg
           aria-hidden

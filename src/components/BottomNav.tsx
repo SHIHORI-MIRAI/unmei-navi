@@ -120,7 +120,7 @@ export default function BottomNav() {
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 backdrop-blur-sm border-t border-[#caa24a]/45 shadow-[0_-3px_14px_rgba(0,0,0,0.35)] bg-gradient-to-b from-[#0d1333] to-[#0a0f28]">
-      <div className="max-w-md mx-auto flex justify-around items-center h-16">
+      <div className="max-w-md md:max-w-lg mx-auto flex justify-around items-center h-16">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (

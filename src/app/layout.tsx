@@ -35,7 +35,7 @@ export default function RootLayout({
         <LanguageProvider>
           <div className="stars" />
           <Header />
-          <main className="relative z-10 flex-1 max-w-md mx-auto w-full px-4 pt-4 pb-20">
+          <main className="relative z-10 flex-1 max-w-md md:max-w-2xl lg:max-w-3xl mx-auto w-full px-4 md:px-6 pt-4 md:pt-6 pb-20">
             {children}
           </main>
           <BottomNav />
