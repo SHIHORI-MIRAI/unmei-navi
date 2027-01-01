@@ -170,6 +170,55 @@ function LuckyCard({
   );
 }
 
+/** その日のラッキーカラーの色で光る、ブリリアントカット風の宝石（見本のラッキーカラーに忠実・色は動的）。 */
+function LuckyGem({ hex, size = 42 }: { hex: string; size?: number }) {
+  return (
+    <span
+      className="relative inline-block"
+      style={{ width: size, height: size }}
+      aria-hidden
+    >
+      {/* やわらかな光彩 */}
+      <span
+        className="absolute rounded-full pointer-events-none"
+        style={{ inset: -6, background: `radial-gradient(circle, ${hex}55, transparent 68%)` }}
+      />
+      {/* 宝石本体（ブリリアントカット風のファセット） */}
+      <span
+        className="absolute inset-0 rounded-full"
+        style={{
+          background: `radial-gradient(circle at 36% 30%, rgba(255,255,255,0.95), rgba(255,255,255,0) 30%), conic-gradient(from 10deg, rgba(255,255,255,0.55), rgba(0,0,0,0.14), rgba(255,255,255,0.42), rgba(0,0,0,0.20), rgba(255,255,255,0.50), rgba(0,0,0,0.14), rgba(255,255,255,0.44), rgba(0,0,0,0.20), rgba(255,255,255,0.55)), ${hex}`,
+          boxShadow:
+            "inset 0 1px 2px rgba(255,255,255,0.7), inset 0 -5px 9px rgba(0,0,0,0.28), 0 2px 4px rgba(0,0,0,0.22)",
+          border: "1px solid rgba(255,255,255,0.55)",
+        }}
+      />
+      {/* 中央のテーブル面 */}
+      <span
+        className="absolute rounded-full"
+        style={{
+          inset: "26%",
+          background:
+            "conic-gradient(from 0deg, rgba(255,255,255,0.4), rgba(0,0,0,0.12), rgba(255,255,255,0.34), rgba(0,0,0,0.14), rgba(255,255,255,0.4))",
+          boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.45)",
+        }}
+      />
+      {/* きらめき */}
+      <span
+        className="absolute rounded-full"
+        style={{
+          top: "20%",
+          left: "28%",
+          width: "20%",
+          height: "20%",
+          background:
+            "radial-gradient(circle, rgba(255,255,255,0.95), rgba(255,255,255,0) 70%)",
+        }}
+      />
+    </span>
+  );
+}
+
 /** 月齢から、ポジティブな過ごし方の一言を返す（開運日の説明文とは別の、やわらかな気分の一言）。 */
 function moonTagline(age: number, isKo: boolean): string {
   if (age < 1.8) return isKo ? "새로운 소원을 그릴 때." : "新しい願いを描くとき。";
@@ -627,10 +676,9 @@ export default function Home() {
         >
           {/* ラッキーカラー */}
           <LuckyCard img="/home/lucky-color.webp" label={t("home.lucky.color")}>
-            <span
-              className="mb-1.5 inline-block w-3.5 h-3.5 rounded-full border border-white/80 shadow"
-              style={{ backgroundColor: lucky.color.hex }}
-            />
+            <span className="mb-2 inline-block">
+              <LuckyGem hex={lucky.color.hex} />
+            </span>
             <span
               className="font-mincho font-bold leading-none text-foreground whitespace-nowrap"
               style={{
