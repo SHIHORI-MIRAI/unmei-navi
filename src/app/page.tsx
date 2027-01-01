@@ -680,13 +680,18 @@ export default function Home() {
         >
           {/* ラッキーカラー */}
           <LuckyCard img="/home/lucky-color.webp" label={t("home.lucky.color")} tint={lucky.color.hex}>
-            <span className="mb-2 inline-block">
-              <LuckyGem hex={lucky.color.hex} />
+            <span className="mb-1.5 inline-block">
+              <LuckyGem hex={lucky.color.hex} size={46} />
             </span>
             <span
               className="font-mincho font-bold leading-none text-foreground whitespace-nowrap"
               style={{
-                fontSize: lucky.color.name.length >= 3 ? "26px" : "36px",
+                fontSize:
+                  lucky.color.name.length >= 4
+                    ? "30px"
+                    : lucky.color.name.length >= 3
+                      ? "40px"
+                      : "54px",
                 textShadow: "0 1px 3px rgba(255,255,255,0.9)",
               }}
             >
@@ -699,7 +704,7 @@ export default function Home() {
             <span
               className="font-mincho font-bold leading-none"
               style={{
-                fontSize: String(lucky.number).length >= 2 ? "64px" : "92px",
+                fontSize: String(lucky.number).length >= 2 ? "54px" : "74px",
                 backgroundImage: "linear-gradient(160deg, #f6cf6a, #c4902a 60%, #a9721c)",
                 WebkitBackgroundClip: "text",
                 backgroundClip: "text",
@@ -717,7 +722,12 @@ export default function Home() {
             <span
               className="font-mincho font-bold leading-none text-foreground whitespace-nowrap"
               style={{
-                fontSize: lucky.direction.length >= 2 ? "30px" : "38px",
+                fontSize:
+                  lucky.direction.length >= 3
+                    ? "30px"
+                    : lucky.direction.length >= 2
+                      ? "44px"
+                      : "62px",
                 textShadow: "0 1px 3px rgba(255,255,255,0.9)",
               }}
             >
@@ -730,15 +740,15 @@ export default function Home() {
             <span
               className="leading-none mb-1"
               style={{
-                fontSize: "34px",
-                filter: "drop-shadow(0 0 9px rgba(255,241,205,0.85))",
+                fontSize: "50px",
+                filter: "drop-shadow(0 0 10px rgba(255,241,205,0.9))",
               }}
             >
               {lucky.moonEmoji}
             </span>
             <span
               className="font-mincho font-bold leading-tight text-foreground text-center px-1"
-              style={{ fontSize: "15px", textShadow: "0 1px 3px rgba(255,255,255,0.9)" }}
+              style={{ fontSize: "14px", textShadow: "0 1px 3px rgba(255,255,255,0.9)" }}
             >
               {lucky.moonPhase.split("（")[0]}
             </span>
