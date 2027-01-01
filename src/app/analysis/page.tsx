@@ -35,6 +35,32 @@ import {
   type AstrologyResult,
 } from "@/lib/divination";
 
+// レイヤー見出し（/detail と同じ世界観で統一）
+function LayerHeader({
+  icon,
+  color,
+  title,
+}: {
+  icon: string;
+  color: string;
+  title: string;
+}) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <span
+        className="inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-white text-xs shadow-sm ring-2 ring-white/70"
+        style={{ background: color }}
+      >
+        {icon}
+      </span>
+      <h3 className="font-mincho text-lg font-bold text-foreground tracking-wide">
+        {title}
+      </h3>
+      <span className="h-px flex-1 bg-gradient-to-r from-accent-gold/45 to-transparent" />
+    </div>
+  );
+}
+
 // --- 画面固有の二言語文言（dict.ts は編集禁止のためローカルに保持） ---
 const L: Record<Lang, Record<string, string>> = {
   ja: {
@@ -58,6 +84,8 @@ const L: Record<Lang, Record<string, string>> = {
     layerFortuneDesc: "運気の流れと時期の特性",
     layerTalentName: "性格・才能の層",
     layerTalentDesc: "算命学が示す才能と資質",
+    layerStarName: "星の配置の層",
+    layerStarDesc: "西洋占星術が示す星の配置",
     itemNumerology: "数秘術",
     itemMayanSeal: "マヤ暦 - 太陽の紋章",
     itemMayanWave: "マヤ暦 - ウェイブスペル",
@@ -102,6 +130,8 @@ const L: Record<Lang, Record<string, string>> = {
     layerFortuneDesc: "운기의 흐름과 시기의 특성",
     layerTalentName: "성격·재능의 층",
     layerTalentDesc: "산명학이 보여주는 재능과 자질",
+    layerStarName: "별의 배치의 층",
+    layerStarDesc: "서양점성술이 보여주는 별의 배치",
     itemNumerology: "수비학",
     itemMayanSeal: "마야력 - 태양의 문장",
     itemMayanWave: "마야력 - 웨이브 스펠",
@@ -384,10 +414,15 @@ export default function AnalysisPage() {
 
   return (
     <div className="space-y-5">
-      <h2 className="text-xl font-bold text-accent-orange flex items-center gap-2">
-        <span className="text-accent-gold">✦</span>
-        {dd.pageTitle}
-      </h2>
+      <div className="flex items-center justify-center gap-3 pb-0.5">
+        <span className="h-px w-8 bg-gradient-to-r from-transparent to-accent-gold/60" />
+        <span className="text-accent-gold text-sm">✦</span>
+        <h2 className="font-mincho text-2xl font-bold text-accent-orange tracking-wide">
+          {dd.pageTitle}
+        </h2>
+        <span className="text-accent-gold text-sm">✦</span>
+        <span className="h-px w-8 bg-gradient-to-l from-transparent to-accent-gold/60" />
+      </div>
 
       <UsageHelp
         storageKey="usage-help-analysis"
@@ -462,9 +497,10 @@ export default function AnalysisPage() {
       {/* コア強み（複数占術で一致） */}
       {multiSourceThemes.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-sm font-medium text-accent-gold flex items-center gap-1.5">
-            <span>◈</span> {dd.coreTitle}
+          <h3 className="font-mincho text-base font-bold text-accent-gold flex items-center gap-2">
+            <span className="text-accent-gold/80">◈</span> {dd.coreTitle}
             <span className="text-xs text-muted font-normal ml-1">{dd.coreNote}</span>
+            <span className="h-px flex-1 bg-gradient-to-r from-accent-gold/40 to-transparent" />
           </h3>
           <div className="grid grid-cols-2 gap-2">
             {multiSourceThemes.map((th) => (
@@ -494,8 +530,9 @@ export default function AnalysisPage() {
       {/* その他の強み */}
       {singleThemes.length > 0 && (
         <div className="space-y-3">
-          <h3 className="text-sm font-medium text-accent-gold flex items-center gap-1.5">
-            <span>◇</span> {dd.otherTitle}
+          <h3 className="font-mincho text-base font-bold text-accent-gold flex items-center gap-2">
+            <span className="text-accent-gold/80">◇</span> {dd.otherTitle}
+            <span className="h-px flex-1 bg-gradient-to-r from-accent-gold/40 to-transparent" />
           </h3>
           <div className="flex flex-wrap gap-2">
             {singleThemes.map((th) => (
@@ -513,14 +550,17 @@ export default function AnalysisPage() {
 
       {/* レイヤー別 詳細分析 */}
       <section className="space-y-3">
-        <h3 className="text-sm font-medium text-accent-gold flex items-center gap-1.5">
-          <span>◈</span> {dd.layerAnalysisTitle}
+        <h3 className="font-mincho text-base font-bold text-accent-gold flex items-center gap-2">
+          <span className="text-accent-gold/80">◈</span> {dd.layerAnalysisTitle}
+          <span className="h-px flex-1 bg-gradient-to-r from-accent-gold/40 to-transparent" />
         </h3>
 
         {/* 魂・本質の層 */}
         <LayerCard
           layerName={dd.layerSoulName}
           layerDescription={dd.layerSoulDesc}
+          icon="✦"
+          color="#8b5cf6"
           items={[
             {
               title: dd.itemNumerology,
@@ -557,6 +597,8 @@ export default function AnalysisPage() {
         <LayerCard
           layerName={dd.layerFortuneName}
           layerDescription={dd.layerFortuneDesc}
+          icon="☾"
+          color="#e0962a"
           items={[
             {
               title: dd.itemFourPillars,
@@ -586,6 +628,8 @@ export default function AnalysisPage() {
         <LayerCard
           layerName={dd.layerTalentName}
           layerDescription={dd.layerTalentDesc}
+          icon="✿"
+          color="#ec6a9c"
           items={[
             {
               title: dd.itemSanmeigaku,
@@ -599,8 +643,10 @@ export default function AnalysisPage() {
 
         {/* 星の配置の層 */}
         <LayerCard
-          layerName="星の配置の層"
-          layerDescription="西洋占星術が示す星の配置"
+          layerName={dd.layerStarName}
+          layerDescription={dd.layerStarDesc}
+          icon="✴"
+          color="#6d6af0"
           items={[
             {
               title: "太陽星座",
@@ -708,18 +754,22 @@ export default function AnalysisPage() {
 function LayerCard({
   layerName,
   layerDescription,
+  icon,
+  color,
   items,
 }: {
   layerName: string;
   layerDescription: string;
+  icon: string;
+  color: string;
   items: { title: string; subtitle: string; color: string; personality: string; strength: string }[];
 }) {
   const { lang } = useI18n();
   return (
     <div className="bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-3">
-      <div>
-        <p className="text-sm font-medium text-foreground">{layerName}</p>
-        <p className="text-xs text-muted">{layerDescription}</p>
+      <div className="space-y-1">
+        <LayerHeader icon={icon} color={color} title={layerName} />
+        <p className="text-xs text-muted pl-[2.375rem]">{layerDescription}</p>
       </div>
       {items.map((item) => (
         <div key={item.title} className="border-t border-card-border pt-3 space-y-1">
