@@ -41,10 +41,19 @@ export default function LanguageSwitcher({
   }
 
   return (
-    <div className="flex items-center gap-0.5 rounded-full border border-card-border bg-white/60 px-0.5 py-0.5">
-      <span className="text-accent-gold/80 text-[11px] px-1 leading-none" aria-hidden>
-        🌐
-      </span>
+    <div className="flex items-center gap-0.5 rounded-full border border-[#caa24a]/60 bg-white/5 pl-1.5 pr-0.5 py-0.5">
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        className="h-3.5 w-3.5 text-[#d9b85f]"
+      >
+        <circle cx="12" cy="12" r="9.5" />
+        <line x1="2.5" y1="12" x2="21.5" y2="12" />
+        <path d="M12 2.5a15 15 0 0 1 4 9.5 15 15 0 0 1-4 9.5 15 15 0 0 1-4-9.5 15 15 0 0 1 4-9.5z" />
+      </svg>
       {LANGS.map((l) => {
         const active = l.code === lang;
         return (
@@ -54,10 +63,10 @@ export default function LanguageSwitcher({
             onClick={() => setLang(l.code)}
             aria-label={l.label}
             aria-pressed={active}
-            className={`min-w-[22px] rounded-full px-1.5 py-0.5 text-[11px] leading-none transition-colors ${
+            className={`min-w-[22px] rounded-full px-2 py-0.5 text-[11px] font-medium leading-none transition-colors ${
               active
-                ? "bg-accent-orange text-white"
-                : "text-muted hover:text-accent-orange"
+                ? "bg-[#ecc86f] text-[#16122e] shadow-sm"
+                : "text-[#d8c79a] hover:text-[#f3d784]"
             }`}
           >
             {l.short}
