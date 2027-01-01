@@ -170,50 +170,43 @@ function LuckyCard({
   );
 }
 
-/** その日のラッキーカラーの色で光る、ブリリアントカット風の宝石（見本のラッキーカラーに忠実・色は動的）。 */
-function LuckyGem({ hex, size = 42 }: { hex: string; size?: number }) {
+/** 見本の宝石画像（切り出し・グレースケール）を、その日のラッキーカラーの色で染めて表示する。
+ *  画像のファセット/輝きはそのまま、色だけ lucky.color.hex に追従（mix-blend-mode: luminosity）。 */
+function LuckyGem({ hex, size = 52 }: { hex: string; size?: number }) {
+  const gem = "/home/lucky-gem.webp";
+  const maskStyle = {
+    WebkitMaskImage: `url(${gem})`,
+    maskImage: `url(${gem})`,
+    WebkitMaskSize: "contain",
+    maskSize: "contain",
+    WebkitMaskRepeat: "no-repeat",
+    maskRepeat: "no-repeat",
+    WebkitMaskPosition: "center",
+    maskPosition: "center",
+  } as const;
   return (
     <span
-      className="relative inline-block"
-      style={{ width: size, height: size }}
+      className="relative inline-block pointer-events-none"
+      style={{
+        width: size,
+        height: size,
+        isolation: "isolate",
+        filter: `drop-shadow(0 2px 5px ${hex}66)`,
+      }}
       aria-hidden
     >
-      {/* やわらかな光彩 */}
+      {/* その日の色の宝石シルエット（画像のアルファでマスク） */}
       <span
-        className="absolute rounded-full pointer-events-none"
-        style={{ inset: -6, background: `radial-gradient(circle, ${hex}55, transparent 68%)` }}
+        className="absolute inset-0"
+        style={{ background: hex, ...maskStyle }}
       />
-      {/* 宝石本体（ブリリアントカット風のファセット） */}
-      <span
-        className="absolute inset-0 rounded-full"
-        style={{
-          background: `radial-gradient(circle at 36% 30%, rgba(255,255,255,0.95), rgba(255,255,255,0) 30%), conic-gradient(from 10deg, rgba(255,255,255,0.55), rgba(0,0,0,0.14), rgba(255,255,255,0.42), rgba(0,0,0,0.20), rgba(255,255,255,0.50), rgba(0,0,0,0.14), rgba(255,255,255,0.44), rgba(0,0,0,0.20), rgba(255,255,255,0.55)), ${hex}`,
-          boxShadow:
-            "inset 0 1px 2px rgba(255,255,255,0.7), inset 0 -5px 9px rgba(0,0,0,0.28), 0 2px 4px rgba(0,0,0,0.22)",
-          border: "1px solid rgba(255,255,255,0.55)",
-        }}
-      />
-      {/* 中央のテーブル面 */}
-      <span
-        className="absolute rounded-full"
-        style={{
-          inset: "26%",
-          background:
-            "conic-gradient(from 0deg, rgba(255,255,255,0.4), rgba(0,0,0,0.12), rgba(255,255,255,0.34), rgba(0,0,0,0.14), rgba(255,255,255,0.4))",
-          boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.45)",
-        }}
-      />
-      {/* きらめき */}
-      <span
-        className="absolute rounded-full"
-        style={{
-          top: "20%",
-          left: "28%",
-          width: "20%",
-          height: "20%",
-          background:
-            "radial-gradient(circle, rgba(255,255,255,0.95), rgba(255,255,255,0) 70%)",
-        }}
+      {/* 宝石のファセット・輝きを重ねて着色（luminosity合成） */}
+      <img
+        src={gem}
+        alt=""
+        aria-hidden
+        className="absolute inset-0 w-full h-full select-none"
+        style={{ mixBlendMode: "luminosity" }}
       />
     </span>
   );
