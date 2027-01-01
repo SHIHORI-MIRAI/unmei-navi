@@ -122,17 +122,20 @@ function LuckyCard({
   img,
   label,
   delay,
+  tint,
   children,
 }: {
   img: string;
   label: string;
   delay?: string;
+  /** 指定すると、カード背景をその日の色に染める（ラッキーカラー用）。 */
+  tint?: string;
   children: ReactNode;
 }) {
   return (
     <div
       className="animate-fade-up relative overflow-hidden rounded-[20px] border border-accent-gold/40 shadow-sm aspect-square"
-      style={{ animationDelay: delay }}
+      style={{ animationDelay: delay, isolation: "isolate" }}
     >
       <img
         src={img}
@@ -140,6 +143,14 @@ function LuckyCard({
         aria-hidden
         className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover"
       />
+      {/* ラッキーカラー：背景をその日の色に寄せて、宝石・色名と統一する */}
+      {tint && (
+        <span
+          aria-hidden
+          className="absolute inset-0 pointer-events-none"
+          style={{ background: tint, mixBlendMode: "color", opacity: 0.6 }}
+        />
+      )}
       {/* 下部の文字を読みやすくする淡いスクリム */}
       <div
         className="absolute inset-x-0 bottom-0 h-3/5 pointer-events-none"
@@ -668,7 +679,7 @@ export default function Home() {
           style={{ animationDelay: "0.19s" }}
         >
           {/* ラッキーカラー */}
-          <LuckyCard img="/home/lucky-color.webp" label={t("home.lucky.color")}>
+          <LuckyCard img="/home/lucky-color.webp" label={t("home.lucky.color")} tint={lucky.color.hex}>
             <span className="mb-2 inline-block">
               <LuckyGem hex={lucky.color.hex} />
             </span>
