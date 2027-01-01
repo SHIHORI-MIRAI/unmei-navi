@@ -480,28 +480,54 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 今日の一枚（毎日ひける・水彩の夜空カード） */}
+      {/* 今日の一枚（毎日ひける・金の二重額縁＋水彩ヒーロー、見本に忠実） */}
       <section
-        className="animate-fade-up relative overflow-hidden rounded-3xl border border-accent-gold/40 shadow-md"
+        className="animate-fade-up relative overflow-hidden rounded-3xl shadow-md"
         style={{ animationDelay: "0.15s" }}
       >
-        {/* 水彩の背景 */}
+        {/* 水彩ヒーローの背景（朝日の湖・牡丹） */}
         <img
-          src="/home/today-bg.webp"
+          src="/home/today-hero.webp"
           alt=""
           aria-hidden
           className="pointer-events-none select-none absolute inset-0 w-full h-full object-cover"
         />
-        {/* 読みやすさ用のクリームのにじみ */}
+        {/* 上下のクリームのベール（文字を読みやすく） */}
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "radial-gradient(130% 95% at 50% 46%, rgba(255,250,240,0.5) 0%, rgba(255,250,240,0.12) 42%, rgba(255,250,240,0.55) 100%)",
+              "linear-gradient(180deg, rgba(255,250,240,0.40) 0%, rgba(255,250,240,0.08) 28%, rgba(255,250,240,0.10) 60%, rgba(255,250,240,0.66) 100%)",
           }}
         />
-        {/* 金の内枠 */}
-        <div className="absolute inset-2 rounded-[1.4rem] border border-accent-gold/40 pointer-events-none" />
+        {/* 金の二重額縁 */}
+        <div
+          className="absolute inset-0 rounded-3xl pointer-events-none"
+          style={{ boxShadow: "inset 0 0 0 2px rgba(196,148,42,0.78)" }}
+        />
+        <div className="absolute inset-[7px] rounded-[1.4rem] border border-accent-gold/55 pointer-events-none" />
+        {/* 四隅の金の飾り */}
+        {[
+          { pos: "top-3 left-3", t: "none" },
+          { pos: "top-3 right-3", t: "scaleX(-1)" },
+          { pos: "bottom-3 left-3", t: "scaleY(-1)" },
+          { pos: "bottom-3 right-3", t: "scale(-1,-1)" },
+        ].map((c, i) => (
+          <span
+            key={i}
+            aria-hidden
+            className={`absolute ${c.pos} pointer-events-none`}
+            style={{ transform: c.t }}
+          >
+            <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+              <path d="M3 3h11" stroke="#c4942a" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M3 3v11" stroke="#c4942a" strokeWidth="1.2" strokeLinecap="round" />
+              <path d="M3 3c7 2 9 8 7 14" stroke="#d9b45a" strokeWidth="1" fill="none" strokeLinecap="round" />
+              <circle cx="10.2" cy="17.4" r="1.25" fill="#c4942a" />
+              <path d="M6.5 6.5c3 .6 4.2 2.4 4.6 4.8" stroke="#e0c06a" strokeWidth="0.8" fill="none" strokeLinecap="round" />
+            </svg>
+          </span>
+        ))}
 
         <div className="relative z-10 px-5 pt-5 pb-6">
           {/* タイトル（金の飾り罫） */}
@@ -552,13 +578,20 @@ export default function Home() {
           ) : todayCard ? (
             <div className="animate-[fadeIn_0.5s_ease] flex flex-col items-center gap-3 pt-3">
               <div
-                className="relative w-40 rounded-2xl px-4 py-6 text-center shadow-xl"
+                className="relative w-40 rounded-2xl px-4 pt-5 pb-6 text-center shadow-xl"
                 style={{
-                  background: "linear-gradient(160deg, #fffdf8, #fdf1e4)",
-                  border: "2px solid rgba(217,180,74,0.5)",
+                  background:
+                    "radial-gradient(120% 90% at 50% 34%, #ffffff 0%, #fffaf1 62%, #fdf1e0 100%)",
+                  border: "2px solid rgba(201,154,46,0.6)",
                 }}
               >
-                <span className="absolute inset-1.5 rounded-xl border border-accent-gold/30 pointer-events-none" />
+                <span className="absolute inset-1.5 rounded-xl border border-accent-gold/35 pointer-events-none" />
+                <div
+                  className="text-accent-gold text-base leading-none mb-1"
+                  style={{ textShadow: "0 1px 5px rgba(201,154,46,0.4)" }}
+                >
+                  ✴
+                </div>
                 <div className="text-5xl mb-2">{todayCard.emoji}</div>
                 <p className="font-mincho text-lg font-bold text-foreground leading-snug">
                   {todayCard.name}
