@@ -1144,6 +1144,10 @@ function SalesView({
         <Link href="/next-year" className="underline text-accent-gold">
           無料版の「来年のあなたの運勢」を見る
         </Link>
+        <span className="text-muted/50 mx-2">|</span>
+        <Link href="/law" className="underline text-accent-gold">
+          特定商取引法に基づく表記
+        </Link>
       </p>
 
       <p className="text-center text-[11px] text-muted/80 px-4 leading-relaxed">
