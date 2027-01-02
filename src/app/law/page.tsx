@@ -5,13 +5,9 @@ export const metadata = {
 };
 
 /**
- * 有料商品「わたしの取扱説明書 PREMIUM」の特定商取引法に基づく表記。
- *
- * ⚠️ 販売開始前に、下の【要記入】箇所（事業者名・所在地・電話番号・メールアドレス）を
- * 実際の内容に差し替えてください。この4項目は法律上の必須記載事項です。
+ * 有料商品（「2027年の取扱説明書」・「わたしの取扱説明書 PREMIUM」）の
+ * 特定商取引法に基づく表記。
  */
-
-const TODO = "【要記入】";
 
 export default function LawPage() {
   return (
@@ -24,28 +20,32 @@ export default function LawPage() {
 
       <h1 className="text-xl font-bold text-accent-orange">特定商取引法に基づく表記</h1>
 
-      <p className="text-xs text-muted">最終改定日: 2026年8月10日</p>
+      <p className="text-xs text-muted">最終改定日: 2027年1月2日</p>
 
       <dl className="text-sm text-foreground/90 leading-relaxed divide-y divide-card-border border-y border-card-border">
-        <Row label="販売事業者">{TODO}（例: 未来アカデミー）</Row>
-        <Row label="運営責任者">岩田 しほり</Row>
+        <Row label="販売事業者">World of HAPIA</Row>
+        <Row label="代表責任者">岩田 雅恵</Row>
         <Row label="所在地">
-          {TODO}
-          <span className="block text-xs text-muted mt-0.5">
-            ※ ご請求があれば遅滞なく開示します、という記載のみで済ませることは
-            現在の運用では認められていません。番地まで記載してください。
-          </span>
+          29-13, Hangang 3-ro, Gimpo-si, Gyeonggi-do, South Korea
         </Row>
         <Row label="電話番号">
-          {TODO}
+          お問い合わせはメールにて承ります。電話番号は請求に応じて遅滞なく
+          開示いたします。
+        </Row>
+        <Row label="メールアドレス">unmei.navi111@gmail.com</Row>
+
+        <Row label="商品名">
+          2027年の取扱説明書
           <span className="block text-xs text-muted mt-0.5">
-            ※ 受付時間を併記できます（例: 平日10:00〜17:00）。
+            わたしの取扱説明書 PREMIUM（全20ページ）
           </span>
         </Row>
-        <Row label="メールアドレス">{TODO}</Row>
-
-        <Row label="商品名">わたしの取扱説明書 PREMIUM（全20ページ）</Row>
-        <Row label="販売価格">3,300円（税込）</Row>
+        <Row label="販売価格">
+          2027年の取扱説明書：980円（税込）
+          <span className="block text-xs text-muted mt-0.5">
+            わたしの取扱説明書 PREMIUM：3,300円（税込）
+          </span>
+        </Row>
         <Row label="商品代金以外の必要料金">
           インターネット接続に必要な通信料はお客様のご負担となります。
         </Row>
