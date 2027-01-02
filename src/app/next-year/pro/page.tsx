@@ -57,7 +57,7 @@ export default function NextYearProPage() {
   const [status, setStatus] = useState<UnlockStatus | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [houseSystem, setHouseSystem] = useState<"placidus" | "wholesign">("placidus");
-  const [targetYear, setTargetYear] = useState<number>(currentYear + 1);
+  const [targetYear, setTargetYear] = useState<number>(currentYear);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState("");
 
@@ -191,6 +191,14 @@ export default function NextYearProPage() {
         </h2>
         <div className="text-3xl pt-1">{manual.seasonIcon}</div>
         <p className="text-base text-foreground font-mincho">{manual.seasonName}</p>
+        {/* ① 今年をひとことで（テーマワード） */}
+        <div className="pt-2">
+          <p className="text-[10px] tracking-[0.3em] text-accent-gold">今年をひとことで</p>
+          <p className="text-[34px] leading-tight font-bold text-accent-orange font-mincho">
+            「{manual.themeWord}」
+          </p>
+          <p className="text-[11.5px] text-foreground/75">{manual.themeWordSub}</p>
+        </div>
         {manual.isTenchuYear && (
           <span className="inline-block text-[11px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
             算命学：整える年
@@ -201,7 +209,7 @@ export default function NextYearProPage() {
             {manual.energy}
             <span className="text-xs text-muted ml-0.5">/100</span>
           </span>
-          <p className="text-[10px] text-muted">来年の総合エネルギー</p>
+          <p className="text-[10px] text-muted">{targetYear}年の総合エネルギー</p>
         </div>
       </section>
 
@@ -238,7 +246,7 @@ export default function NextYearProPage() {
       </div>
 
       {/* 全体像 */}
-      <Section icon="❖" title="来年の全体像">
+      <Section icon="❖" title={`${targetYear}年の全体像`}>
         {manual.overview.map((p, i) => (
           <p key={i} className="text-[13px] text-foreground/90 leading-[1.9]">
             {p}
@@ -246,10 +254,51 @@ export default function NextYearProPage() {
         ))}
       </Section>
 
+      {/* ③ ラッキー早見表 */}
+      <section className="pro-chapter bg-gradient-to-br from-accent-gold/10 via-card-bg to-accent-orange/5 border border-accent-gold/30 rounded-2xl p-4 shadow-sm space-y-3">
+        <h3 className="text-sm font-bold text-accent-gold flex items-center gap-1.5">
+          <span>🍀</span> {targetYear}年のラッキー早見表
+        </h3>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="bg-white/70 rounded-xl px-3 py-2.5 flex items-center gap-2.5">
+            <span
+              className="w-7 h-7 rounded-full flex-shrink-0 border border-black/5 shadow-inner"
+              style={{ backgroundColor: manual.yearLucky.color.hex }}
+            />
+            <div>
+              <p className="text-[10px] text-muted">ラッキーカラー</p>
+              <p className="text-sm font-bold text-foreground">{manual.yearLucky.color.name}</p>
+            </div>
+          </div>
+          <div className="bg-white/70 rounded-xl px-3 py-2.5">
+            <p className="text-[10px] text-muted">ラッキーナンバー</p>
+            <p className="text-xl font-bold text-accent-orange leading-tight">
+              {manual.yearLucky.number}
+            </p>
+          </div>
+          <div className="bg-white/70 rounded-xl px-3 py-2.5">
+            <p className="text-[10px] text-muted">吉方位</p>
+            <p className="text-sm font-bold text-foreground">
+              {manual.yearLucky.directions.length > 0
+                ? manual.yearLucky.directions.join("・")
+                : "—"}
+            </p>
+          </div>
+          <div className="bg-white/70 rounded-xl px-3 py-2.5">
+            <p className="text-[10px] text-muted">開運キーワード</p>
+            <p className="text-sm font-bold text-foreground">{manual.yearLucky.keyword}</p>
+          </div>
+        </div>
+        <p className="text-[12px] text-foreground/85 leading-relaxed bg-white/60 rounded-xl px-3 py-2.5">
+          <span className="text-accent-gold font-bold">開運アクション▸</span>{" "}
+          {manual.yearLucky.action}
+        </p>
+      </section>
+
       {/* 根拠（命式・配置） */}
       <section className="pro-chapter bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
         <h3 className="text-sm font-bold text-accent-gold flex items-center gap-1.5">
-          <span>⌘</span> あなたの来年の命式・配置
+          <span>⌘</span> あなたの{targetYear}年の命式・配置
         </h3>
         <div className="space-y-1.5">
           {manual.evidence.map((e, i) => (
@@ -308,10 +357,77 @@ export default function NextYearProPage() {
         </div>
       </section>
 
+      {/* ② 開運日カレンダー */}
+      <section className="pro-chapter bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-3">
+        <h3 className="text-sm font-bold text-accent-gold flex items-center gap-1.5">
+          <span>🗓</span> {targetYear}年の開運日カレンダー
+        </h3>
+        <p className="text-[11px] text-muted leading-relaxed">
+          その年の共通の吉日です。手帳やカレンダーに書き写して、スタートや願いごとの目印に。（新月・満月は±1日ほどの目安）
+        </p>
+
+        <div className="space-y-1.5">
+          <p className="text-[12px] font-bold text-accent-orange">
+            🎊 天赦日（年に数回の最強開運日）
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {manual.auspicious.tensha.map((d, i) => (
+              <span
+                key={i}
+                className="text-[12px] bg-accent-orange/10 text-accent-orange rounded-full px-2.5 py-1 font-medium"
+              >
+                {d.month}/{d.day}（{d.weekday}）{d.alsoIchiryu ? " ✨" : ""}
+              </span>
+            ))}
+          </div>
+          {manual.auspicious.tensha.some((d) => d.alsoIchiryu) && (
+            <p className="text-[10.5px] text-muted">✨＝一粒万倍日と重なる、特に強い日</p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <p className="text-[12px] font-bold text-indigo-500">
+            🌑 新月（願い・スタートに）
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {manual.auspicious.newMoons.map((d, i) => (
+              <span
+                key={i}
+                className="text-[12px] bg-indigo-50 text-indigo-600 rounded-full px-2.5 py-1"
+              >
+                {d.month}/{d.day}（{d.weekday}）
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <p className="text-[12px] font-bold text-amber-500">
+            🌕 満月（感謝・手放しに）
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {manual.auspicious.fullMoons.map((d, i) => (
+              <span
+                key={i}
+                className="text-[12px] bg-amber-50 text-amber-600 rounded-full px-2.5 py-1"
+              >
+                {d.month}/{d.day}（{d.weekday}）
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <p className="text-[11.5px] text-foreground/85 leading-relaxed bg-background rounded-xl px-3 py-2.5">
+          あなたの勝負月は{" "}
+          <span className="font-bold text-accent-orange">{manual.peakMonth}月</span>
+          。この月に重なる開運日は、大事なスタートに特におすすめのタイミングです。
+        </p>
+      </section>
+
       {/* テーマ別の深掘り */}
       <section className="space-y-3">
         <h3 className="text-sm font-bold text-accent-gold flex items-center gap-1.5">
-          <span>◈</span> テーマ別・来年の読み解き
+          <span>◈</span> テーマ別・{targetYear}年の読み解き
         </h3>
         {manual.themes.map((th) => {
           const color = THEME_COLOR[th.key] ?? "#f59e0b";
@@ -345,7 +461,7 @@ export default function NextYearProPage() {
       {/* 行動プラン */}
       <section className="pro-chapter bg-gradient-to-br from-accent-orange/5 to-card-bg border border-accent-orange/20 rounded-2xl p-4 shadow-sm space-y-3">
         <h3 className="text-sm font-bold text-accent-orange flex items-center gap-1.5">
-          <span>✓</span> 来年の行動プラン
+          <span>✓</span> {targetYear}年の行動プラン
         </h3>
         <div className="grid grid-cols-1 gap-2">
           {manual.actionPlan.map((a, i) => (
@@ -427,7 +543,7 @@ function SalesView({
   submitCode: () => void;
   onPaypalApproved: (orderId: string) => void;
 }) {
-  const nextYear = new Date().getFullYear() + 1;
+  const thisYear = new Date().getFullYear();
   return (
     <div className="space-y-5">
       <section className="bg-gradient-to-br from-accent-gold/15 via-card-bg to-accent-orange/10 border border-accent-gold/40 rounded-2xl p-5 shadow-sm text-center space-y-2.5">
@@ -435,13 +551,15 @@ function SalesView({
           PREMIUM
         </span>
         <h2 className="text-2xl font-bold text-accent-orange font-mincho leading-snug">
-          {nextYear}年の取扱説明書
+          {thisYear}年の取扱説明書
         </h2>
         <p className="text-[13px] text-foreground/85 leading-relaxed px-1">
-          無料版の「来年のあなたの運勢」をさらに掘り下げた、あなた専用の“来年の地図”。6占術を統合して、
+          {thisYear}年のあなたを、6占術すべてで一冊に。
           <strong className="text-accent-orange">12ヶ月それぞれの過ごし方</strong>、
           <strong className="text-accent-orange">仕事・お金・人間関係・健康のテーマ別深掘り</strong>、
-          具体的な行動プランまでまとめます。印刷して手帳代わりに、一年の指針として手元に置けます。
+          そして
+          <strong className="text-accent-orange">今年のラッキー早見表・開運日カレンダー</strong>
+          まで。印刷して手帳代わりに、一年の指針として手元に置けます。
         </p>
         <p className="text-3xl font-bold text-foreground pt-1">{NEXT_YEAR_PRICE_LABEL.ja}</p>
         <p className="text-[11px] text-muted">単品・買い切り</p>
@@ -452,11 +570,12 @@ function SalesView({
         <h3 className="text-sm font-bold text-foreground">📖 この取扱説明書に書かれていること</h3>
         <ul className="space-y-1.5">
           {[
-            "来年の全体像（6占術をまたいだ総合読み解き）",
-            "あなたの来年の命式・配置（根拠つき）",
+            `${thisYear}年をひとことで表すテーマワードと全体像（6占術の統合）`,
+            "今年のラッキー早見表（カラー・ナンバー・吉方位・開運キーワード）",
+            `${thisYear}年の開運日カレンダー（天赦日・新月・満月）`,
             "12ヶ月それぞれの過ごし方・注意点・勝負月/充電月",
             "テーマ別の深掘り：仕事・キャリア／お金／人間関係／健康",
-            "来年の行動プラン（勝負月・動きやすい環境・テーマ別の一歩）",
+            "あなたの命式・配置の根拠つき／印刷・PDF保存対応",
           ].map((t, i) => (
             <li key={i} className="flex items-start gap-2 text-[12.5px] text-foreground/85">
               <span className="text-accent-gold mt-0.5">◆</span>
@@ -518,7 +637,7 @@ function SalesView({
       {/* バンドル案内（PREMIUM購入者は無料） */}
       <section className="bg-card-bg border border-accent-gold/30 rounded-2xl p-4 shadow-sm space-y-2.5 text-center">
         <p className="text-[12.5px] text-foreground/85 leading-relaxed">
-          ＜お得＞この「来年の取扱説明書」は、
+          ＜お得＞この「{thisYear}年の取扱説明書」は、
           <strong className="text-accent-orange">「わたしの取扱説明書 PREMIUM」（{PRO_PRICE_LABEL.ja}・全20ページ）</strong>
           をご購入の方なら、<strong>追加料金なし</strong>で読めます。両方気になる方は PREMIUM がお得です。
         </p>

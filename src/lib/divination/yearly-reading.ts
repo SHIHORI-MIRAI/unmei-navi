@@ -38,6 +38,8 @@ import { calcDayPillar, calcYearPillar } from "./stems-branches";
 import { checkTenchusatsuYear, calcSanmeigaku } from "./sanmeigaku";
 import { calcTransitReading, getAstrologyYearWave } from "./astrology";
 import type { HouseSystem } from "./astrology";
+import { getYearAuspiciousDays } from "./auspicious";
+import type { YearAuspicious } from "./auspicious";
 import {
   directionName,
   mayanSealName,
@@ -108,6 +110,47 @@ const YEAR_SEASON: Record<number, { name: string; icon: string }> = {
   8: { name: "実り・収穫の季節", icon: "🌾" },
   9: { name: "手放し・完成の季節", icon: "🍂" },
 };
+
+/** 個人年（1-9）→ 今年をひとことで表すテーマワード（表紙用） */
+const YEAR_WORD: Record<number, { word: string; sub: string }> = {
+  1: { word: "はじまり", sub: "種をまき、新しく踏み出す一年" },
+  2: { word: "はぐくみ", sub: "育て、人とつながる一年" },
+  3: { word: "ひらく", sub: "花ひらき、自分を表現する一年" },
+  4: { word: "かためる", sub: "土台を固め、積み上げる一年" },
+  5: { word: "うごく", sub: "変化を楽しみ、挑戦する一年" },
+  6: { word: "ととのう", sub: "愛と調和を深める一年" },
+  7: { word: "みつめる", sub: "学び、内側を充電する一年" },
+  8: { word: "みのる", sub: "実り・収穫を受け取る一年" },
+  9: { word: "てばなす", sub: "手放し、ひとつの完成へ向かう一年" },
+};
+
+/** 個人年（1-9）→ 今年の開運アクション（一言） */
+const YEAR_ACTION: Record<number, string> = {
+  1: "年のはじめに「今年やりたいこと」を1つ紙に書き出す",
+  2: "迷ったら、信頼できる人に相談してから動く",
+  3: "気持ちや作品を、小さくでも人の目に出してみる",
+  4: "続けたい習慣を1つ決めて、毎日淡々と積む",
+  5: "いつもと違う道・初めての場所へ、身軽に足を運ぶ",
+  6: "大切な人に「ありがとう」を言葉で伝える",
+  7: "月に1冊、心が動くテーマを学ぶ時間をとる",
+  8: "受け取った成果を記録し、次の種に回す",
+  9: "使っていないモノ・古いこだわりを1つ手放す",
+};
+
+/** 五行 → ラッキーカラー（lucky.ts のカタカナ表記にそろえる） */
+const EL_COLOR: Record<Element, { name: string; hex: string }> = {
+  木: { name: "グリーン", hex: "#2ecc71" },
+  火: { name: "レッド", hex: "#e74c3c" },
+  土: { name: "ゴールド", hex: "#d4a843" },
+  金: { name: "ホワイト", hex: "#ecf0f1" },
+  水: { name: "ブルー", hex: "#3498db" },
+};
+
+/** 日主を「生じる」＝後押しする五行（用神的なラッキー五行）を返す */
+function supportElementOf(dayEl: Element): Element {
+  const e = (Object.keys(GENERATES) as Element[]).find((k) => GENERATES[k] === dayEl);
+  return e ?? dayEl;
+}
 
 /** 箇条書き前提で句点のない定義文を、文として自然に終わらせる */
 function endJa(s: string): string {
@@ -431,6 +474,14 @@ export interface YearlyManualTheme {
   evidence: string; // この読みの根拠（命式・配置）
 }
 
+export interface YearLucky {
+  color: { name: string; hex: string };
+  number: number;
+  directions: string[];
+  keyword: string; // 今年の開運キーワード
+  action: string; // 今年の開運アクション（一言）
+}
+
 export interface YearlyManualResult {
   year: number;
   name: string;
@@ -440,6 +491,10 @@ export interface YearlyManualResult {
   isTenchuYear: boolean;
   peakMonth: number;
   bottomMonth: number;
+  themeWord: string; // 今年をひとことで（表紙の主役）
+  themeWordSub: string; // テーマワードの補足
+  yearLucky: YearLucky; // 今年のラッキー早見表
+  auspicious: YearAuspicious; // 今年の開運日カレンダー（共通）
   overview: string[]; // 全体像（占術をまたいだ読み解き）
   evidence: { label: string; value: string }[]; // 来年のあなたの命式・配置
   months: YearlyManualMonth[];
@@ -791,6 +846,27 @@ export function buildYearlyManual(
     },
   ];
 
+  // ① 今年のテーマワード
+  const yw = YEAR_WORD[reduceToSingle(personalYear)] ?? YEAR_WORD[1];
+
+  // ③ 今年のラッキー早見表
+  const supportEl = supportElementOf(dayEl);
+  const yearLucky: YearLucky = {
+    color: EL_COLOR[supportEl],
+    number: reduceToSingle(personalYear),
+    directions: luckyDirs,
+    keyword: sealKw,
+    action: YEAR_ACTION[reduceToSingle(personalYear)] ?? YEAR_ACTION[1],
+  };
+
+  // ② 今年の開運日カレンダー（共通）
+  const auspicious = getYearAuspiciousDays(year);
+
+  // 本文は「来年」固定で書かれているので、対象年が今年／他の年のときは
+  // 相対語を合わせる（無料版エンジン buildYearlyReading には影響しない）。
+  const nowY = new Date().getFullYear();
+  const refYear = year === nowY ? "今年" : year === nowY + 1 ? "来年" : `${year}年`;
+
   // 結び
   const closing: string[] = [
     `${year}年の${name}は「${season.name}」。${
@@ -798,8 +874,30 @@ export function buildYearlyManual(
         ? "整えることが、そのまま次の飛躍の準備になる一年"
         : `${pyMean.theme}を軸に、${mainStar.strength}を活かして進む一年`
     }です。`,
-    `この取扱説明書は、迷ったときに開く“来年の地図”として使ってください。${peakMonth}月のピークを目印に、${name}のリズムで一歩ずつ。来年のあなたが、あなたらしく輝けますように。`,
+    `この取扱説明書は、迷ったときに開く“一年の地図”として使ってください。${peakMonth}月のピークを目印に、${name}のリズムで一歩ずつ。${year}年のあなたが、あなたらしく輝けますように。`,
   ];
+
+  // 対象年が「来年」でないときは、本文中の「来年」を対象年の相対語に置き換える。
+  if (refYear !== "来年") {
+    const rep = (s: string) => s.replace(/来年以降/g, "これから").replace(/来年/g, refYear);
+    for (let i = 0; i < overview.length; i++) overview[i] = rep(overview[i]);
+    for (let i = 0; i < closing.length; i++) closing[i] = rep(closing[i]);
+    for (const e of evidence) e.value = rep(e.value);
+    for (const m of months) {
+      m.theme = rep(m.theme);
+      m.spend = rep(m.spend);
+      m.caution = rep(m.caution);
+    }
+    for (const t of themes) {
+      t.title = rep(t.title);
+      t.evidence = rep(t.evidence);
+      t.paragraphs = t.paragraphs.map(rep);
+    }
+    for (const a of actionPlan) {
+      a.title = rep(a.title);
+      a.body = rep(a.body);
+    }
+  }
 
   return {
     year,
@@ -810,6 +908,10 @@ export function buildYearlyManual(
     isTenchuYear: tenchu.isTenchusatsu,
     peakMonth,
     bottomMonth,
+    themeWord: yw.word,
+    themeWordSub: yw.sub,
+    yearLucky,
+    auspicious,
     overview,
     evidence,
     months,

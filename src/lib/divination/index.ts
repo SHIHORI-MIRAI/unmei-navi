@@ -91,6 +91,7 @@ export type {
   YearlyManualResult,
   YearlyManualMonth,
   YearlyManualTheme,
+  YearLucky,
 } from "./yearly-reading";
 
 export { calcLuckyInfo } from "./lucky";
@@ -101,8 +102,14 @@ export {
   getSpecialDays,
   isIchiryuManbaibi,
   isTenshanichi,
+  getYearAuspiciousDays,
 } from "./auspicious";
-export type { MoonCountdown, SpecialDay } from "./auspicious";
+export type {
+  MoonCountdown,
+  SpecialDay,
+  YearAuspicious,
+  YearAuspiciousDay,
+} from "./auspicious";
 
 export { generateDailyMessage } from "./daily-message";
 export type { DailyMessage } from "./daily-message";
