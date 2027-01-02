@@ -23,7 +23,8 @@ interface Product {
   points: Record<Lang, string[]>;
 }
 
-const PRODUCTS: Product[] = [
+function buildProducts(year: number): Product[] {
+  return [
   {
     href: "/manual/pro",
     emoji: "📖",
@@ -61,8 +62,8 @@ const PRODUCTS: Product[] = [
     emoji: "📅",
     badge: "NEW",
     title: {
-      ja: "来年の取扱説明書",
-      ko: "내년의 사용설명서",
+      ja: `${year}年の取扱説明書`,
+      ko: `${year}년의 사용설명서`,
     },
     price: NEXT_YEAR_PRICE_LABEL,
     unit: {
@@ -70,25 +71,26 @@ const PRODUCTS: Product[] = [
       ko: "단품·1회 결제 (PREMIUM 구매자는 무료)",
     },
     lead: {
-      ja: "6つの視点を統合して、来年のあなたを一冊に。12ヶ月の過ごし方、テーマ別の深掘り、行動プランまで。「わたしの取扱説明書 PREMIUM」をご購入の方は、追加料金なしでお読みいただけます。",
-      ko: "6가지 관점을 통합해 내년의 당신을 한 권으로. 12개월의 보내는 법, 테마별 심화, 행동 플랜까지. '나만의 사용설명서 PREMIUM' 구매자는 추가 요금 없이 읽을 수 있습니다.",
+      ja: `6つの視点を統合して、${year}年のあなたを一冊に。12ヶ月の過ごし方、テーマ別の深掘り、今年のラッキー早見表・開運日カレンダーまで。「わたしの取扱説明書 PREMIUM」をご購入の方は、追加料金なしでお読みいただけます。`,
+      ko: `6가지 관점을 통합해 ${year}년의 당신을 한 권으로. 12개월의 보내는 법, 테마별 심화, 올해의 행운 요약표·개운일 캘린더까지. '나만의 사용설명서 PREMIUM' 구매자는 추가 요금 없이 읽을 수 있습니다.`,
     },
     points: {
       ja: [
-        "来年の全体像＋命式・配置の根拠",
+        `${year}年のテーマワード＋全体像（6占術の統合）`,
+        "今年のラッキー早見表・開運日カレンダー（天赦日/新月/満月）",
         "12ヶ月それぞれの過ごし方・勝負月/充電月",
-        "仕事・お金・人間関係・健康のテーマ別深掘り",
-        "来年の行動プラン（動きやすい環境・ベスト月）",
+        "仕事・お金・人間関係・健康のテーマ別深掘り＋行動プラン",
       ],
       ko: [
-        "내년의 전체상＋명식·배치의 근거",
+        `${year}년의 테마 워드＋전체상(6점술 통합)`,
+        "올해의 행운 요약표·개운일 캘린더(천사일/신월/보름달)",
         "12개월 각각의 보내는 법·승부의 달/충전의 달",
-        "일·돈·인간관계·건강 테마별 심화",
-        "내년의 행동 플랜(움직이기 좋은 환경·베스트 달)",
+        "일·돈·인간관계·건강 테마별 심화＋행동 플랜",
       ],
     },
   },
-];
+  ];
+}
 
 const L: Record<Lang, Record<string, string>> = {
   ja: {
@@ -116,6 +118,7 @@ const L: Record<Lang, Record<string, string>> = {
 export default function PremiumPage() {
   const { lang } = useI18n();
   const s = L[lang];
+  const PRODUCTS = buildProducts(new Date().getFullYear());
 
   return (
     <div className="space-y-4">

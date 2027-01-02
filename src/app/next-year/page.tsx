@@ -273,10 +273,10 @@ export default function NextYearPage() {
         className="block bg-gradient-to-br from-accent-gold/15 to-accent-orange/10 border border-accent-gold/40 rounded-2xl p-4 shadow-sm hover:border-accent-gold/70 transition-colors"
       >
         <p className="text-sm font-bold text-accent-orange flex items-center gap-1.5">
-          <span>📖</span> もっと詳しい「来年の取扱説明書」へ
+          <span>📖</span> もっと詳しい「{currentYear}年の取扱説明書」へ
         </p>
         <p className="text-xs text-muted mt-1 leading-relaxed">
-          12ヶ月それぞれの過ごし方、テーマ別（仕事・お金・人間関係・健康）の深掘り、具体的な行動プランまで——あなた専用の“来年の地図”。単品¥980、PREMIUM購入者は無料で読めます。
+          12ヶ月それぞれの過ごし方、テーマ別（仕事・お金・人間関係・健康）の深掘り、今年のラッキー早見表・開運日カレンダーまで——あなた専用の“一年の地図”。単品¥980、PREMIUM購入者は無料で読めます。
         </p>
         <span className="inline-block mt-2 text-xs text-accent-gold font-medium">
           くわしく見る →

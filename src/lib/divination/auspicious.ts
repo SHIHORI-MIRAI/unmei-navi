@@ -198,3 +198,77 @@ export function getSpecialDays(date: Date, lang: Lang = "ja"): SpecialDay[] {
 
   return out;
 }
+
+// =====================================================================
+//  年間の開運日カレンダー（その年の全員共通）
+//  「2027年の取扱説明書」などに、手帳へ書き写せる一覧として載せる用。
+// =====================================================================
+
+export interface YearAuspiciousDay {
+  month: number;
+  day: number;
+  weekday: string; // 日〜土
+  alsoIchiryu?: boolean; // 天赦日が一粒万倍日と重なる日
+}
+
+export interface YearAuspicious {
+  year: number;
+  tensha: YearAuspiciousDay[]; // 天赦日（年に数回の最強開運日）
+  newMoons: YearAuspiciousDay[]; // 新月（願い・スタートに）
+  fullMoons: YearAuspiciousDay[]; // 満月（感謝・手放しに）
+}
+
+const WEEKDAY_JA = ["日", "月", "火", "水", "木", "金", "土"];
+
+function toYearDay(d: Date, extra?: Partial<YearAuspiciousDay>): YearAuspiciousDay {
+  return {
+    month: d.getMonth() + 1,
+    day: d.getDate(),
+    weekday: WEEKDAY_JA[d.getDay()],
+    ...extra,
+  };
+}
+
+/**
+ * 指定年の開運日カレンダー。生年月日に依存しない「その年の共通の吉日」。
+ *  - 天赦日：季節×干支から算出（一粒万倍日と重なる日は特に強い）
+ *  - 新月／満月：簡易月齢から検出（±1日程度の誤差はありうる）
+ */
+export function getYearAuspiciousDays(year: number): YearAuspicious {
+  const tensha: YearAuspiciousDay[] = [];
+  const newMoons: YearAuspiciousDay[] = [];
+  const fullMoons: YearAuspiciousDay[] = [];
+
+  const end = new Date(year, 11, 31);
+  let prev = new Date(year - 1, 11, 31);
+  let prevAge = calcMoonAge(prev);
+
+  for (
+    let d = new Date(year, 0, 1);
+    d <= end;
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)
+  ) {
+    const age = calcMoonAge(d);
+
+    if (isTenshanichi(d)) {
+      tensha.push(toYearDay(d, isIchiryuManbaibi(d) ? { alsoIchiryu: true } : undefined));
+    }
+
+    // 新月：月齢が周期末（≈29）から 0 へ戻る境目。prev と d の近い方を採用。
+    if (age < prevAge) {
+      const pickPrev = SYNODIC - prevAge < age && prev.getFullYear() === year;
+      newMoons.push(toYearDay(pickPrev ? prev : d));
+    }
+
+    // 満月：月齢が AGE_FULL を上向きに通過。近い方を採用。
+    if (prevAge < AGE_FULL && age >= AGE_FULL) {
+      const pickPrev = AGE_FULL - prevAge < age - AGE_FULL && prev.getFullYear() === year;
+      fullMoons.push(toYearDay(pickPrev ? prev : d));
+    }
+
+    prev = d;
+    prevAge = age;
+  }
+
+  return { year, tensha, newMoons, fullMoons };
+}
