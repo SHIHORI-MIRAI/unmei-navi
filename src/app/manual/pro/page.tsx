@@ -808,7 +808,7 @@ function PaypalButton({ onApproved }: { onApproved: (orderId: string) => void })
     const script = document.createElement("script");
     script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(
       clientId
-    )}&currency=JPY&intent=capture`;
+    )}&currency=JPY&intent=capture&locale=ja_JP`;
     script.async = true;
     script.onload = render;
     document.body.appendChild(script);
