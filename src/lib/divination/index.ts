@@ -92,6 +92,7 @@ export type {
   YearlyManualMonth,
   YearlyManualTheme,
   YearLucky,
+  YearlyToriSetsu,
 } from "./yearly-reading";
 
 export { calcLuckyInfo } from "./lucky";

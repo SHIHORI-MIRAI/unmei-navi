@@ -7,6 +7,8 @@ import { loadProfile, loadHouseSystem } from "@/lib/storage";
 import {
   buildYearlyManual,
   type YearlyManualResult,
+  type YearlyManualMonth,
+  type YearlyManualTheme,
   PRO_PRICE_LABEL,
   NEXT_YEAR_PRICE_LABEL,
 } from "@/lib/divination";
@@ -34,22 +36,33 @@ type Profile = {
   name?: string;
 };
 
-function energyColor(v: number): string {
-  return v >= 75 ? "#f97316" : v >= 50 ? "#eab308" : "#a0917b";
+// 月の運気色（棒グラフ・数値）
+function barColor(tag: YearlyManualMonth["tag"]): string {
+  return tag === "勝負" ? "#c0502e" : tag === "整え" ? "#7c5ccb" : "#2f6b5c";
 }
 
-const THEME_COLOR: Record<string, string> = {
-  work: "#0ea5e9",
-  money: "#f59e0b",
-  relationship: "#ec4899",
-  health: "#10b981",
+const THEME_SUB: Record<string, string> = {
+  work: "働き方と成果",
+  money: "入る・使う・貯める",
+  relationship: "出会いと縁",
+  health: "心と体のメンテ",
 };
 
-const TAG_STYLE: Record<string, string> = {
-  勝負: "bg-accent-orange/15 text-accent-orange",
-  整え: "bg-violet-100 text-violet-600",
-  通常: "bg-background text-muted",
-};
+const QUARTERS: { icon: string; label: string; name: string; months: number[] }[] = [
+  { icon: "🌱", label: "1〜3月", name: "芽吹きの準備", months: [1, 2, 3] },
+  { icon: "🌸", label: "4〜6月", name: "動き出す", months: [4, 5, 6] },
+  { icon: "☀️", label: "7〜9月", name: "実らせる", months: [7, 8, 9] },
+  { icon: "🍁", label: "10〜12月", name: "まとめて次へ", months: [10, 11, 12] },
+];
+
+// 五行レーダーの配色
+const EL_META: { k: "木" | "火" | "土" | "金" | "水"; color: string }[] = [
+  { k: "木", color: "#4a9d5b" },
+  { k: "火", color: "#d9534f" },
+  { k: "土", color: "#c9a227" },
+  { k: "金", color: "#9a8f7c" },
+  { k: "水", color: "#3a78c2" },
+];
 
 export default function NextYearProPage() {
   const router = useRouter();
@@ -177,51 +190,20 @@ export default function NextYearProPage() {
 
   const isNext = targetYear === currentYear + 1;
 
-  // --- 購入済み：本文 ---
+  // --- 購入済み：本文（グリーンのエディトリアル・ドキュメント） ---
   return (
-    <div className="space-y-4">
-      {/* 表紙 */}
-      <section className="pro-chapter bg-gradient-to-br from-accent-gold/15 via-card-bg to-accent-orange/10 border border-accent-gold/40 rounded-2xl p-6 shadow-sm text-center space-y-2">
-        <span className="inline-block text-[10px] tracking-[0.2em] font-bold text-accent-gold border border-accent-gold/50 rounded-full px-3 py-1">
-          PREMIUM
-        </span>
-        <h2 className="text-2xl font-bold text-accent-orange font-mincho leading-snug">
-          {manual.name !== "あなた" ? `${manual.name}さんの` : ""}
-          {targetYear}年の取扱説明書
-        </h2>
-        <div className="text-3xl pt-1">{manual.seasonIcon}</div>
-        <p className="text-base text-foreground font-mincho">{manual.seasonName}</p>
-        {/* ① 今年をひとことで（テーマワード） */}
-        <div className="pt-2">
-          <p className="text-[10px] tracking-[0.3em] text-accent-gold">今年をひとことで</p>
-          <p className="text-[34px] leading-tight font-bold text-accent-orange font-mincho">
-            「{manual.themeWord}」
-          </p>
-          <p className="text-[11.5px] text-foreground/75">{manual.themeWordSub}</p>
-        </div>
-        {manual.isTenchuYear && (
-          <span className="inline-block text-[11px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
-            算命学：整える年
-          </span>
-        )}
-        <div className="pt-1">
-          <span className="text-2xl font-bold text-accent-orange">
-            {manual.energy}
-            <span className="text-xs text-muted ml-0.5">/100</span>
-          </span>
-          <p className="text-[10px] text-muted">{targetYear}年の総合エネルギー</p>
-        </div>
-      </section>
+    <div className="ny-doc space-y-5">
+      <style>{NY_STYLE}</style>
 
-      {/* 操作行（印刷・年切替） */}
+      {/* 操作行（印刷・年切替）※印刷には出さない */}
       <div className="flex items-center justify-between gap-2 no-print">
         <div className="flex gap-1.5">
           <button
             onClick={() => setTargetYear(currentYear)}
             className={`px-3 py-1.5 rounded-full text-xs border ${
               targetYear === currentYear
-                ? "bg-accent-orange text-white border-accent-orange"
-                : "bg-card-bg border-card-border text-muted"
+                ? "bg-[#1f3d33] text-white border-[#1f3d33]"
+                : "bg-white border-card-border text-muted"
             }`}
           >
             今年 {currentYear}
@@ -230,8 +212,8 @@ export default function NextYearProPage() {
             onClick={() => setTargetYear(currentYear + 1)}
             className={`px-3 py-1.5 rounded-full text-xs border ${
               isNext
-                ? "bg-accent-orange text-white border-accent-orange"
-                : "bg-card-bg border-card-border text-muted"
+                ? "bg-[#1f3d33] text-white border-[#1f3d33]"
+                : "bg-white border-card-border text-muted"
             }`}
           >
             来年 {currentYear + 1}
@@ -239,267 +221,369 @@ export default function NextYearProPage() {
         </div>
         <button
           onClick={() => window.print()}
-          className="text-xs bg-white border border-card-border rounded-full px-3 py-1.5 text-muted hover:border-accent-gold transition-colors"
+          className="text-xs bg-white border border-card-border rounded-full px-3 py-1.5 text-[#1f3d33] hover:border-[#c4942a] transition-colors"
         >
-          🖨 印刷 / PDF保存
+          🖨 PDFで保存 / 印刷
         </button>
       </div>
 
-      {/* 全体像 */}
-      <Section icon="❖" title={`${targetYear}年の全体像`}>
+      {/* ===== 表紙（グリーンのヒーロー） ===== */}
+      <section className="ny-hero pro-chapter">
+        <div className="ny-hero-top">
+          <span className="ny-kicker-gold">運命ナビ ／ {targetYear}</span>
+          {manual.isTenchuYear && <span className="ny-hero-badge">整える年</span>}
+        </div>
+        <div className="ny-hero-main">
+          <div className="ny-hero-text">
+            <h1 className="ny-hero-title font-mincho">
+              {manual.name !== "あなた" ? `${manual.name}さんの` : ""}
+              <br />
+              {targetYear}年の取扱説明書
+            </h1>
+            <p className="ny-hero-energy-label">
+              年間総合エネルギー <b>{manual.energy}</b> / 100
+            </p>
+          </div>
+          <Donut value={manual.energy} />
+        </div>
+        <div className="ny-hero-theme">
+          <p className="ny-hero-season font-mincho">
+            {manual.seasonIcon} {manual.seasonName}。
+          </p>
+          <p className="ny-hero-word font-mincho">「{manual.themeWord}」</p>
+          <p className="ny-hero-sub">{manual.themeWordSub}</p>
+          <p className="ny-hero-nudge">▸ {manual.yearLucky.action}</p>
+        </div>
+      </section>
+
+      {/* クイックナビ（印刷には出さない） */}
+      <nav className="ny-nav no-print">
+        {[
+          ["#ny-guide", "トリセツ"],
+          ["#ny-rhythm", "年間グラフ"],
+          ["#ny-quarter", "四半期"],
+          ["#ny-calendar", "開運日"],
+          ["#ny-life", "テーマ別"],
+          ["#ny-profile", "早見表"],
+          ["#ny-action", "行動"],
+        ].map(([href, label]) => (
+          <a key={href} href={href} className="ny-nav-item">
+            {label}
+          </a>
+        ))}
+      </nav>
+
+      {/* ===== 全体像 ===== */}
+      <SectionCard id="ny-overview" no="00" kicker="OVERVIEW" title={`${targetYear}年の全体像`}>
         {manual.overview.map((p, i) => (
-          <p key={i} className="text-[13px] text-foreground/90 leading-[1.9]">
+          <p key={i} className="ny-p">
             {p}
           </p>
         ))}
-      </Section>
+      </SectionCard>
 
-      {/* ③ ラッキー早見表 */}
-      <section className="pro-chapter bg-gradient-to-br from-accent-gold/10 via-card-bg to-accent-orange/5 border border-accent-gold/30 rounded-2xl p-4 shadow-sm space-y-3">
-        <h3 className="text-sm font-bold text-accent-gold flex items-center gap-1.5">
-          <span>🍀</span> {targetYear}年のラッキー早見表
-        </h3>
-        <div className="grid grid-cols-2 gap-2">
-          <div className="bg-white/70 rounded-xl px-3 py-2.5 flex items-center gap-2.5">
-            <span
-              className="w-7 h-7 rounded-full flex-shrink-0 border border-black/5 shadow-inner"
-              style={{ backgroundColor: manual.yearLucky.color.hex }}
-            />
-            <div>
-              <p className="text-[10px] text-muted">ラッキーカラー</p>
-              <p className="text-sm font-bold text-foreground">{manual.yearLucky.color.name}</p>
+      {/* ===== あなたのトリセツ ===== */}
+      <SectionCard id="ny-guide" no="01" kicker="OWNER'S GUIDE" title="あなたのトリセツ">
+        <p className="ny-lead font-mincho">{manual.toriSetsu.catchphrase}</p>
+
+        <ToriBlock label="特長" icon="✦">
+          <ul className="ny-ul">
+            {manual.toriSetsu.strengths.map((s, i) => (
+              <li key={i}>
+                <span className="ny-src">{s.source}</span>
+                {s.text}
+              </li>
+            ))}
+          </ul>
+        </ToriBlock>
+
+        <ToriBlock label="正しい使い方" icon="🔆">
+          <ul className="ny-ul">
+            {manual.toriSetsu.usage.map((u, i) => (
+              <li key={i}>{u}</li>
+            ))}
+          </ul>
+        </ToriBlock>
+
+        <ToriBlock label="お手入れ（元気の回復法）" icon="🫧">
+          <div className="ny-charge">
+            <div className="ny-charge-tile">
+              <span
+                className="ny-swatch"
+                style={{ backgroundColor: manual.toriSetsu.charge.colorHex }}
+              />
+              <div>
+                <p className="ny-charge-k">色</p>
+                <p className="ny-charge-v">{manual.toriSetsu.charge.color}</p>
+              </div>
+            </div>
+            <div className="ny-charge-tile">
+              <div>
+                <p className="ny-charge-k">数</p>
+                <p className="ny-charge-v ny-charge-num">{manual.toriSetsu.charge.number}</p>
+              </div>
+            </div>
+            <div className="ny-charge-tile">
+              <div>
+                <p className="ny-charge-k">方位</p>
+                <p className="ny-charge-v">
+                  {manual.toriSetsu.charge.directions.length
+                    ? manual.toriSetsu.charge.directions.join("・")
+                    : "—"}
+                </p>
+              </div>
+            </div>
+            <div className="ny-charge-tile">
+              <div>
+                <p className="ny-charge-k">五行</p>
+                <p className="ny-charge-v">{manual.toriSetsu.charge.favorableElement}</p>
+              </div>
             </div>
           </div>
-          <div className="bg-white/70 rounded-xl px-3 py-2.5">
-            <p className="text-[10px] text-muted">ラッキーナンバー</p>
-            <p className="text-xl font-bold text-accent-orange leading-tight">
-              {manual.yearLucky.number}
-            </p>
-          </div>
-          <div className="bg-white/70 rounded-xl px-3 py-2.5">
-            <p className="text-[10px] text-muted">吉方位</p>
-            <p className="text-sm font-bold text-foreground">
-              {manual.yearLucky.directions.length > 0
-                ? manual.yearLucky.directions.join("・")
-                : "—"}
-            </p>
-          </div>
-          <div className="bg-white/70 rounded-xl px-3 py-2.5">
-            <p className="text-[10px] text-muted">開運キーワード</p>
-            <p className="text-sm font-bold text-foreground">{manual.yearLucky.keyword}</p>
-          </div>
-        </div>
-        <p className="text-[12px] text-foreground/85 leading-relaxed bg-white/60 rounded-xl px-3 py-2.5">
-          <span className="text-accent-gold font-bold">開運アクション▸</span>{" "}
-          {manual.yearLucky.action}
-        </p>
-      </section>
+        </ToriBlock>
 
-      {/* 根拠（命式・配置） */}
-      <section className="pro-chapter bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2">
-        <h3 className="text-sm font-bold text-accent-gold flex items-center gap-1.5">
-          <span>⌘</span> あなたの{targetYear}年の命式・配置
-        </h3>
-        <div className="space-y-1.5">
-          {manual.evidence.map((e, i) => (
-            <div key={i} className="flex gap-2 text-[12px]">
-              <span className="w-24 flex-shrink-0 text-muted">{e.label}</span>
-              <span className="text-foreground/90">{e.value}</span>
+        {manual.toriSetsu.avoid.length > 0 && (
+          <ToriBlock label="ご注意" icon="⚠️">
+            <ul className="ny-ul">
+              {manual.toriSetsu.avoid.map((a, i) => (
+                <li key={i}>{a}</li>
+              ))}
+            </ul>
+          </ToriBlock>
+        )}
+
+        {manual.toriSetsu.troubleshooting.length > 0 && (
+          <ToriBlock label="故障かな？と思ったら" icon="🔧">
+            <div className="ny-trouble">
+              {manual.toriSetsu.troubleshooting.map((t, i) => (
+                <div key={i} className="ny-trouble-row">
+                  <p className="ny-trouble-sym">{t.symptom}</p>
+                  <p className="ny-trouble-act">→ {t.action}</p>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </ToriBlock>
+        )}
 
-      {/* 12ヶ月の過ごし方 */}
-      <section className="pro-chapter bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-3">
-        <h3 className="text-sm font-bold text-accent-gold flex items-center gap-1.5">
-          <span>📅</span> 12ヶ月の過ごし方
-        </h3>
-        <div className="space-y-2.5">
+        <div className="ny-forothers">
+          <p className="ny-forothers-label">周りの人へ</p>
+          <p className="ny-forothers-text font-mincho">{manual.toriSetsu.forOthers}</p>
+        </div>
+      </SectionCard>
+
+      {/* ===== 年間グラフ ===== */}
+      <SectionCard
+        id="ny-rhythm"
+        no="02"
+        kicker="YEARLY RHYTHM"
+        title={`${manual.bottomMonth}月に整えて、${manual.peakMonth}月に動く`}
+      >
+        <p className="ny-note">月別エネルギー（100点満点）</p>
+        <MonthChart key={targetYear} months={manual.months} peakMonth={manual.peakMonth} />
+        {/* 印刷用：12ヶ月の過ごし方をすべて展開 */}
+        <div className="print-show ny-months-print">
           {manual.months.map((m) => (
-            <div
-              key={m.month}
-              className="border border-card-border rounded-xl p-3 space-y-1.5"
-            >
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-foreground w-10">
-                  {m.month}月
-                </span>
-                <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                    TAG_STYLE[m.tag] ?? TAG_STYLE.通常
-                  }`}
-                >
+            <div key={m.month} className="ny-month-print">
+              <p className="ny-month-print-h">
+                <b>{m.month}月</b>
+                <span className="ny-chip" style={chipStyle(m.tag)}>
                   {m.tag}
                 </span>
-                <span className="text-[12px] text-foreground/80 flex-1">
-                  {m.theme}
-                </span>
-                <span
-                  className="text-[11px] font-bold tabular-nums"
-                  style={{ color: energyColor(m.energy) }}
-                >
-                  {m.energy}
-                </span>
-              </div>
-              <div className="w-full bg-background rounded-full h-1">
-                <div
-                  className="h-1 rounded-full"
-                  style={{ width: `${m.energy}%`, backgroundColor: energyColor(m.energy) }}
-                />
-              </div>
-              <p className="text-[12px] text-foreground/85 leading-relaxed">{m.spend}</p>
-              <p className="text-[11px] text-muted leading-relaxed">
-                <span className="text-accent-gold">注意▸</span> {m.caution}
+                {m.theme}
+                <span style={{ color: barColor(m.tag), fontWeight: 700 }}>{m.energy}</span>
+              </p>
+              <p className="ny-p">{m.spend}</p>
+              <p className="ny-caution">
+                <span>注意▸</span> {m.caution}
               </p>
             </div>
           ))}
         </div>
-      </section>
+      </SectionCard>
 
-      {/* ② 開運日カレンダー */}
-      <section className="pro-chapter bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-3">
-        <h3 className="text-sm font-bold text-accent-gold flex items-center gap-1.5">
-          <span>🗓</span> {targetYear}年の開運日カレンダー
-        </h3>
-        <p className="text-[11px] text-muted leading-relaxed">
-          その年の共通の吉日です。手帳やカレンダーに書き写して、スタートや願いごとの目印に。（新月・満月は±1日ほどの目安）
+      {/* ===== 四半期マップ ===== */}
+      <SectionCard id="ny-quarter" no="03" kicker="SEASONS" title="四半期マップ">
+        <p className="ny-note">一年を4つの季節で。力を入れる時期と、ゆるめる時期のメリハリを。</p>
+        <div className="ny-quarter-grid">
+          {QUARTERS.map((q) => {
+            const ms = manual.months.filter((m) => q.months.includes(m.month));
+            const avg = Math.round(ms.reduce((s, m) => s + m.energy, 0) / ms.length);
+            const guide =
+              avg >= 66
+                ? "攻めどき。大事なスタートはこの時期に。"
+                : avg <= 54
+                ? "整えどき。休息と仕込みを大切に。"
+                : "平常運転。できることを着実に。";
+            const isPeak = q.months.includes(manual.peakMonth);
+            const notable = ms.filter((m) => m.tag !== "通常");
+            return (
+              <div key={q.label} className={`ny-quarter ${isPeak ? "ny-quarter-peak" : ""}`}>
+                <div className="ny-quarter-head">
+                  <span className="ny-quarter-icon">{q.icon}</span>
+                  <div>
+                    <p className="ny-quarter-label">{q.label}</p>
+                    <p className="ny-quarter-name font-mincho">{q.name}</p>
+                  </div>
+                  {isPeak && <span className="ny-quarter-badge">今年の山</span>}
+                </div>
+                <div className="ny-bar-track">
+                  <div
+                    className="ny-bar"
+                    style={{ width: `${avg}%`, backgroundColor: avg >= 66 ? "#c0502e" : avg <= 54 ? "#7c5ccb" : "#2f6b5c" }}
+                  />
+                </div>
+                <p className="ny-quarter-avg">平均 {avg} / 100</p>
+                <p className="ny-quarter-guide">{guide}</p>
+                {notable.length > 0 && (
+                  <div className="ny-quarter-chips">
+                    {notable.map((m) => (
+                      <span key={m.month} className="ny-chip" style={chipStyle(m.tag)}>
+                        {m.month}月 {m.tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </SectionCard>
+
+      {/* ===== 開運日カレンダー（一覧表） ===== */}
+      <SectionCard id="ny-calendar" no="04" kicker="CALENDAR" title="ひと月ずつ、予定を立てる">
+        <p className="ny-note">
+          新月には願いを書き、満月には振り返りを。天赦日は年に数回の最強開運日（✨＝一粒万倍日と重なる日）。
         </p>
-
-        <div className="space-y-1.5">
-          <p className="text-[12px] font-bold text-accent-orange">
-            🎊 天赦日（年に数回の最強開運日）
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {manual.auspicious.tensha.map((d, i) => (
-              <span
-                key={i}
-                className="text-[12px] bg-accent-orange/10 text-accent-orange rounded-full px-2.5 py-1 font-medium"
-              >
-                {d.month}/{d.day}（{d.weekday}）{d.alsoIchiryu ? " ✨" : ""}
-              </span>
-            ))}
-          </div>
-          {manual.auspicious.tensha.some((d) => d.alsoIchiryu) && (
-            <p className="text-[10.5px] text-muted">✨＝一粒万倍日と重なる、特に強い日</p>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          <p className="text-[12px] font-bold text-indigo-500">
-            🌑 新月（願い・スタートに）
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {manual.auspicious.newMoons.map((d, i) => (
-              <span
-                key={i}
-                className="text-[12px] bg-indigo-50 text-indigo-600 rounded-full px-2.5 py-1"
-              >
-                {d.month}/{d.day}（{d.weekday}）
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <p className="text-[12px] font-bold text-amber-500">
-            🌕 満月（感謝・手放しに）
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {manual.auspicious.fullMoons.map((d, i) => (
-              <span
-                key={i}
-                className="text-[12px] bg-amber-50 text-amber-600 rounded-full px-2.5 py-1"
-              >
-                {d.month}/{d.day}（{d.weekday}）
-              </span>
-            ))}
-          </div>
-        </div>
-
-        <p className="text-[11.5px] text-foreground/85 leading-relaxed bg-background rounded-xl px-3 py-2.5">
-          あなたの勝負月は{" "}
-          <span className="font-bold text-accent-orange">{manual.peakMonth}月</span>
-          。この月に重なる開運日は、大事なスタートに特におすすめのタイミングです。
+        <CalendarTable manual={manual} />
+        <p className="ny-callout">
+          あなたの勝負月は <b>{manual.peakMonth}月</b>。この月に重なる開運日は、大事なスタートに特におすすめです。
         </p>
-      </section>
+      </SectionCard>
 
-      {/* テーマ別の深掘り */}
-      <section className="space-y-3">
-        <h3 className="text-sm font-bold text-accent-gold flex items-center gap-1.5">
-          <span>◈</span> テーマ別・{targetYear}年の読み解き
-        </h3>
-        {manual.themes.map((th) => {
-          const color = THEME_COLOR[th.key] ?? "#f59e0b";
-          return (
-            <article
-              key={th.key}
-              className="pro-chapter bg-card-bg border border-card-border rounded-2xl shadow-sm overflow-hidden"
-            >
-              <div
-                className="px-4 py-2.5 flex items-center gap-2"
-                style={{ backgroundColor: `${color}12`, borderBottom: `1px solid ${color}30` }}
-              >
-                <span className="text-lg">{th.icon}</span>
-                <p className="text-sm font-bold text-foreground">{th.title}</p>
-              </div>
-              <div className="p-4 space-y-2.5">
-                {th.paragraphs.map((p, i) => (
-                  <p key={i} className="text-[13px] text-foreground/90 leading-[1.9]">
-                    {p}
-                  </p>
-                ))}
-                <p className="text-[10.5px] text-muted/80 leading-relaxed pt-1 border-t border-card-border">
-                  {th.evidence}
-                </p>
-              </div>
-            </article>
-          );
-        })}
-      </section>
-
-      {/* 行動プラン */}
-      <section className="pro-chapter bg-gradient-to-br from-accent-orange/5 to-card-bg border border-accent-orange/20 rounded-2xl p-4 shadow-sm space-y-3">
-        <h3 className="text-sm font-bold text-accent-orange flex items-center gap-1.5">
-          <span>✓</span> {targetYear}年の行動プラン
-        </h3>
-        <div className="grid grid-cols-1 gap-2">
-          {manual.actionPlan.map((a, i) => (
-            <div key={i} className="flex gap-2.5 bg-background rounded-xl px-3 py-2.5">
-              <span className="text-xl flex-shrink-0">{a.icon}</span>
-              <div>
-                <p className="text-[13px] font-bold text-foreground">{a.title}</p>
-                <p className="text-[12px] text-foreground/80 leading-relaxed mt-0.5">
-                  {a.body}
-                </p>
-              </div>
-            </div>
+      {/* ===== テーマ別（折りたたみ） ===== */}
+      <SectionCard id="ny-life" no="05" kicker="LIFE" title="今、気になるのは？">
+        <div className="ny-theme-grid">
+          {manual.themes.map((th) => (
+            <ThemeCard key={th.key} theme={th} />
           ))}
         </div>
-      </section>
+      </SectionCard>
 
-      {/* 結び */}
-      <section className="pro-chapter bg-card-bg border border-accent-gold/30 rounded-2xl p-5 shadow-sm space-y-2">
-        <div className="flex items-center gap-2 text-accent-gold text-sm">
-          <span>✦</span>
-          <span>{targetYear}年のあなたへ</span>
+      {/* ===== プロフィール（早見表・命式・五行） ===== */}
+      <SectionCard id="ny-profile" no="06" kicker="PROFILE" title={`${targetYear}年のあなた`}>
+        <p className="ny-subhead">🍀 ラッキー早見表</p>
+        <div className="ny-lucky-grid">
+          <div className="ny-lucky-tile">
+            <span className="ny-swatch" style={{ backgroundColor: manual.yearLucky.color.hex }} />
+            <div>
+              <p className="ny-charge-k">カラー</p>
+              <p className="ny-charge-v">{manual.yearLucky.color.name}</p>
+            </div>
+          </div>
+          <div className="ny-lucky-tile">
+            <div>
+              <p className="ny-charge-k">ナンバー</p>
+              <p className="ny-charge-v ny-charge-num">{manual.yearLucky.number}</p>
+            </div>
+          </div>
+          <div className="ny-lucky-tile">
+            <div>
+              <p className="ny-charge-k">吉方位</p>
+              <p className="ny-charge-v">
+                {manual.yearLucky.directions.length ? manual.yearLucky.directions.join("・") : "—"}
+              </p>
+            </div>
+          </div>
+          <div className="ny-lucky-tile">
+            <div>
+              <p className="ny-charge-k">開運キーワード</p>
+              <p className="ny-charge-v">{manual.yearLucky.keyword}</p>
+            </div>
+          </div>
         </div>
+
+        <p className="ny-subhead ny-subhead-mt">⬠ 五行バランス</p>
+        <div className="ny-radar-wrap">
+          <FiveElementsRadar data={manual.fiveElements} favorable={manual.favorableElement} />
+          <p className="ny-radar-note">
+            あなたが喜ぶ五行（用神）は <b>{manual.favorableElement}</b>。
+            この気に触れると調子が整います。
+          </p>
+        </div>
+
+        <p className="ny-subhead ny-subhead-mt">⌘ あなたの命式・配置</p>
+        <table className="ny-meishiki">
+          <tbody>
+            {manual.evidence.map((e, i) => (
+              <tr key={i}>
+                <th>{e.label}</th>
+                <td>{e.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </SectionCard>
+
+      {/* ===== 行動プラン（チェックリスト） ===== */}
+      <SectionCard id="ny-action" no="07" kicker="ACTION" title="今年、試したいこと">
+        <p className="ny-note">このページを開いている間、チェックできます。印刷すれば、今年の目標リストに。</p>
+        <div className="ny-checklist">
+          {manual.actionPlan.map((a, i) => (
+            <label key={i} className="ny-check">
+              <input type="checkbox" className="ny-check-box" />
+              <span className="ny-check-body">
+                <span className="ny-check-title">
+                  {a.icon} {a.title}
+                </span>
+                <span className="ny-check-text">{a.body}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </SectionCard>
+
+      {/* ===== 書き込み欄 ===== */}
+      <SectionCard id="ny-notes" no="08" kicker="MY NOTES" title="今年の、わたしの約束">
+        <p className="ny-note">手で書き込むと、ぐっと自分のものになります。</p>
+        <p className="ny-write-label">今年かなえたい3つのこと</p>
+        <div className="ny-write-lines">
+          <span className="ny-write-line">1.</span>
+          <span className="ny-write-line">2.</span>
+          <span className="ny-write-line">3.</span>
+        </div>
+        <div className="ny-kanji-row">
+          <div className="ny-kanji-box">
+            <p className="ny-write-label">今年の漢字 一文字</p>
+            <div className="ny-kanji-cell" />
+          </div>
+          <div className="ny-kanji-side">
+            <p className="ny-write-label">{manual.peakMonth}月（勝負月）にやること</p>
+            <span className="ny-write-line" />
+          </div>
+        </div>
+      </SectionCard>
+
+      {/* ===== 結び（グリーン） ===== */}
+      <section className="ny-close pro-chapter">
+        <span className="ny-kicker-gold">運命ナビ</span>
+        <h2 className="ny-close-title font-mincho">
+          {targetYear}年の{manual.name === "あなた" ? "あなた" : `${manual.name}さん`}へ
+        </h2>
         {manual.closing.map((p, i) => (
-          <p key={i} className="text-[13px] text-foreground/90 leading-[1.9]">
+          <p key={i} className="ny-close-p">
             {p}
           </p>
         ))}
+        <p className="ny-close-disc">
+          ※ 本サービスの結果は自己理解のための参考情報です。人生の重要な判断はご自身の責任で行ってください。
+        </p>
       </section>
 
-      <p className="text-center text-xs text-muted/60 px-4 no-print">
-        ※ 本サービスの結果は自己理解のための参考情報です。人生の重要な判断はご自身の責任で行ってください。
-      </p>
-
-      <div className="no-print text-center space-x-3 text-[11px]">
-        <Link href="/next-year" className="underline text-accent-gold">
+      <div className="no-print text-center space-x-3 text-[11px] pt-1">
+        <Link href="/next-year" className="underline text-[#c4942a]">
           無料版の「来年のあなたの運勢」へ
         </Link>
-        <Link href="/premium" className="underline text-accent-gold">
+        <Link href="/premium" className="underline text-[#c4942a]">
           有料版メニュー
         </Link>
       </div>
@@ -507,26 +591,432 @@ export default function NextYearProPage() {
   );
 }
 
-function Section({
-  icon,
+/* ============================ 部品 ============================ */
+
+function chipStyle(tag: YearlyManualMonth["tag"]): React.CSSProperties {
+  const c = barColor(tag);
+  return { backgroundColor: `${c}1a`, color: c };
+}
+
+function SectionCard({
+  id,
+  no,
+  kicker,
   title,
   children,
 }: {
-  icon: string;
+  id: string;
+  no: string;
+  kicker: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="pro-chapter bg-card-bg border border-card-border rounded-2xl p-4 shadow-sm space-y-2.5">
-      <h3 className="text-sm font-bold text-accent-orange flex items-center gap-1.5">
-        <span>{icon}</span> {title}
-      </h3>
+    <section id={id} className="ny-section pro-chapter">
+      <p className="ny-kicker">
+        {no} <span className="ny-kicker-sep">/</span> {kicker}
+      </p>
+      <h2 className="ny-title font-mincho">{title}</h2>
       {children}
     </section>
   );
 }
 
-// --- 未購入：案内画面 ---
+function Donut({ value }: { value: number }) {
+  const r = 34;
+  const c = 2 * Math.PI * r;
+  const v = Math.min(100, Math.max(0, value));
+  const off = c * (1 - v / 100);
+  return (
+    <svg viewBox="0 0 80 80" className="ny-donut" role="img" aria-label={`総合エネルギー ${value}点`}>
+      <circle cx="40" cy="40" r={r} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="7" />
+      <circle
+        cx="40"
+        cy="40"
+        r={r}
+        fill="none"
+        stroke="#d9b45f"
+        strokeWidth="7"
+        strokeLinecap="round"
+        strokeDasharray={c}
+        strokeDashoffset={off}
+        transform="rotate(-90 40 40)"
+      />
+      <text x="40" y="43" textAnchor="middle" fontSize="21" fontWeight="700" fill="#ffffff">
+        {value}
+      </text>
+      <text x="40" y="55" textAnchor="middle" fontSize="8.5" fill="rgba(255,255,255,0.75)">
+        / 100
+      </text>
+    </svg>
+  );
+}
+
+function MonthChart({ months, peakMonth }: { months: YearlyManualMonth[]; peakMonth: number }) {
+  // 既定の選択月は勝負月。年が変わったら親が key で付け替え、初期値が更新される。
+  const [sel, setSel] = useState(peakMonth);
+  const cur = months.find((m) => m.month === sel) ?? months[0];
+  return (
+    <div className="no-print">
+      <div className="ny-legend">
+        <span>
+          <i style={{ background: "#c0502e" }} />勝負
+        </span>
+        <span>
+          <i style={{ background: "#2f6b5c" }} />通常
+        </span>
+        <span>
+          <i style={{ background: "#7c5ccb" }} />整え
+        </span>
+      </div>
+      <div className="ny-chart">
+        {months.map((m) => (
+          <button
+            key={m.month}
+            onClick={() => setSel(m.month)}
+            className={`ny-col ${m.month === sel ? "ny-col-sel" : ""}`}
+          >
+            <span className="ny-col-val" style={{ color: barColor(m.tag) }}>
+              {m.energy}
+            </span>
+            <span className="ny-col-bar-wrap">
+              <span
+                className="ny-col-bar"
+                style={{ height: `${Math.max(8, m.energy)}%`, backgroundColor: barColor(m.tag) }}
+              />
+            </span>
+            <span className="ny-col-m">{m.month}</span>
+          </button>
+        ))}
+      </div>
+      <p className="ny-chart-hint">気になる月をタップすると、過ごし方が読めます。</p>
+      <div className="ny-month-detail" style={{ borderColor: barColor(cur.tag) }}>
+        <p className="ny-month-detail-h" style={{ color: barColor(cur.tag) }}>
+          {cur.month}月 ・ {cur.tag} ／ {cur.energy}点
+        </p>
+        <p className="ny-month-detail-theme font-mincho">{cur.theme}</p>
+        <p className="ny-p">{cur.spend}</p>
+        <p className="ny-caution">
+          <span>注意▸</span> {cur.caution}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function CalendarTable({ manual }: { manual: YearlyManualResult }) {
+  const byMonth = (arr: { month: number; day: number }[], m: number) =>
+    arr.filter((d) => d.month === m).map((d) => d.day);
+  return (
+    <table className="ny-cal">
+      <thead>
+        <tr>
+          <th>月</th>
+          <th>点</th>
+          <th>新月</th>
+          <th>満月</th>
+          <th>天赦日</th>
+        </tr>
+      </thead>
+      <tbody>
+        {manual.months.map((m) => {
+          const tensha = manual.auspicious.tensha.filter((d) => d.month === m.month);
+          return (
+            <tr key={m.month}>
+              <th>{m.month}月</th>
+              <td style={{ color: barColor(m.tag), fontWeight: 700 }}>{m.energy}</td>
+              <td>{byMonth(manual.auspicious.newMoons, m.month).join("・") || "—"}</td>
+              <td>{byMonth(manual.auspicious.fullMoons, m.month).join("・") || "—"}</td>
+              <td>
+                {tensha.length
+                  ? tensha.map((d) => `${d.day}${d.alsoIchiryu ? "✨" : ""}`).join("・")
+                  : "—"}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+function ThemeCard({ theme }: { theme: YearlyManualTheme }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="ny-theme">
+      <div className="ny-theme-head">
+        <span className="ny-theme-icon">{theme.icon}</span>
+        <div>
+          <p className="ny-theme-title">{theme.title}</p>
+          <p className="ny-theme-sub">{THEME_SUB[theme.key] ?? ""}</p>
+        </div>
+      </div>
+      <button className="ny-theme-toggle no-print" onClick={() => setOpen((v) => !v)}>
+        {open ? "▾ 閉じる" : "▸ 詳しい読み解き"}
+      </button>
+      <div className={`ny-collapse ${open ? "" : "ny-closed"}`}>
+        {theme.paragraphs.map((p, i) => (
+          <p key={i} className="ny-p">
+            {p}
+          </p>
+        ))}
+        <p className="ny-evidence">{theme.evidence}</p>
+      </div>
+    </div>
+  );
+}
+
+function ToriBlock({
+  label,
+  icon,
+  children,
+}: {
+  label: string;
+  icon: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="ny-tori">
+      <p className="ny-tori-label">
+        <span className="ny-tori-icon">{icon}</span>
+        {label}
+      </p>
+      {children}
+    </div>
+  );
+}
+
+function FiveElementsRadar({
+  data,
+  favorable,
+}: {
+  data: { 木: number; 火: number; 土: number; 金: number; 水: number };
+  favorable: string;
+}) {
+  const cx = 100;
+  const cy = 102;
+  const R = 66;
+  const vals = EL_META.map((e) => data[e.k]);
+  const max = Math.max(4, ...vals);
+  const ang = (i: number) => -Math.PI / 2 + (i * 2 * Math.PI) / 5;
+  const at = (i: number, rad: number): [number, number] => [
+    cx + rad * Math.cos(ang(i)),
+    cy + rad * Math.sin(ang(i)),
+  ];
+  const poly = EL_META.map((_, i) => at(i, (R * vals[i]) / max).join(",")).join(" ");
+  const ring = (f: number) => EL_META.map((_, i) => at(i, R * f).join(",")).join(" ");
+  return (
+    <svg viewBox="0 0 200 200" className="ny-radar" role="img" aria-label="五行バランス">
+      {[0.4, 0.7, 1].map((f) => (
+        <polygon key={f} points={ring(f)} fill="none" stroke="#e5ddcc" strokeWidth="1" />
+      ))}
+      {EL_META.map((_, i) => {
+        const [x, y] = at(i, R);
+        return <line key={i} x1={cx} y1={cy} x2={x} y2={y} stroke="#e5ddcc" strokeWidth="1" />;
+      })}
+      <polygon points={poly} fill="rgba(196,148,42,0.28)" stroke="#c4942a" strokeWidth="2" />
+      {EL_META.map((e, i) => {
+        const [x, y] = at(i, R * vals[i] / max);
+        return <circle key={i} cx={x} cy={y} r="3" fill={e.color} />;
+      })}
+      {EL_META.map((e, i) => {
+        const [x, y] = at(i, R + 16);
+        const isFav = e.k === favorable;
+        return (
+          <text
+            key={e.k}
+            x={x}
+            y={y + 4}
+            textAnchor="middle"
+            fontSize="13"
+            fontWeight={isFav ? 700 : 500}
+            fill={isFav ? "#c4942a" : e.color}
+          >
+            {e.k}
+            {isFav ? "◎" : ""}
+          </text>
+        );
+      })}
+    </svg>
+  );
+}
+
+/* ============================ スタイル ============================ */
+
+const NY_STYLE = `
+.ny-doc{
+  --forest:#1f3d33; --forest2:#2a5446; --gold:#c4942a; --gold-l:#d9b45f;
+  --cream:#f7f2e8; --paper:#ffffff; --ink:#2c2a26; --sub:#857c6c; --line:#ebe2d0;
+  color:var(--ink);
+}
+.ny-doc .font-mincho{ font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif; }
+
+/* 表紙 */
+.ny-hero{ background:linear-gradient(155deg,#244a3d 0%, #1f3d33 58%, #1a332b 100%);
+  border-radius:20px; padding:22px 20px 20px; color:#fff; box-shadow:0 16px 40px -22px rgba(20,50,35,.8); }
+.ny-hero-top{ display:flex; justify-content:space-between; align-items:center; }
+.ny-kicker-gold{ font-size:10px; letter-spacing:.18em; font-weight:700; color:var(--gold-l); }
+.ny-hero-badge{ font-size:10px; background:rgba(217,180,95,.18); color:var(--gold-l); border:1px solid rgba(217,180,95,.4); border-radius:999px; padding:2px 9px; }
+.ny-hero-main{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:12px; }
+.ny-hero-title{ font-size:23px; line-height:1.45; font-weight:700; }
+.ny-hero-energy-label{ font-size:11px; color:rgba(255,255,255,.72); margin-top:8px; }
+.ny-hero-energy-label b{ color:var(--gold-l); font-size:15px; }
+.ny-donut{ width:96px; height:96px; flex:0 0 96px; }
+.ny-hero-theme{ margin-top:14px; border-top:1px solid rgba(255,255,255,.14); padding-top:14px; }
+.ny-hero-season{ font-size:14px; color:rgba(255,255,255,.88); }
+.ny-hero-word{ font-size:34px; line-height:1.2; font-weight:700; color:var(--gold-l); margin-top:2px; }
+.ny-hero-sub{ font-size:12.5px; color:rgba(255,255,255,.8); }
+.ny-hero-nudge{ font-size:12px; color:var(--gold-l); margin-top:10px; }
+
+/* ナビ */
+.ny-nav{ display:flex; flex-wrap:wrap; gap:6px; }
+.ny-nav-item{ font-size:11.5px; color:var(--forest); background:var(--paper); border:1px solid var(--line);
+  border-radius:999px; padding:5px 12px; text-decoration:none; }
+.ny-nav-item:hover{ border-color:var(--gold); }
+
+/* セクション */
+.ny-section{ background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:20px 18px;
+  box-shadow:0 10px 26px -22px rgba(90,70,30,.5); }
+.ny-kicker{ font-size:10.5px; letter-spacing:.12em; font-weight:700; color:var(--gold); }
+.ny-kicker-sep{ opacity:.5; }
+.ny-title{ font-size:21px; font-weight:700; color:#223; line-height:1.4; margin:4px 0 12px; }
+.ny-subhead{ font-size:13px; font-weight:700; color:var(--forest); margin-bottom:8px; }
+.ny-subhead-mt{ margin-top:18px; }
+.ny-p{ font-size:13px; line-height:1.9; color:#34302a; margin:0 0 9px; }
+.ny-p:last-child{ margin-bottom:0; }
+.ny-note{ font-size:11.5px; color:var(--sub); margin:0 0 10px; }
+.ny-lead{ font-size:14px; line-height:1.85; color:var(--forest); background:var(--cream);
+  border-left:3px solid var(--gold); border-radius:0 10px 10px 0; padding:11px 13px; margin:0 0 14px; }
+.ny-callout{ font-size:12.5px; color:#34302a; background:var(--cream); border-radius:12px; padding:11px 13px; margin-top:10px; }
+.ny-callout b{ color:#c0502e; }
+.ny-caution{ font-size:11.5px; color:var(--sub); margin:2px 0 0; }
+.ny-caution span{ color:var(--gold); }
+
+/* トリセツ */
+.ny-tori{ margin-bottom:14px; }
+.ny-tori-label{ font-size:12.5px; font-weight:700; color:var(--forest); margin:0 0 6px;
+  display:flex; align-items:center; gap:6px; border-bottom:1px dashed var(--line); padding-bottom:5px; }
+.ny-ul{ list-style:none; margin:0; padding:0; }
+.ny-ul li{ font-size:12.5px; line-height:1.75; color:#34302a; padding:3px 0 3px 15px; position:relative; }
+.ny-ul li::before{ content:"・"; position:absolute; left:0; color:var(--gold); }
+.ny-src{ display:inline-block; font-size:10px; color:var(--gold); background:rgba(196,148,42,.1);
+  border-radius:4px; padding:0 5px; margin-right:6px; }
+.ny-charge{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ny-charge-tile{ display:flex; align-items:center; gap:9px; background:var(--cream); border-radius:10px; padding:9px 11px; }
+.ny-charge-k{ font-size:10px; color:var(--sub); }
+.ny-charge-v{ font-size:14px; font-weight:700; color:#34302a; }
+.ny-charge-num{ color:#c0502e; font-size:18px; }
+.ny-swatch{ width:24px; height:24px; border-radius:50%; flex:0 0 24px; border:1px solid rgba(0,0,0,.08);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.14); }
+.ny-trouble-row{ display:flex; flex-wrap:wrap; gap:4px 10px; font-size:12px; padding:5px 0; border-top:1px dashed var(--line); }
+.ny-trouble-row:first-child{ border-top:0; }
+.ny-trouble-sym{ color:var(--forest); font-weight:600; }
+.ny-trouble-act{ color:#34302a; }
+.ny-forothers{ background:linear-gradient(135deg,rgba(196,148,42,.1),var(--cream)); border-radius:12px; padding:12px 14px; }
+.ny-forothers-label{ font-size:10.5px; letter-spacing:.1em; color:var(--gold); font-weight:700; }
+.ny-forothers-text{ font-size:13px; line-height:1.85; color:var(--forest); margin-top:3px; }
+
+/* 年間グラフ */
+.ny-legend{ display:flex; gap:14px; font-size:11px; color:var(--sub); margin-bottom:8px; }
+.ny-legend span{ display:flex; align-items:center; gap:4px; }
+.ny-legend i{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+.ny-chart{ display:flex; align-items:flex-end; gap:2px; height:148px; }
+.ny-col{ flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:0;
+  padding:4px 0 0; border-radius:8px; cursor:pointer; height:100%; }
+.ny-col-sel{ background:var(--cream); }
+.ny-col-val{ font-size:10px; font-weight:700; font-variant-numeric:tabular-nums; }
+.ny-col-bar-wrap{ flex:1; width:62%; display:flex; align-items:flex-end; }
+.ny-col-bar{ width:100%; border-radius:5px 5px 0 0; }
+.ny-col-m{ font-size:9.5px; color:var(--sub); }
+.ny-chart-hint{ font-size:11px; color:var(--sub); margin:8px 0 10px; }
+.ny-month-detail{ border-left:4px solid; background:var(--cream); border-radius:0 12px 12px 0; padding:12px 14px; }
+.ny-month-detail-h{ font-size:12px; font-weight:700; }
+.ny-month-detail-theme{ font-size:17px; font-weight:700; color:#223; margin:2px 0 8px; }
+.ny-months-print{ margin-top:10px; }
+.ny-month-print{ padding:8px 0; border-top:1px solid var(--line); }
+.ny-month-print-h{ font-size:13px; display:flex; align-items:center; gap:8px; margin:0 0 4px; }
+
+/* 四半期 */
+.ny-quarter-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.ny-quarter{ border:1px solid var(--line); border-radius:13px; padding:12px; }
+.ny-quarter-peak{ border-color:var(--gold); background:linear-gradient(160deg,rgba(196,148,42,.08),#fff); }
+.ny-quarter-head{ display:flex; align-items:center; gap:8px; }
+.ny-quarter-icon{ font-size:20px; }
+.ny-quarter-label{ font-size:10px; color:var(--sub); }
+.ny-quarter-name{ font-size:14px; font-weight:700; color:#223; }
+.ny-quarter-badge{ margin-left:auto; font-size:9px; background:var(--gold); color:#fff; border-radius:999px; padding:2px 7px; }
+.ny-bar-track{ background:#efe8da; border-radius:999px; height:5px; margin:9px 0 5px; overflow:hidden; }
+.ny-bar{ height:100%; border-radius:999px; }
+.ny-quarter-avg{ font-size:10.5px; color:var(--sub); }
+.ny-quarter-guide{ font-size:12px; color:#34302a; margin-top:4px; line-height:1.6; }
+.ny-quarter-chips{ display:flex; flex-wrap:wrap; gap:4px; margin-top:7px; }
+.ny-chip{ font-size:10.5px; border-radius:999px; padding:2px 8px; white-space:nowrap; }
+
+/* カレンダー表 */
+.ny-cal{ width:100%; border-collapse:collapse; font-size:12px; }
+.ny-cal th, .ny-cal td{ padding:7px 5px; text-align:center; border-bottom:1px solid var(--line); }
+.ny-cal thead th{ font-size:10.5px; color:var(--sub); font-weight:700; background:var(--cream); }
+.ny-cal tbody th{ text-align:left; font-weight:700; color:#223; white-space:nowrap; }
+.ny-cal tbody tr:nth-child(even){ background:#fbf8f1; }
+
+/* テーマ別 */
+.ny-theme-grid{ display:flex; flex-direction:column; gap:10px; }
+.ny-theme{ border:1px solid var(--line); border-radius:13px; padding:12px 13px; background:var(--cream); }
+.ny-theme-head{ display:flex; align-items:center; gap:10px; }
+.ny-theme-icon{ font-size:20px; }
+.ny-theme-title{ font-size:14px; font-weight:700; color:#223; }
+.ny-theme-sub{ font-size:11px; color:var(--sub); }
+.ny-theme-toggle{ font-size:11.5px; color:var(--gold); background:none; border:0; padding:8px 0 0; cursor:pointer; }
+.ny-collapse{ margin-top:8px; }
+.ny-evidence{ font-size:10px; color:var(--sub); border-top:1px solid var(--line); padding-top:7px; margin-top:4px; line-height:1.6; }
+
+/* プロフィール */
+.ny-lucky-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.ny-lucky-tile{ display:flex; align-items:center; gap:9px; background:var(--cream); border-radius:10px; padding:9px 11px; }
+.ny-radar-wrap{ text-align:center; }
+.ny-radar{ width:200px; height:200px; max-width:70%; }
+.ny-radar-note{ font-size:11.5px; color:#34302a; margin-top:2px; }
+.ny-radar-note b{ color:var(--gold); }
+.ny-meishiki{ width:100%; border-collapse:collapse; font-size:12px; }
+.ny-meishiki th{ text-align:left; color:var(--sub); font-weight:600; width:92px; vertical-align:top; padding:6px 8px 6px 0; border-top:1px dashed var(--line); }
+.ny-meishiki td{ color:#34302a; padding:6px 0; border-top:1px dashed var(--line); line-height:1.5; }
+.ny-meishiki tr:first-child th, .ny-meishiki tr:first-child td{ border-top:0; }
+
+/* 行動チェックリスト */
+.ny-checklist{ display:flex; flex-direction:column; gap:8px; }
+.ny-check{ display:flex; gap:10px; background:var(--cream); border-radius:11px; padding:11px 13px; cursor:pointer; }
+.ny-check-box{ width:18px; height:18px; flex:0 0 18px; margin-top:2px; accent-color:#2f6b5c; }
+.ny-check-title{ font-size:13px; font-weight:700; color:#223; display:block; }
+.ny-check-text{ font-size:12px; color:#4a4238; line-height:1.6; display:block; margin-top:2px; }
+
+/* 書き込み欄 */
+.ny-write-label{ font-size:11.5px; color:var(--forest); font-weight:700; margin:6px 0 8px; }
+.ny-write-lines{ display:flex; flex-direction:column; gap:20px; margin-bottom:18px; }
+.ny-write-line{ display:block; border-bottom:1.5px solid var(--line); height:20px; font-size:12px; color:var(--sub); padding-left:2px; }
+.ny-kanji-row{ display:flex; gap:14px; align-items:flex-start; }
+.ny-kanji-box{ flex:0 0 auto; }
+.ny-kanji-cell{ width:74px; height:74px; border:1.5px solid var(--line); border-radius:10px; background:var(--cream); }
+.ny-kanji-side{ flex:1; }
+
+/* 結び */
+.ny-close{ background:linear-gradient(150deg,#244a3d,#1f3d33); border-radius:20px; padding:22px 20px; color:#fff;
+  box-shadow:0 16px 40px -22px rgba(20,50,35,.8); }
+.ny-close-title{ font-size:21px; font-weight:700; color:var(--gold-l); margin:6px 0 10px; }
+.ny-close-p{ font-size:13px; line-height:1.95; color:rgba(255,255,255,.92); margin:0 0 9px; }
+.ny-close-disc{ font-size:10px; color:rgba(255,255,255,.6); margin-top:10px; line-height:1.6; }
+
+/* 折りたたみ：画面では隠す／印刷では開く */
+.ny-closed{ display:none; }
+
+@media print{
+  .ny-doc, .ny-doc *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+  .ny-closed{ display:block !important; }
+  .ny-section, .ny-hero, .ny-close{ box-shadow:none !important; }
+  .ny-theme-toggle{ display:none !important; }
+}
+`;
+
+/* ============================ 未購入：案内画面 ============================ */
 
 function SalesView({
   status,
@@ -555,11 +1045,12 @@ function SalesView({
         </h2>
         <p className="text-[13px] text-foreground/85 leading-relaxed px-1">
           {thisYear}年のあなたを、6占術すべてで一冊に。
+          <strong className="text-accent-orange">あなたのトリセツ（性格・強み）</strong>、
           <strong className="text-accent-orange">12ヶ月それぞれの過ごし方</strong>、
           <strong className="text-accent-orange">仕事・お金・人間関係・健康のテーマ別深掘り</strong>、
           そして
-          <strong className="text-accent-orange">今年のラッキー早見表・開運日カレンダー</strong>
-          まで。印刷して手帳代わりに、一年の指針として手元に置けます。
+          <strong className="text-accent-orange">ラッキー早見表・開運日カレンダー</strong>
+          まで。グラフ入りで、印刷・PDF保存して手元に置けます。
         </p>
         <p className="text-3xl font-bold text-foreground pt-1">{NEXT_YEAR_PRICE_LABEL.ja}</p>
         <p className="text-[11px] text-muted">単品・買い切り</p>
@@ -571,11 +1062,11 @@ function SalesView({
         <ul className="space-y-1.5">
           {[
             `${thisYear}年をひとことで表すテーマワードと全体像（6占術の統合）`,
-            "今年のラッキー早見表（カラー・ナンバー・吉方位・開運キーワード）",
-            `${thisYear}年の開運日カレンダー（天赦日・新月・満月）`,
-            "12ヶ月それぞれの過ごし方・注意点・勝負月/充電月",
+            "あなたのトリセツ（使い方・お手入れ・困ったとき・周りの人へ）",
+            "年間グラフと12ヶ月の過ごし方／四半期マップ（春夏秋冬）",
+            `${thisYear}年の開運日カレンダー（天赦日・新月・満月の一覧表）`,
             "テーマ別の深掘り：仕事・キャリア／お金／人間関係／健康",
-            "あなたの命式・配置の根拠つき／印刷・PDF保存対応",
+            "ラッキー早見表・五行バランス・今年の書き込み欄／印刷・PDF対応",
           ].map((t, i) => (
             <li key={i} className="flex items-start gap-2 text-[12.5px] text-foreground/85">
               <span className="text-accent-gold mt-0.5">◆</span>

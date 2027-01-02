@@ -33,13 +33,16 @@ import {
 import {
   getFourPillarsWave,
   getFourPillarsMonthWave,
+  calcFourPillars,
 } from "./four-pillars";
 import { calcDayPillar, calcYearPillar } from "./stems-branches";
+import type { FiveElementBalance } from "./stems-branches";
 import { checkTenchusatsuYear, calcSanmeigaku } from "./sanmeigaku";
 import { calcTransitReading, getAstrologyYearWave } from "./astrology";
 import type { HouseSystem } from "./astrology";
 import { getYearAuspiciousDays } from "./auspicious";
 import type { YearAuspicious } from "./auspicious";
+import { buildSelfManual } from "./self-manual";
 import {
   directionName,
   mayanSealName,
@@ -482,6 +485,25 @@ export interface YearLucky {
   action: string; // 今年の開運アクション（一言）
 }
 
+/** あなたのトリセツ（家電の取扱説明書風・人物ベースで安定） */
+export interface YearlyToriSetsu {
+  catchphrase: string; // ひとことの自己紹介（〜タイプ）
+  strengths: { source: string; text: string }[]; // 特長（占術ごとの強み）
+  usage: string[]; // 正しい使い方（力を発揮する条件）
+  avoid: string[]; // ご注意（消耗を避ける）
+  troubleshooting: { symptom: string; action: string }[]; // 故障かな？と思ったら
+  forOthers: string; // 周りの人へ（こう接してもらえると◎）
+  charge: {
+    color: string;
+    colorHex: string;
+    number: number;
+    directions: string[];
+    moonPhase: string;
+    moonEmoji: string;
+    favorableElement: string;
+  }; // お手入れ（元気の回復法）
+}
+
 export interface YearlyManualResult {
   year: number;
   name: string;
@@ -495,6 +517,9 @@ export interface YearlyManualResult {
   themeWordSub: string; // テーマワードの補足
   yearLucky: YearLucky; // 今年のラッキー早見表
   auspicious: YearAuspicious; // 今年の開運日カレンダー（共通）
+  fiveElements: FiveElementBalance; // 五行バランス（レーダー用）
+  favorableElement: string; // 用神（喜ぶ五行）
+  toriSetsu: YearlyToriSetsu; // あなたのトリセツ（性格・強み）
   overview: string[]; // 全体像（占術をまたいだ読み解き）
   evidence: { label: string; value: string }[]; // 来年のあなたの命式・配置
   months: YearlyManualMonth[];
@@ -862,6 +887,31 @@ export function buildYearlyManual(
   // ② 今年の開運日カレンダー（共通）
   const auspicious = getYearAuspiciousDays(year);
 
+  // 五行バランス＋用神（五行レーダー用）
+  const fp = calcFourPillars(birth, input.birthTime || undefined);
+  const fiveElements = fp.fiveElements;
+  const favorableElement = fp.favorableElement.element;
+
+  // あなたのトリセツ（人物ベース・家電の取説風）
+  const self = buildSelfManual(birth, input.birthTime || "", new Date(year, 0, 1), "ja");
+  const toriSetsu: YearlyToriSetsu = {
+    catchphrase: self.spec.catchphrase,
+    strengths: self.strengths.slice(0, 4),
+    usage: self.usage.slice(0, 4),
+    avoid: self.avoid.slice(0, 3),
+    troubleshooting: self.troubleshooting.slice(0, 3),
+    forOthers: self.forOthers,
+    charge: {
+      color: self.charge.color,
+      colorHex: self.charge.colorHex,
+      number: self.charge.number,
+      directions: self.charge.luckyDirections,
+      moonPhase: self.charge.moonPhase,
+      moonEmoji: self.charge.moonEmoji,
+      favorableElement: self.charge.favorableElement,
+    },
+  };
+
   // 本文は「来年」固定で書かれているので、対象年が今年／他の年のときは
   // 相対語を合わせる（無料版エンジン buildYearlyReading には影響しない）。
   const nowY = new Date().getFullYear();
@@ -912,6 +962,9 @@ export function buildYearlyManual(
     themeWordSub: yw.sub,
     yearLucky,
     auspicious,
+    fiveElements,
+    favorableElement,
+    toriSetsu,
     overview,
     evidence,
     months,
